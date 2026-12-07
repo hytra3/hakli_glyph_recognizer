@@ -94,6 +94,37 @@
             min-height: 48px;
         }
         .back-btn:hover { background: var(--sand-deep); }
+        .detail-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+        .detail-top .back-btn { margin-bottom: 0; }
+        .share-btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: var(--patina); border: 0; color: #fff;
+            font-size: 1.05rem; font-weight: 600;
+            padding: 12px 20px; border-radius: 30px; cursor: pointer;
+            box-shadow: var(--shadow); min-height: 48px;
+        }
+        .share-btn:hover { background: var(--purple); }
+        .share-btn .en-muted { color: rgba(255,255,255,.75); }
+        /* Add-your-voice call to action (points community members to the recorder, not the researcher tool) */
+        .voice-cta {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: var(--ochre); color: #fff; text-decoration: none;
+            font-size: 1.05rem; font-weight: 600;
+            padding: 12px 22px; border-radius: 30px; box-shadow: var(--shadow);
+            min-height: 48px;
+        }
+        .voice-cta:hover { background: var(--rust); color: #fff; }
+        .voice-cta .en-muted { color: rgba(255,255,255,.8); }
+        .footer-cta { margin: 0 0 18px; }
+        /* Small transient toast (e.g. "link copied") */
+        .toast {
+            position: fixed; inset-inline: 0; bottom: 24px; margin: 0 auto;
+            width: max-content; max-width: 92vw;
+            background: var(--ink); color: #fff; font-size: 1rem;
+            padding: 12px 20px; border-radius: 30px; box-shadow: var(--shadow-lg);
+            z-index: 60; opacity: 0; transition: opacity .2s ease; pointer-events: none;
+        }
+        .toast.show { opacity: 1; }
         .detail-title { font-size: 1.55rem; font-weight: 700; color: var(--purple); margin: 0 0 4px; }
         .detail-source { color: var(--muted); font-size: .98rem; margin: 0 0 18px; }
         .panel {
@@ -222,16 +253,22 @@
 
         <!-- DETAIL VIEW -->
         <section id="detail-view" class="hidden">
-            <button class="back-btn" onclick="showGallery()"><span class="ar">رجوع</span> <span class="en-muted en">Back</span> →</button>
+            <div class="detail-top">
+                <button class="back-btn" onclick="goBack()"><span class="ar">رجوع</span> <span class="en-muted en">Back</span> →</button>
+                <button class="share-btn" id="share-btn" type="button"><span>🔗</span> <span class="ar">مشاركة</span> <span class="en-muted en">Share</span></button>
+            </div>
             <div id="detail-content"></div>
         </section>
     </main>
 
     <footer>
-        <div class="ar">أرشيف مجتمعي · <a href="https://hudhud.dev">hudhud.dev</a> · © 2026</div>
+        <p class="footer-cta"><a class="voice-cta" href="record.html"><span>🎙️</span> <span class="ar">أضِف صوتك</span> <span class="en-muted en">Add your voice</span></a></p>
+        <div class="ar">أرشيف مجتمعي · © 2026</div>
         <div class="en">Based on Ahmad Al-Jallad (2025), <em>The Decipherment of the Dhofari Script</em> · A community archive</div>
         <div class="en-muted en" id="viewer-ver"></div>
     </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script>
     (function () {
@@ -243,7 +280,7 @@
         var LIST_URL = 'https://us-central1-tawkin-blue.cloudfunctions.net/listInscriptions';
         var BUCKET_BASE = 'https://storage.googleapis.com/hakli-archive-tawkin-blue';
         var SOUNDS_URL = 'https://us-central1-tawkin-blue.cloudfunctions.net/listGlyphSounds';
-        var VIEWER_VERSION = 'v261024a';
+        var VIEWER_VERSION = 'v261207a';
         var _glyphSounds = {}; // glyphId -> [ {url, speaker, voice}, ... ]
 
         var galleryView = document.getElementById('gallery-view');
@@ -272,6 +309,28 @@
         };
         function statusInfo(s) { return STATUS[s] || STATUS.final; }
 
+        // Treat unfilled chart placeholders ("x", "؟") as missing Arabic, so the
+        // viewer shows a neutral dash or hides the slot instead of a Latin "x".
+        function cleanAr(v) {
+            var s = (v == null ? '' : String(v)).trim();
+            return (s === '' || s === 'x' || s === 'X' || s === '؟') ? '' : s;
+        }
+
+        // Deep-link routing state: id -> catalog item, so a #id in the URL can reopen.
+        var _itemsById = {};
+        var _currentTitle = '';
+
+        // Small transient toast (used for "link copied")
+        var _toastEl = document.getElementById('toast');
+        var _toastTimer = null;
+        function toast(msg) {
+            if (!_toastEl) return;
+            _toastEl.textContent = msg;
+            _toastEl.classList.add('show');
+            if (_toastTimer) clearTimeout(_toastTimer);
+            _toastTimer = setTimeout(function () { _toastEl.classList.remove('show'); }, 2600);
+        }
+
         // ---- Load the published list from the archive catalog ----
         function loadGallery() {
             galleryState.classList.remove('hidden');
@@ -288,7 +347,13 @@
                     }
                     // Server already returns published, non-hidden, newest-first.
                     galleryState.classList.add('hidden');
-                    items.forEach(function (it) { galleryEl.appendChild(renderCard(it)); });
+                    _itemsById = {};
+                    items.forEach(function (it) {
+                        if (it && it.id != null) _itemsById[String(it.id)] = it;
+                        galleryEl.appendChild(renderCard(it));
+                    });
+                    // Honor a #id deep link now that the catalog is loaded.
+                    route();
                 })
                 .catch(function (err) {
                     galleryState.innerHTML =
@@ -320,12 +385,22 @@
                     (date ? '<span>' + esc(date) + '</span>' : '') +
                 '</div>' +
                 '<div class="go">عرض واستماع <span class="en-muted en">View &amp; listen</span> ←</div>';
-            card.addEventListener('click', function () { openInscription(item.blobUrl, title, item.status, item.updatedAt || item.createdAt); });
+            // Navigate by URL hash so the inscription is shareable and the
+            // phone Back button returns to the gallery (handled in route()).
+            card.addEventListener('click', function () {
+                if (item.id != null) location.hash = encodeURIComponent(String(item.id));
+                else openInscription(item, title); // fallback for an item with no id
+            });
             return card;
         }
 
         // ---- Open one inscription (fetch the .hki straight from its public URL) ----
-        function openInscription(blobUrl, fallbackTitle, status, date) {
+        function openInscription(item, fallbackTitle) {
+            item = item || {};
+            var blobUrl = item.blobUrl;
+            var status = item.status;
+            var date = item.updatedAt || item.createdAt;
+            _currentTitle = fallbackTitle || item.title || '';
             galleryView.classList.add('hidden');
             detailView.classList.remove('hidden');
             window.scrollTo(0, 0);
@@ -342,7 +417,7 @@
 
             fetch(blobUrl)
                 .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-                .then(function (hki) { renderDetail(hki, fallbackTitle, status, date); })
+                .then(function (hki) { renderDetail(hki, _currentTitle, status, date); })
                 .catch(function (err) {
                     detailContent.innerHTML =
                         '<div class="state"><div class="big">🌐</div>' +
@@ -382,7 +457,7 @@
             pairs.forEach(function (p, i) {
                 var g = p.result.glyph || {};
                 var text = script === 'arabic'
-                    ? (g.arabic || g.name || '')
+                    ? (cleanAr(g.arabic) || '–')
                     : (g.transliteration || g.name || '');
                 // <bdi> isolates each glyph so Latin placeholders don't scramble under RTL
                 html += '<bdi>' + esc(text) + '</bdi>';
@@ -465,7 +540,7 @@
                     var g = (p.result && p.result.glyph) || {};
                     var thumb = (p.result && p.result.thumbnail) || '';
                     var tr = g.transliteration || g.name || '';
-                    var ar = g.arabic || '';
+                    var ar = cleanAr(g.arabic);
                     legend += '<div class="sym sym-link" data-idx="' + i + '" style="cursor:pointer">' +
                         '<span class="sym-n">' + (i + 1) + '</span>' +
                         (thumb ? '<img class="sym-img" src="' + esc(thumb) + '" alt="">'
@@ -529,7 +604,7 @@
                 bub.id = 'gbubble';
                 bub.className = 'gbubble';
                 var tr = g.transliteration || g.name || '';
-                var ar = g.arabic || '';
+                var ar = cleanAr(g.arabic);
                 bub.innerHTML = '<div class="b-row"><span class="b-n">' + (i + 1) + '</span>' +
                     '<span class="b-tr" translate="no" dir="ltr">' + esc(tr) + '</span>' +
                     (ar ? '<span class="b-ar" translate="no">' + esc(ar) + '</span>' : '') + '</div>' +
@@ -653,7 +728,7 @@
             raStep(pairs);
         }
 
-        function showGallery() {
+        function showGalleryView() {
             raStop();
             clearGlyphSel();
             detailView.classList.add('hidden');
@@ -661,9 +736,50 @@
             window.scrollTo(0, 0);
         }
 
+        // Route from the URL hash: #<id> opens that inscription, empty shows the gallery.
+        // Driven by hashchange, so the phone Back button returns to the gallery.
+        function route() {
+            var id = '';
+            try { id = decodeURIComponent((location.hash || '').replace(/^#/, '')); }
+            catch (e) { id = (location.hash || '').replace(/^#/, ''); }
+            if (id && _itemsById[id]) {
+                openInscription(_itemsById[id]);
+            } else {
+                showGalleryView();
+            }
+        }
+
+        // Back button: drop the hash (fires hashchange -> gallery). Falls back to a
+        // plain view switch if there's no hash (e.g. an item opened without an id).
+        function goBack() {
+            if (location.hash) location.hash = '';
+            else showGalleryView();
+        }
+
+        // Share the current inscription's deep link.
+        function shareCurrent() {
+            var url = location.href;
+            var title = _currentTitle || document.title;
+            if (navigator.share) {
+                navigator.share({ title: title, url: url }).catch(function () {});
+            } else if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).then(
+                    function () { toast('تم نسخ الرابط · Link copied'); },
+                    function () { toast(url); }
+                );
+            } else {
+                window.prompt('انسخ الرابط · Copy link', url);
+            }
+        }
+
         // Expose minimal API for inline handlers + init
         window.HGRViewer = { loadGallery: loadGallery };
-        window.showGallery = showGallery;
+        window.showGallery = showGalleryView; // backward-compatible alias
+        window.goBack = goBack;
+
+        window.addEventListener('hashchange', route);
+        var _shareBtn = document.getElementById('share-btn');
+        if (_shareBtn) _shareBtn.addEventListener('click', shareCurrent);
 
         var _vEl = document.getElementById('viewer-ver');
         if (_vEl) _vEl.textContent = 'viewer ' + VIEWER_VERSION;

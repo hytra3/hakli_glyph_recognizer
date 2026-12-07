@@ -49,7 +49,9 @@
         .gimg { width:60px; height:60px; object-fit:contain; background:var(--sand-deep); border-radius:10px; flex-shrink:0; }
         .gmeta { flex:1; min-width:0; }
         .gtr { font-size:1.3rem; font-weight:650; direction:ltr; }
-        .gar { font-size:1.5rem; color:var(--purple); }
+        /* Secondary (transliteration) label — shown small/muted when an Arabic letter leads */
+        .gtr-sec { font-size:.92rem; color:var(--muted); direction:ltr; }
+        .gar { font-size:1.7rem; color:var(--purple); font-weight:650; }
         .gcount { font-size:.8rem; color:var(--muted); }
         .gcount.has { color:var(--patina); font-weight:600; }
         .guide { margin-top:12px; padding:9px 13px; background:var(--sand-deep); border-radius:10px; }
@@ -77,6 +79,23 @@
         .gstatus { font-size:.82rem; color:var(--muted); min-height:1.2em; }
         .gstatus.ok { color:var(--patina); }
         .gstatus.err { color:var(--rust); }
+        /* Jump bar — tap a letter to scroll to its card; dot shows recorded state */
+        .jump-label { font-size:.82rem; color:var(--muted); font-weight:600; margin-bottom:8px; }
+        .jumpbar { display:flex; flex-wrap:wrap; gap:6px; }
+        .jchip { border:1px solid var(--sand-deep); background:#fff; border-radius:10px;
+            min-width:42px; min-height:42px; padding:4px 7px; cursor:pointer; color:var(--ink);
+            display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; line-height:1.05; }
+        .jchip:hover, .jchip:focus-visible { border-color:var(--ochre); outline:none; }
+        .jchip .jc-main { font-size:1.05rem; } .jchip .jc-main.en { font-size:.95rem; }
+        .jchip .jc-dot { width:7px; height:7px; border-radius:50%; background:var(--sand-deep); }
+        .jchip.done { border-color:var(--patina); background:#f3f8f5; }
+        .jchip.done .jc-dot { background:var(--patina); }
+        /* Gated (signed-out) Record/Upload buttons — read as "locked", not decoration */
+        .btn:disabled { opacity:.6; }
+        .rec-btn:disabled { background:var(--sand-deep); color:var(--muted); border:1px dashed var(--muted); opacity:1; }
+        .rec-btn:disabled::after { content:'🔒'; margin-inline-start:4px; }
+        .up-label.gated { background:var(--sand-deep); color:var(--muted); border:1px dashed var(--muted); opacity:1; pointer-events:none; }
+        .up-label.gated::after { content:'🔒'; margin-inline-start:4px; }
         .hidden { display:none !important; }
         footer { max-width:1000px; margin:0 auto; padding:24px 16px; text-align:center; color:var(--muted); font-size:.82rem; }
         footer a { color:var(--stone); }
@@ -128,18 +147,24 @@
 
         <div id="grid-state" class="state hidden"><div class="spinner"></div>
             <span class="ar">جارِ التحميل…</span> <span class="en">Loading letters…</span></div>
+
+        <div class="panel hidden" id="jump-panel">
+            <div class="jump-label"><span class="ar">انتقل إلى حرف</span> <span class="en-muted en">Jump to a letter</span></div>
+            <div class="jumpbar" id="jumpbar"></div>
+        </div>
+
         <div id="grid" class="grid"></div>
     </main>
 
     <footer>
-        <div class="ar">أرشيف مجتمعي · <a href="https://hudhud.dev/hakli-viewer.html">تصفّح النقوش</a></div>
+        <div class="ar">أرشيف مجتمعي · <a href="hakli-viewer.html">تصفّح النقوش <span class="en-muted en">Browse inscriptions</span></a></div>
         <div class="en-muted en" id="rec-ver"></div>
     </footer>
 
     <script>
     (function () {
         'use strict';
-        var REC_VERSION = 'v261023a';
+        var REC_VERSION = 'v261207a';
         var CLIENT_ID = '533670139668-51vdk21n97p2e9lgubfvmdsnqu3ie2jr.apps.googleusercontent.com';
         var FN = 'https://us-central1-tawkin-blue.cloudfunctions.net';
         var CHART_URL = 'Hakli_glyphs.JSON';
@@ -159,6 +184,17 @@
         document.getElementById('rec-ver').textContent = 'recorder ' + REC_VERSION;
 
         function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+        // Unfilled chart placeholders ("x", "؟") aren't real Arabic letters.
+        function cleanAr(v){ var s=(v==null?'':String(v)).trim(); return (s===''||s==='x'||s==='X'||s==='؟')?'':s; }
+        // A real recordable letter (excludes the "?" / "؟" uncertain-glyph placeholder).
+        function isLetter(g){ return g && g.name && g.name !== '?' && String(g.arabic).trim() !== '؟'; }
+
+        // Bilingual count label for a letter's recordings
+        function countLabel(n){
+            if (!n) return 'لا تسجيلات بعد · no recordings yet';
+            return n + (n>1?' تسجيلات':' تسجيل') + ' · ' + n + ' recording' + (n>1?'s':'');
+        }
 
         // ---- Google identity sign-in (access token, identity-only) ----
         function loadGIS(){
@@ -186,10 +222,11 @@
         // so disable the controls until signed in — no more confusing dead-end saves.
         function applyAuthGate(){
             var on = !!token;
-            gridEl.querySelectorAll('.rec-btn').forEach(function(b){ b.disabled = !on; });
+            var lockTitle = on ? '' : 'سجّل الدخول أولاً · Sign in first';
+            gridEl.querySelectorAll('.rec-btn').forEach(function(b){ b.disabled = !on; b.title = lockTitle; });
             gridEl.querySelectorAll('.up-label').forEach(function(l){
-                l.style.opacity = on ? '' : '.45';
-                l.style.pointerEvents = on ? '' : 'none';
+                l.classList.toggle('gated', !on);
+                l.title = lockTitle;
                 var inp = l.querySelector('.file-in'); if (inp) inp.disabled = !on;
             });
         }
@@ -225,26 +262,36 @@
         }
         function loadChart(){
             return fetch(CHART_URL).then(function(r){return r.json();})
-                .then(function(d){ glyphs = (d&&d.glyphs)||[]; });
+                .then(function(d){ glyphs = ((d&&d.glyphs)||[]).filter(isLetter); }); // drop the "?" placeholder -> 26 letters
         }
+
+        // Cards show unrecorded letters first (computed once per full render, so
+        // saving doesn't make cards jump around mid-session).
+        function renderOrder(){
+            return glyphs.slice().sort(function(a,b){ return (countFor(a.id)?1:0) - (countFor(b.id)?1:0); });
+        }
+        function cardForGlyph(id){ return gridEl.querySelector('.gcard[data-gid="'+id+'"]'); }
 
         function countFor(id){ var l = sounds[String(id)]; return l ? l.length : 0; }
 
         function renderGrid(){
             gridEl.innerHTML='';
-            glyphs.forEach(function(g){
+            renderOrder().forEach(function(g){
                 var id = g.id;
                 var img = (g.images && g.images.primary) || '';
+                var arClean = cleanAr(g.arabic);
                 var card = document.createElement('div');
                 card.className='gcard';
+                card.setAttribute('data-gid', id);
                 var n = countFor(id);
                 card.innerHTML =
                     '<div class="ghead">' +
                         (img ? '<img class="gimg" src="'+esc(img)+'" alt="">' : '<div class="gimg"></div>') +
                         '<div class="gmeta">' +
-                            '<div class="gtr" dir="ltr">'+esc(g.name||'')+'</div>' +
-                            '<div class="gar">'+esc(g.arabic||'')+'</div>' +
-                            '<div class="gcount'+(n?' has':'')+'" data-count>'+ (n? (n+' recording'+(n>1?'s':'')) : 'no recordings yet') +'</div>' +
+                            // Lead with the Arabic letter when known; transliteration is secondary.
+                            (arClean ? '<div class="gar" translate="no">'+esc(arClean)+'</div>' : '') +
+                            '<div class="'+(arClean?'gtr-sec':'gtr')+'" dir="ltr" translate="no">'+esc(g.name||'')+'</div>' +
+                            '<div class="gcount'+(n?' has':'')+'" data-count>'+ countLabel(n) +'</div>' +
                         '</div>' +
                     '</div>' +
                     '<div class="takes" data-takes></div>' +
@@ -260,8 +307,50 @@
                 gridEl.appendChild(card);
                 renderTakes(card, g);
             });
+            renderJumpbar();
             applyAuthGate();
             updateCoverage();
+        }
+
+        // Jump bar: one chip per letter (chart order, stable), tap to scroll to its card.
+        function renderJumpbar(){
+            var bar = document.getElementById('jumpbar');
+            var panel = document.getElementById('jump-panel');
+            if (!bar) return;
+            bar.innerHTML = '';
+            glyphs.forEach(function(g){
+                var arClean = cleanAr(g.arabic);
+                var done = countFor(g.id) > 0;
+                var chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = 'jchip' + (done ? ' done' : '');
+                chip.setAttribute('data-gid', g.id);
+                chip.title = (arClean ? arClean + ' · ' : '') + (g.name || '');
+                chip.innerHTML =
+                    '<span class="jc-main' + (arClean ? '' : ' en') + '" translate="no" dir="' + (arClean ? 'rtl' : 'ltr') + '">' +
+                        esc(arClean || g.name || '') + '</span>' +
+                    '<span class="jc-dot"></span>';
+                chip.addEventListener('click', function(){
+                    var c = cardForGlyph(g.id);
+                    if (c) c.scrollIntoView({ behavior:'smooth', block:'center' });
+                });
+                bar.appendChild(chip);
+            });
+            if (panel) panel.classList.toggle('hidden', glyphs.length === 0);
+        }
+        function updateJumpChip(id){
+            var chip = document.querySelector('.jchip[data-gid="'+id+'"]');
+            if (chip) chip.classList.toggle('done', countFor(id) > 0);
+        }
+        // After a save, scroll to the next still-unrecorded letter.
+        function advanceToNextUnrecorded(fromId){
+            var cards = Array.prototype.slice.call(gridEl.querySelectorAll('.gcard'));
+            var startIdx = cards.findIndex(function(c){ return c.getAttribute('data-gid') == fromId; });
+            var ordered = cards.slice(startIdx + 1).concat(cards.slice(0, startIdx + 1));
+            for (var i = 0; i < ordered.length; i++){
+                var gid = ordered[i].getAttribute('data-gid');
+                if (countFor(gid) === 0){ ordered[i].scrollIntoView({ behavior:'smooth', block:'center' }); return; }
+            }
         }
 
         function setStatus(card, msg, cls){
@@ -275,7 +364,7 @@
         function refreshCount(card, g){
             var n = countFor(g.id);
             var c = card.querySelector('[data-count]');
-            if (c){ c.textContent = n ? (n+' recording'+(n>1?'s':'')) : 'no recordings yet'; c.className = 'gcount'+(n?' has':''); }
+            if (c){ c.textContent = countLabel(n); c.className = 'gcount'+(n?' has':''); }
         }
 
         // The existing takes for a glyph: play each, or remove your own (curators remove any).
@@ -297,8 +386,8 @@
                 };
                 var rm = row.querySelector('.take-rm');
                 rm.onclick = async function(){
-                    if (!token){ setStatus(card, 'Sign in to remove', 'err'); return; }
-                    if (!s.id){ setStatus(card, 'Reload the page to remove this take', 'err'); return; }
+                    if (!token){ setStatus(card, 'سجّل الدخول للحذف · Sign in to remove', 'err'); return; }
+                    if (!s.id){ setStatus(card, 'أعد تحميل الصفحة للحذف · Reload the page to remove this take', 'err'); return; }
                     rm.disabled = true;
                     try {
                         var r = await fetch(FN+'/hideGlyphSound', {
@@ -306,11 +395,11 @@
                             body: JSON.stringify({ id: s.id })
                         });
                         var t = await r.text();
-                        if (!r.ok) throw new Error(r.status===403 ? 'Only the contributor or a curator can remove this' : (r.status+' '+t.slice(0,80)));
+                        if (!r.ok) throw new Error(r.status===403 ? 'يمكن للمساهم أو المشرف فقط الحذف · Only the contributor or a curator can remove this' : (r.status+' '+t.slice(0,80)));
                         sounds[String(g.id)] = (sounds[String(g.id)]||[]).filter(function(x){ return x.id !== s.id; });
-                        renderTakes(card, g); refreshCount(card, g); updateCoverage();
-                        setStatus(card, '✓ removed', 'ok');
-                    } catch(e){ rm.disabled = false; setStatus(card, 'Remove failed: '+e.message, 'err'); }
+                        renderTakes(card, g); refreshCount(card, g); updateCoverage(); updateJumpChip(g.id);
+                        setStatus(card, '✓ تم الحذف · removed', 'ok');
+                    } catch(e){ rm.disabled = false; setStatus(card, 'تعذّر الحذف · Remove failed: '+e.message, 'err'); }
                 };
                 box.appendChild(row);
             });
@@ -321,7 +410,8 @@
             var done = glyphs.reduce(function(a,g){ return a + (countFor(g.id) ? 1 : 0); }, 0);
             var el = document.getElementById('coverage'); if (!el) return;
             var pct = total ? Math.round(done/total*100) : 0;
-            el.innerHTML = '<div class="cov-txt">'+done+' / '+total+' letters recorded</div>' +
+            el.innerHTML = '<div class="cov-txt"><span class="ar">'+done+' من '+total+' حرفًا مُسجّلة</span> ' +
+                '<span class="en-muted en">'+done+' / '+total+' letters recorded</span></div>' +
                 '<div class="cov-bar"><div class="cov-fill" style="width:'+pct+'%"></div></div>';
         }
 
@@ -357,10 +447,11 @@
 
             saveBtn.onclick = async function(){
                 if (!pendingDataUrl) return;
-                if (!token){ setStatus(card,'Sign in first','err'); return; }
+                if (!token){ setStatus(card,'سجّل الدخول أولاً · Sign in first','err'); return; }
                 var speaker = (document.getElementById('speaker').value||'').trim();
                 var voice = document.getElementById('voice').value;
-                saveBtn.disabled = true; setStatus(card,'Saving…');
+                var wasEmpty = countFor(g.id) === 0;
+                saveBtn.disabled = true; setStatus(card,'جارِ الحفظ… · Saving…');
                 try {
                     var r = await fetch(FN+'/submitGlyphSound', {
                         method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
@@ -370,11 +461,13 @@
                     if (!r.ok) throw new Error(r.status+' '+t.slice(0,120));
                     var resp = {}; try { resp = JSON.parse(t); } catch(e){}
                     (sounds[String(g.id)] = sounds[String(g.id)] || []).unshift({ id: resp.id, url: resp.url, voice: voice, speaker: speaker });
-                    refreshCount(card, g); renderTakes(card, g); updateCoverage();
+                    refreshCount(card, g); renderTakes(card, g); updateCoverage(); updateJumpChip(g.id);
                     preview.classList.add('hidden'); preview.src=''; saveRow.classList.add('hidden'); pendingDataUrl=null;
-                    setStatus(card,'✓ saved','ok');
+                    setStatus(card,'✓ تم الحفظ · saved','ok');
+                    // Auto-advance to the next unrecorded letter after a first take.
+                    if (wasEmpty) advanceToNextUnrecorded(g.id);
                 } catch(e){
-                    setStatus(card, 'Failed: '+e.message, 'err');
+                    setStatus(card, 'تعذّر الحفظ · Failed: '+e.message, 'err');
                 } finally { saveBtn.disabled=false; }
             };
         }
@@ -399,9 +492,9 @@
                 mediaRec.start();
                 recBtn.innerHTML = '<span class="rec-dot"></span> <span class="ar">إيقاف</span> <span class="en-muted en">Stop</span>';
                 recBtn.classList.remove('btn-rust'); recBtn.classList.add('btn-ghost');
-                setStatus(card, 'Recording…');
+                setStatus(card, 'جارِ التسجيل… · Recording…');
             } catch(e){
-                setStatus(card, 'Microphone blocked — use Upload instead.', 'err');
+                setStatus(card, 'المايكروفون محظور — استخدم الرفع · Microphone blocked — use Upload instead.', 'err');
             }
         }
 
