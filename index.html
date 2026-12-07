@@ -10,10 +10,11 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     
-    <!-- Favicons -->
-    <link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
-    <link rel="icon" type="image/png" href="favicon.png">
-    <link rel="apple-touch-icon" href="hh-logo.png">
+    <!-- Favicons (optimized square icons; the 1.1MB favicon.svg / 730KB favicon.png are no longer used as app icons) -->
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
     
     <!-- React & Babel -->
     <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
@@ -154,14 +155,14 @@
     <script src="src/storage/cache.js"></script>
     <script src="src/storage/corrections.js"></script>
     <script src="src/storage/change-tracker.js"></script>
-    <script src="src/storage/archive-sync.js?v=261112a"></script>
+    <script src="src/storage/archive-sync.js?v=261207a"></script>
     <script src="src/storage/access-control.js"></script>
     <script src="src/storage/sync-manager.js"></script>
     <script src="src/storage/local-autosave.js"></script>
     
     <!-- ============================================ -->
     <!-- CACHE-BUSTING: When updating, change v=XXXXXX in ALL script tags below to match APP_VERSION -->
-    <!-- Current version: v261112a --> 
+    <!-- Current version: v261207a --> 
     <!-- ============================================ -->
     
     <!-- Recognition modules -->
@@ -178,18 +179,18 @@
     <script src="src/reading/dhofari-unicode.js"></script>
     
     <!-- UI Components (loaded as Babel) -->
-    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261112a"></script>
-    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261112a"></script>
-    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261112a"></script>
-    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261112a"></script>
-    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261112a"></script>
-    <script type="text/babel" src="src/components/modals/WarehouseModal.jsx?v=261112a"></script>
-    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261112a"></script>
-    <script type="text/babel" src="src/components/modals/BookletGenerator.jsx?v=261112a"></script>
+    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261207a"></script>
+    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261207a"></script>
+    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261207a"></script>
+    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261207a"></script>
+    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261207a"></script>
+    <script type="text/babel" src="src/components/modals/WarehouseModal.jsx?v=261207a"></script>
+    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261207a"></script>
+    <script type="text/babel" src="src/components/modals/BookletGenerator.jsx?v=261207a"></script>
 
     <!-- Main Application -->
     <script type="text/babel">
-        const APP_VERSION = 'v261112a';
+        const APP_VERSION = 'v261207a';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         function HakliGlyphRecognizer() {
@@ -354,13 +355,48 @@
                 setSelectedRegions(new Set());
             }, []);
 
-            // Small self-dismissing message, optionally with an Undo button
-            const [toast, setToast] = useState(null); // { msg, canUndo }
+            // Small self-dismissing message, optionally with an Undo button.
+            // type is auto-detected from a leading emoji (✅/❌/⚠️) when not given,
+            // so former alert() calls can be swapped to showToast() unchanged.
+            const [toast, setToast] = useState(null); // { msg, canUndo, type }
             const toastTimerRef = useRef(null);
-            const showToast = useCallback((msg, canUndo = false) => {
+            const detectToastType = (msg) => {
+                const s = String(msg || '');
+                if (s.startsWith('✅') || s.startsWith('🎉')) return 'success';
+                if (s.startsWith('❌')) return 'error';
+                if (s.startsWith('⚠️') || s.startsWith('⚠')) return 'warning';
+                // Emoji-less phrases that are really failures/validation notices
+                if (/\b(fail|failed|error|cannot|could not|not loaded|not ready|not available|required|invalid|please |select exactly|no )/i.test(s)) return 'warning';
+                return 'info';
+            };
+            const showToast = useCallback((msg, canUndo = false, type = null) => {
                 if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-                setToast({ msg, canUndo });
-                toastTimerRef.current = setTimeout(() => setToast(null), canUndo ? 8000 : 3000);
+                const resolvedType = type || detectToastType(msg);
+                setToast({ msg, canUndo, type: resolvedType });
+                const duration = canUndo ? 8000
+                    : resolvedType === 'error' ? 6000
+                    : resolvedType === 'warning' ? 5000
+                    : 3000;
+                toastTimerRef.current = setTimeout(() => setToast(null), duration);
+            }, []);
+
+            // In-app replacement for window.confirm(): returns a Promise<boolean>.
+            // Usage: if (await uiConfirm('Delete this?', { danger: true })) { ... }
+            const [confirmDialog, setConfirmDialog] = useState(null); // { message, title, confirmLabel, cancelLabel, danger, resolve }
+            const uiConfirm = useCallback((message, opts = {}) => {
+                return new Promise((resolve) => {
+                    setConfirmDialog({
+                        message: String(message),
+                        title: opts.title || null,
+                        confirmLabel: opts.confirmLabel || 'OK',
+                        cancelLabel: opts.cancelLabel || 'Cancel',
+                        danger: !!opts.danger,
+                        resolve,
+                    });
+                });
+            }, []);
+            const closeConfirm = useCallback((result) => {
+                setConfirmDialog((prev) => { if (prev) prev.resolve(result); return null; });
             }, []);
             
             // Undo function
@@ -604,11 +640,12 @@
                                 const timeAgo = Math.round((Date.now() - savedDate) / 60000);
                                 const timeStr = timeAgo < 60 ? `${timeAgo} minutes` : `${Math.round(timeAgo / 60)} hours`;
                                 
-                                const restore = confirm(
+                                const restore = await uiConfirm(
                                     `📂 Found unsaved work from ${timeStr} ago.\n\n` +
                                     `Title: ${saved.data.title || 'Untitled'}\n` +
                                     `Glyphs: ${saved.data.recognitionResults.length}\n\n` +
-                                    `Would you like to restore it?`
+                                    `Would you like to restore it?`,
+                                    { confirmLabel: 'Restore', cancelLabel: 'Not now' }
                                 );
                                 
                                 if (restore) {
@@ -1105,7 +1142,7 @@
                     setIsImageLoading(false);
                 };
                 reader.onerror = () => {
-                    alert('Failed to read image file');
+                    showToast('Failed to read image file');
                     setIsImageLoading(false);
                 };
                 reader.readAsDataURL(file);
@@ -1130,7 +1167,7 @@
                     console.error('Failed to load example inscription:', err);
                     setPendingExampleRecognition(false);
                     setIsImageLoading(false);
-                    alert('❌ Could not load the example inscription. Please try uploading your own image.');
+                    showToast('❌ Could not load the example inscription. Please try uploading your own image.');
                 }
             }, [handleImageUpload]);
 
@@ -1234,19 +1271,17 @@
                     }
                 } catch (error) {
                     console.error('Preprocessing error:', error);
-                    alert('Preprocessing failed: ' + error.message);
+                    showToast('Preprocessing failed: ' + error.message);
                 }
             }, [preprocessing, opencvReady, matToDataUrl]);
             
             const resetPreprocessing = useCallback(async () => {
                 // Revert restores the ORIGINAL uploaded image — undoing crop, erase, and filters.
                 if (recognitionResults.length > 0) {
-                    const confirmed = confirm(
-                        '↺ Revert to the original uploaded image?\n\n' +
+                    const confirmed = await uiConfirm(
                         'This undoes crop, erase, and all filter settings.\n\n' +
-                        'Detection boxes were positioned on the preprocessed image and may misalign.\n\n' +
-                        '• OK - Revert anyway\n' +
-                        '• Cancel - Keep current image'
+                        'Detection boxes were positioned on the preprocessed image and may misalign.',
+                        { title: '↺ Revert to the original image?', confirmLabel: 'Revert anyway', cancelLabel: 'Keep current' }
                     );
                     if (!confirmed) return;
                 }
@@ -1342,16 +1377,16 @@
             }, [revertSnapshot, opencvReady]);
             
             // ========== START NEW INSCRIPTION ==========
-            const startNewInscription = useCallback(() => {
+            const startNewInscription = useCallback(async () => {
                 // Check for unsaved work
                 const hasWork = recognitionResults.length > 0 || inscriptionTitle || inscriptionNotes;
-                
+
                 if (hasWork) {
-                    const message = hasUnsavedChanges 
-                        ? "You have UNSAVED changes! Starting a new inscription will discard all current work.\n\nAre you sure you want to continue?"
-                        : "Starting a new inscription will clear all current work.\n\nAre you sure you want to continue?";
-                    
-                    if (!confirm(message)) {
+                    const message = hasUnsavedChanges
+                        ? "You have UNSAVED changes. Starting a new inscription will discard all current work."
+                        : "Starting a new inscription will clear all current work.";
+
+                    if (!(await uiConfirm(message, { title: 'Start a new inscription?', confirmLabel: 'Discard & start new', cancelLabel: 'Keep working', danger: hasUnsavedChanges }))) {
                         return; // User cancelled
                     }
                 }
@@ -1723,7 +1758,7 @@
                     console.log('🎤 Recording started...');
                 } catch (error) {
                     console.error('Error starting recording:', error);
-                    alert('Could not access microphone. Please grant permission.');
+                    showToast('Could not access microphone. Please grant permission.');
                 }
             }, []);
             
@@ -1740,7 +1775,7 @@
                 const file = e.target.files?.[0];
                 if (file) {
                     if (!file.type.startsWith('audio/')) {
-                        alert('Please select an audio file');
+                        showToast('Please select an audio file');
                         return;
                     }
                     
@@ -1753,8 +1788,8 @@
                 }
             }, []);
             
-            const deleteAudio = useCallback(() => {
-                if (confirm('Delete audio recording?')) {
+            const deleteAudio = useCallback(async () => {
+                if (await uiConfirm('Delete audio recording?', { confirmLabel: 'Delete', cancelLabel: 'Keep', danger: true })) {
                     setAudioData(null);
                     if (audioPlayerRef.current) {
                         audioPlayerRef.current.pause();
@@ -1956,7 +1991,7 @@
                     console.log(`✅ Thumbnail updated for detection #${closedIdx + 1} (main image unchanged)`);
                 } catch (error) {
                     console.error('Region edit error:', error);
-                    alert('Failed to apply region edit');
+                    showToast('Failed to apply region edit');
                 }
             }, [regionEditorIdx, recognitionResults]);
             
@@ -2220,7 +2255,7 @@
                     console.log(`✅ Crop successful: ${cropW}×${cropH}px`);
                 } catch (error) {
                     console.error('❌ Crop error:', error);
-                    alert('Crop failed: ' + error.message);
+                    showToast('Crop failed: ' + error.message);
                 }
                 
                 // Auto-disable crop mode and clear selection
@@ -2347,10 +2382,10 @@
                 }).join('');
                 
                 navigator.clipboard.writeText(text).then(() => {
-                    alert('✅ Transcription copied to clipboard!');
+                    showToast('✅ Transcription copied to clipboard!');
                 }).catch(err => {
                     console.error('Copy failed:', err);
-                    alert('❌ Failed to copy');
+                    showToast('❌ Failed to copy');
                 });
             }, [getReadingOrderedPairs, showArabicLabels, transcriptionScript, wordBoundaries, lineBreaks]);
             
@@ -2595,7 +2630,7 @@
             
             const generatePdfBooklet = useCallback(async () => {
                 if (typeof jspdf === 'undefined' || !jspdf.jsPDF) {
-                    alert('❌ jsPDF library not loaded');
+                    showToast('❌ jsPDF library not loaded');
                     return;
                 }
                 
@@ -2764,7 +2799,7 @@
             const saveAsTemplate = useCallback((detectionIndex, templateType) => {
                 const detection = recognitionResults[detectionIndex];
                 if (!detection || !detection.thumbnail) {
-                    alert('No detection thumbnail available');
+                    showToast('No detection thumbnail available');
                     return;
                 }
 
@@ -2773,7 +2808,7 @@
                 const glyphIndex = updatedChart.glyphs.findIndex(g => g.id === detection.glyph.id);
 
                 if (glyphIndex === -1) {
-                    alert('Glyph not found in chart!');
+                    showToast('Glyph not found in chart!');
                     return;
                 }
 
@@ -2790,19 +2825,19 @@
                     if (glyph.images.primary) {
                         if (!glyph.images.variants) glyph.images.variants = [];
                         glyph.images.variants.push(glyph.images.primary);
-                        alert(`✅ Saved as PRIMARY template for "${glyph.name}"\n\nPrevious primary moved to variants.`);
+                        showToast(`✅ Saved as PRIMARY template for "${glyph.name}"\n\nPrevious primary moved to variants.`);
                     } else {
-                        alert(`✅ Saved as PRIMARY template for "${glyph.name}"`);
+                        showToast(`✅ Saved as PRIMARY template for "${glyph.name}"`);
                     }
                     glyph.images.primary = imageDataUrl;
                 } else if (templateType === 'variant') {
                     if (!glyph.images.variants) glyph.images.variants = [];
                     glyph.images.variants.push(imageDataUrl);
-                    alert(`✅ Saved as VARIANT template for "${glyph.name}"\n\nVariants: ${glyph.images.variants.length}`);
+                    showToast(`✅ Saved as VARIANT template for "${glyph.name}"\n\nVariants: ${glyph.images.variants.length}`);
                 } else if (templateType === 'example') {
                     if (!glyph.images.examples) glyph.images.examples = [];
                     glyph.images.examples.push(imageDataUrl);
-                    alert(`✅ Saved as EXAMPLE template for "${glyph.name}"\n\nExamples: ${glyph.images.examples.length}`);
+                    showToast(`✅ Saved as EXAMPLE template for "${glyph.name}"\n\nExamples: ${glyph.images.examples.length}`);
                 }
 
                 setChartData(updatedChart);
@@ -2835,7 +2870,7 @@
             }, [recognitionResults, chartData, loadedGlyphImages, glyphThumbnails]);
             
             // Delete a template from a glyph
-            const deleteTemplate = useCallback((glyphId, templateType, index = null) => {
+            const deleteTemplate = useCallback(async (glyphId, templateType, index = null) => {
                 const updatedChart = { ...chartData };
                 const glyphIndex = updatedChart.glyphs.findIndex(g => g.id === glyphId);
                 
@@ -2853,8 +2888,8 @@
                     confirmMsg = `Delete EXAMPLE #${index + 1} for "${glyph.name}"?`;
                 }
                 
-                if (!confirm(confirmMsg)) return;
-                
+                if (!(await uiConfirm(confirmMsg, { confirmLabel: 'Delete', cancelLabel: 'Keep', danger: true }))) return;
+
                 if (templateType === 'primary') {
                     glyph.images.primary = null;
                 } else if (templateType === 'variant' && index !== null) {
@@ -2974,12 +3009,12 @@
             // ========== RECOGNITION ==========
             const recognizeGlyphs = useCallback(async () => {
                 if (!displayImage || !chartData || Object.keys(loadedGlyphImages).length === 0) {
-                    alert('❌ Please load an image and wait for the glyph chart to load');
+                    showToast('❌ Please load an image and wait for the glyph chart to load');
                     return;
                 }
                 
                 if (!opencvReady) {
-                    alert('❌ OpenCV not ready yet');
+                    showToast('❌ OpenCV not ready yet');
                     return;
                 }
                 
@@ -3025,7 +3060,7 @@
                     matForIsolation.delete();
                     
                     if (regions.length === 0) {
-                        alert('⚠️ No glyph regions detected. Try adjusting preprocessing settings.');
+                        showToast('⚠️ No glyph regions detected. Try adjusting preprocessing settings.');
                         setIsProcessing(false);
                         return;
                     }
@@ -3150,11 +3185,11 @@
                         }
                     }
                     
-                    alert(`✅ Recognition complete! Found ${finalDetections.length} glyphs`);
+                    showToast(`✅ Recognition complete! Found ${finalDetections.length} glyphs`);
                     
                 } catch (error) {
                     console.error('Recognition error:', error);
-                    alert('❌ Recognition failed: ' + error.message);
+                    showToast('❌ Recognition failed: ' + error.message);
                 } finally {
                     setIsProcessing(false);
                     setProcessingStatus('');
@@ -3462,7 +3497,7 @@
             // Merge two selected detections
             const mergeSelectedDetections = useCallback(() => {
                 if (selectedRegions.size !== 2) {
-                    alert('Select exactly 2 detections to merge');
+                    showToast('Select exactly 2 detections to merge');
                     return;
                 }
                 
@@ -3550,44 +3585,73 @@
             // RENDER
             // ============================================
             return (
-                <div className="min-h-screen bg-gray-100 flex flex-col">
-                    {/* Toast (merge / delete / clear confirmations, with Undo) */}
+                <div className="min-h-screen bg-gray-100 flex flex-col overflow-x-hidden">
+                    {/* Toast — self-dismissing status messages (success / error / warning / info), optional Undo */}
                     {toast && (
-                        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] flex items-center gap-3 bg-gray-900 text-white text-sm rounded-lg shadow-lg px-4 py-2.5">
-                            <span>{toast.msg}</span>
+                        <div className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] flex items-center gap-3 text-white text-sm rounded-lg shadow-lg px-4 py-2.5 max-w-[92vw] ${
+                            toast.type === 'success' ? 'bg-patina'
+                            : toast.type === 'error' ? 'bg-rust'
+                            : toast.type === 'warning' ? 'bg-ochre'
+                            : 'bg-gray-900'}`}
+                            role="status" aria-live="polite">
+                            <span className="whitespace-pre-line break-words">{toast.msg}</span>
                             {toast.canUndo && (
                                 <button onClick={() => { undo(); setToast(null); }}
-                                    className="font-semibold text-amber-300 hover:text-amber-200">Undo</button>
+                                    className="font-semibold text-amber-300 hover:text-amber-200 flex-shrink-0">Undo</button>
                             )}
-                            <button onClick={() => setToast(null)} className="text-gray-400 hover:text-white" title="Dismiss">✕</button>
+                            <button onClick={() => setToast(null)} className="text-white/60 hover:text-white flex-shrink-0" title="Dismiss" aria-label="Dismiss">✕</button>
+                        </div>
+                    )}
+                    {/* Confirm dialog — styled in-app replacement for window.confirm() */}
+                    {confirmDialog && (
+                        <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/50 p-4"
+                            onClick={() => closeConfirm(false)} role="dialog" aria-modal="true">
+                            <div className="bg-white rounded-xl shadow-2xl max-w-sm w-full p-5" onClick={(e) => e.stopPropagation()}>
+                                {confirmDialog.title && (
+                                    <h3 className="text-lg font-semibold text-gray-800 mb-2">{confirmDialog.title}</h3>
+                                )}
+                                <p className="text-sm text-gray-700 whitespace-pre-line mb-5">{confirmDialog.message}</p>
+                                <div className="flex justify-end gap-2">
+                                    <button onClick={() => closeConfirm(false)}
+                                        className="px-4 py-2 rounded-lg text-sm font-medium bg-gray-100 text-gray-700 hover:bg-gray-200">
+                                        {confirmDialog.cancelLabel}
+                                    </button>
+                                    <button onClick={() => closeConfirm(true)}
+                                        className={`px-4 py-2 rounded-lg text-sm font-medium text-white ${confirmDialog.danger ? 'bg-rust hover:opacity-90' : 'bg-ancient-purple hover:bg-[#4a3d5a]'}`}>
+                                        {confirmDialog.confirmLabel}
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     )}
                     {/* Header */}
                     <header className="bg-ancient-purple text-white shadow-lg flex-shrink-0">
                         <div className="max-w-7xl mx-auto px-4 py-2">
-                            <div className="flex items-center justify-between">
-                                <div 
-                                    className="flex items-center gap-3 flex-1 cursor-pointer lg:cursor-default"
+                            <div className="flex items-center justify-between gap-2">
+                                <div
+                                    className="flex items-center gap-3 flex-shrink min-w-0 cursor-pointer lg:cursor-default"
                                     onClick={() => setHeaderCollapsed(!headerCollapsed)}
                                 >
                                     <img src="hh-logo.png" alt="hudhud.dev" className="w-10 h-10 rounded-full object-cover flex-shrink-0" />
                                     <div className="flex-1 min-w-0">
-                                        <h1 className={`font-bold leading-tight ${headerCollapsed ? 'text-sm' : 'text-base'}`}>
-                                            Hakli Glyph Recognizer
+                                        {/* Short name on phones; full name on desktop. Citation lives in the footer. */}
+                                        <h1 className={`font-bold leading-tight truncate ${headerCollapsed ? 'text-sm' : 'text-base'}`}>
+                                            <span className="lg:hidden">Hakli Recognizer</span>
+                                            <span className="hidden lg:inline">Hakli Glyph Recognizer</span>
                                         </h1>
                                         {!headerCollapsed && (
-                                            <p className="text-[10px] text-purple-200 leading-tight">
+                                            <p className="hidden lg:block text-[10px] text-purple-200 leading-tight truncate">
                                                 Based on Ahmad Al-Jallad (2025), <em>The Decipherment of the Dhofari Script</em>
                                             </p>
                                         )}
                                     </div>
                                     {/* Collapse indicator (mobile only) */}
-                                    <div className="lg:hidden text-white/50 text-xs">
+                                    <div className="lg:hidden text-white/50 text-xs flex-shrink-0">
                                         {headerCollapsed ? '▼' : '▲'}
                                     </div>
                                 </div>
-                                
-                                <div className="flex items-center gap-2">
+
+                                <div className="flex items-center gap-2 flex-wrap justify-end">
                                     {/* Manage Chart Button */}
                                     <button
                                         onClick={() => setShowChartManager(true)}
@@ -3677,10 +3741,10 @@
                                                                 await DriveSync.signIn();
                                                                 setDriveSignedIn(DriveSync.isSignedIn());
                                                                 setDriveUserEmail(DriveSync.getUserEmail());
-                                                                alert('✅ Connection refreshed!');
+                                                                showToast('✅ Connection refreshed!');
                                                             } catch (err) {
                                                                 console.error('Refresh failed:', err);
-                                                                alert('❌ Refresh failed. Try signing out and back in.');
+                                                                showToast('❌ Refresh failed. Try signing out and back in.');
                                                             }
                                                         }
                                                     }}
@@ -3709,10 +3773,10 @@
                                                             setDriveUserEmail(DriveSync.getUserEmail());
                                                         } catch (err) {
                                                             console.error('Drive sign-in failed:', err);
-                                                            alert('❌ Google Drive sign-in failed. Please try again.');
+                                                            showToast('❌ Google Drive sign-in failed. Please try again.');
                                                         }
                                                     } else {
-                                                        alert('❌ Drive sync not available');
+                                                        showToast('❌ Drive sync not available');
                                                     }
                                                 }}
                                                 className="px-2 py-1 bg-blue-500 hover:bg-blue-600 rounded-full text-xs font-medium"
@@ -4108,15 +4172,15 @@
                                                         🔗 Merge
                                                     </button>
                                                 )}
-                                                <button 
-                                                    onClick={() => {
+                                                <button
+                                                    onClick={async () => {
                                                         const indices = Array.from(selectedRegions);
                                                         const glyphIds = new Set(indices.map(i => recognitionResults[i]?.glyph?.id));
                                                         if (glyphIds.size > 1) {
-                                                            alert('Selected detections are for different glyphs.');
+                                                            showToast('Selected detections are for different glyphs.');
                                                             return;
                                                         }
-                                                        if (confirm(`Save ${indices.length} as VARIANTS?`)) {
+                                                        if (await uiConfirm(`Save ${indices.length} as VARIANTS?`, { confirmLabel: 'Save' })) {
                                                             indices.forEach(idx => saveAsTemplate(idx, 'variant'));
                                                             setSelectedRegions(new Set());
                                                         }
@@ -4125,15 +4189,15 @@
                                                 >
                                                     ⭐ Variants
                                                 </button>
-                                                <button 
-                                                    onClick={() => {
+                                                <button
+                                                    onClick={async () => {
                                                         const indices = Array.from(selectedRegions);
                                                         const glyphIds = new Set(indices.map(i => recognitionResults[i]?.glyph?.id));
                                                         if (glyphIds.size > 1) {
-                                                            alert('Selected detections are for different glyphs.');
+                                                            showToast('Selected detections are for different glyphs.');
                                                             return;
                                                         }
-                                                        if (confirm(`Save ${indices.length} as EXAMPLES?`)) {
+                                                        if (await uiConfirm(`Save ${indices.length} as EXAMPLES?`, { confirmLabel: 'Save' })) {
                                                             indices.forEach(idx => saveAsTemplate(idx, 'example'));
                                                             setSelectedRegions(new Set());
                                                         }
@@ -4426,10 +4490,10 @@
                                                             setViewMode('reading');
                                                         }
                                                         
-                                                        alert('✅ Loaded: ' + (data.inscriptionTitle || file.name));
+                                                        showToast('✅ Loaded: ' + (data.inscriptionTitle || file.name));
                                                     } catch (err) {
                                                         console.error('Error loading HKI:', err);
-                                                        alert('❌ Error loading file: ' + err.message);
+                                                        showToast('❌ Error loading file: ' + err.message);
                                                     }
                                                 };
                                                 reader.readAsText(file);
@@ -5067,15 +5131,15 @@
                                                                 🔗 Merge
                                                             </button>
                                                         )}
-                                                        <button 
-                                                            onClick={() => {
+                                                        <button
+                                                            onClick={async () => {
                                                                 const indices = Array.from(selectedRegions);
                                                                 const glyphIds = new Set(indices.map(i => recognitionResults[i]?.glyph?.id));
                                                                 if (glyphIds.size > 1) {
-                                                                    alert('Selected detections are for different glyphs. Please select detections of the same glyph for batch save.');
+                                                                    showToast('Selected detections are for different glyphs. Please select detections of the same glyph for batch save.');
                                                                     return;
                                                                 }
-                                                                if (confirm(`Save ${indices.length} detection(s) as VARIANTS?`)) {
+                                                                if (await uiConfirm(`Save ${indices.length} detection(s) as VARIANTS?`, { confirmLabel: 'Save' })) {
                                                                     indices.forEach(idx => saveAsTemplate(idx, 'variant'));
                                                                     setSelectedRegions(new Set());
                                                                 }
@@ -5085,15 +5149,15 @@
                                                         >
                                                             ⭐ Save as Variants
                                                         </button>
-                                                        <button 
-                                                            onClick={() => {
+                                                        <button
+                                                            onClick={async () => {
                                                                 const indices = Array.from(selectedRegions);
                                                                 const glyphIds = new Set(indices.map(i => recognitionResults[i]?.glyph?.id));
                                                                 if (glyphIds.size > 1) {
-                                                                    alert('Selected detections are for different glyphs. Please select detections of the same glyph for batch save.');
+                                                                    showToast('Selected detections are for different glyphs. Please select detections of the same glyph for batch save.');
                                                                     return;
                                                                 }
-                                                                if (confirm(`Save ${indices.length} detection(s) as EXAMPLES?`)) {
+                                                                if (await uiConfirm(`Save ${indices.length} detection(s) as EXAMPLES?`, { confirmLabel: 'Save' })) {
                                                                     indices.forEach(idx => saveAsTemplate(idx, 'example'));
                                                                     setSelectedRegions(new Set());
                                                                 }
@@ -5778,12 +5842,12 @@
                                     onSaveHki={async () => {
                                         // Save = Update existing file (only if owner)
                                         if (!driveSignedIn || !currentFileId) {
-                                            alert('❌ Cannot save: no file loaded or not signed in');
+                                            showToast('❌ Cannot save: no file loaded or not signed in');
                                             return;
                                         }
                                         
                                         if (fileOwner && fileOwner !== driveUserEmail) {
-                                            alert('❌ You are not the owner. Use "Save As New" instead.');
+                                            showToast('❌ You are not the owner. Use "Save As New" instead.');
                                             return;
                                         }
                                         
@@ -5801,7 +5865,7 @@
                                             // same file instead of creating a duplicate.
                                             if (result && result.id) setCurrentFileId(result.id);
                                             
-                                            alert('✅ Saved to Drive!');
+                                            showToast('✅ Saved to Drive!');
                                         } catch (err) {
                                             console.error('Save failed:', err);
                                             // Check if it's an auth error
@@ -5813,31 +5877,31 @@
                                                 err.message.includes('403')
                                             );
                                             if (isAuthError) {
-                                                const retry = confirm('❌ Session expired. Click OK to reconnect to Google Drive.');
+                                                const retry = await uiConfirm('Your session expired. Reconnect to Google Drive?', { title: 'Session expired', confirmLabel: 'Reconnect' });
                                                 if (retry && typeof DriveSync !== 'undefined') {
                                                     try {
                                                         await DriveSync.signIn();
                                                         setDriveSignedIn(DriveSync.isSignedIn());
                                                         setDriveUserEmail(DriveSync.getUserEmail());
-                                                        alert('✅ Reconnected! Please try saving again.');
+                                                        showToast('✅ Reconnected! Please try saving again.');
                                                     } catch (e) {
                                                         setDriveSignedIn(false);
-                                                        alert('❌ Reconnect failed. Please sign in again.');
+                                                        showToast('❌ Reconnect failed. Please sign in again.');
                                                     }
                                                 }
                                             } else {
-                                                alert('❌ Save failed: ' + err.message);
+                                                showToast('❌ Save failed: ' + err.message);
                                             }
                                         }
                                     }}
                                     onSaveAsNew={async () => {
                                         // Publish to the community archive = create a new attributed entry.
                                         if (!driveSignedIn) {
-                                            alert('❌ Please sign in to publish');
+                                            showToast('❌ Please sign in to publish');
                                             return;
                                         }
                                         if (!recognitionResults || recognitionResults.length === 0) {
-                                            alert('❌ Nothing to publish yet — recognize some glyphs first.');
+                                            showToast('❌ Nothing to publish yet — recognize some glyphs first.');
                                             return;
                                         }
 
@@ -5850,7 +5914,7 @@
                                                 shareAudio: shareAudio
                                             });
                                             console.log('✅ Published:', result.id, result.status, result.blobUrl);
-                                            alert('✅ Published to the community archive!\n\nIt will appear in the public viewer:\nhudhud.dev/hakli-viewer.html');
+                                            showToast('✅ Published to the community archive!\n\nIt will appear in the public viewer:\nhudhud.dev/hakli-viewer.html');
                                         } catch (err) {
                                             console.error('Publish failed:', err);
                                             const isAuthError = err.message && (
@@ -5860,20 +5924,20 @@
                                                 err.message.includes('403')
                                             );
                                             if (isAuthError) {
-                                                const retry = confirm('❌ Your session expired. Click OK to sign in again.');
+                                                const retry = await uiConfirm('Your session expired. Sign in again?', { title: 'Session expired', confirmLabel: 'Sign in' });
                                                 if (retry && typeof ArchiveSync !== 'undefined') {
                                                     try {
                                                         await ArchiveSync.signIn();
                                                         setDriveSignedIn(ArchiveSync.isSignedIn());
                                                         setDriveUserEmail(ArchiveSync.getUserEmail());
-                                                        alert('✅ Reconnected! Please try publishing again.');
+                                                        showToast('✅ Reconnected! Please try publishing again.');
                                                     } catch (e) {
                                                         setDriveSignedIn(false);
-                                                        alert('❌ Sign-in failed. Please try again.');
+                                                        showToast('❌ Sign-in failed. Please try again.');
                                                     }
                                                 }
                                             } else {
-                                                alert('❌ Publish failed: ' + err.message);
+                                                showToast('❌ Publish failed: ' + err.message);
                                             }
                                         }
                                     }}
@@ -5932,9 +5996,9 @@
                                                     setViewMode('reading');
                                                 }
                                                 
-                                                alert(`✅ Loaded from local file!\n\n📊 ${detectionCount} detections`);
+                                                showToast(`✅ Loaded from local file!\n\n📊 ${detectionCount} detections`);
                                             } catch (err) {
-                                                alert('❌ Failed to load: ' + err.message);
+                                                showToast('❌ Failed to load: ' + err.message);
                                             }
                                         };
                                         reader.readAsText(file);
@@ -6113,7 +6177,7 @@
                                             URL.revokeObjectURL(url);
                                             setChartModified(false);
                                             setLastSavedTime(new Date());
-                                            alert('✅ Chart exported!');
+                                            showToast('✅ Chart exported!');
                                         }}
                                         className={`px-4 py-2 rounded-lg hover:bg-[#4a3d5a] ${chartModified ? 'bg-ochre text-white' : 'bg-ancient-purple text-white'}`}
                                     >
@@ -6674,6 +6738,8 @@
                                         glyphThumbnails={glyphThumbnails}
                                         setGlyphThumbnails={setGlyphThumbnails}
                                         onClose={() => setShowGlyphEditor(false)}
+                                        showToast={showToast}
+                                        uiConfirm={uiConfirm}
                                     />
                                 </div>
                             </div>
@@ -6816,9 +6882,9 @@
                                                     setViewMode('reading');
                                                 }
                                                 
-                                                alert(`✅ Loaded as ${user.name} (${user.role})\n\n📊 ${detectionCount} detections`);
+                                                showToast(`✅ Loaded as ${user.name} (${user.role})\n\n📊 ${detectionCount} detections`);
                                             } else {
-                                                alert('❌ Invalid keyword');
+                                                showToast('❌ Invalid keyword');
                                             }
                                         }
                                     }}>
@@ -6881,7 +6947,7 @@
                                                         setViewMode('reading');
                                                     }
                                                     
-                                                    alert(`✅ Loaded in read-only mode\n\n📊 ${detectionCount} detections`);
+                                                    showToast(`✅ Loaded in read-only mode\n\n📊 ${detectionCount} detections`);
                                                 }}
                                                 className="flex-1 px-4 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 font-medium"
                                             >
@@ -7161,7 +7227,7 @@
         }
         
         // ===== GLYPH EDITOR FORM COMPONENT =====
-        function GlyphEditorForm({ mode, glyph, chartData, setChartData, setChartModified, loadedGlyphImages, setLoadedGlyphImages, glyphThumbnails, setGlyphThumbnails, onClose }) {
+        function GlyphEditorForm({ mode, glyph, chartData, setChartData, setChartModified, loadedGlyphImages, setLoadedGlyphImages, glyphThumbnails, setGlyphThumbnails, onClose, showToast, uiConfirm }) {
             const { useState, useRef } = React;
             
             const [formData, setFormData] = useState({
@@ -7189,7 +7255,7 @@
             
             const handleSave = () => {
                 if (!formData.name.trim()) {
-                    alert('Name is required');
+                    showToast('Name is required');
                     return;
                 }
                 
@@ -7216,7 +7282,7 @@
                         };
                         img.src = uploadedImage;
                     }
-                    alert(`✅ Added glyph "${newGlyph.name}"`);
+                    showToast(`✅ Added glyph "${newGlyph.name}"`);
                 } else {
                     const idx = updatedChart.glyphs.findIndex(g => g.id === glyph.id);
                     if (idx !== -1) {
@@ -7257,7 +7323,7 @@
                             
                             updatedChart.glyphs[idx].images = glyphImages;
                         }
-                        alert(`✅ Updated glyph "${formData.name}"${uploadedImage ? ` (added ${uploadCategory})` : ''}`);
+                        showToast(`✅ Updated glyph "${formData.name}"${uploadedImage ? ` (added ${uploadCategory})` : ''}`);
                     }
                 }
                 
@@ -7267,13 +7333,13 @@
                 onClose();
             };
             
-            const handleDelete = () => {
-                if (!glyph || !confirm(`Delete glyph "${glyph.name}"?`)) return;
+            const handleDelete = async () => {
+                if (!glyph || !(await uiConfirm(`Delete glyph "${glyph.name}"?`, { confirmLabel: 'Delete', cancelLabel: 'Keep', danger: true }))) return;
                 const updatedChart = { ...chartData };
                 updatedChart.glyphs = updatedChart.glyphs.filter(g => g.id !== glyph.id);
                 setChartData(updatedChart);
                 setChartModified(true);
-                alert(`🗑️ Deleted glyph "${glyph.name}"`);
+                showToast(`🗑️ Deleted glyph "${glyph.name}"`);
                 onClose();
             };
             

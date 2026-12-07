@@ -4,7 +4,7 @@
 // (OpenCV.js, chart+templates, CDN libs) so offline recognition survives
 // both a fresh install and every deploy.
 
-const CACHE_VERSION = 'v261112a';
+const CACHE_VERSION = 'v261207a';
 const CACHE_NAME = `hakli-${CACHE_VERSION}`;          // app shell (versioned)
 const RUNTIME_CACHE = `hakli-runtime-${CACHE_VERSION}`; // same-origin app code (versioned)
 const STABLE_CACHE = 'hakli-stable-v1';               // heavy immutable deps (NOT purged on deploy)
@@ -13,8 +13,10 @@ const STABLE_CACHE = 'hakli-stable-v1';               // heavy immutable deps (N
 const CORE_ASSETS = [
   './',
   './index.html',
-  './favicon.svg',
-  './favicon.png',
+  './favicon.ico',
+  './favicon-96x96.png',
+  './icon-192.png',
+  './apple-touch-icon.png',
   './hh-logo.png',
   './manifest.json',
   './script.html',
