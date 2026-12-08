@@ -106,6 +106,21 @@
     </style>
 </head>
 <body>
+    <style>
+        /* Shared cross-page nav (same markup on every page; self-contained styling) */
+        .site-nav { display:flex; gap:2px; justify-content:center; flex-wrap:wrap; background:#3a332e; padding:6px 8px; font-family:system-ui,-apple-system,sans-serif; position:relative; z-index:40; }
+        .site-nav a { color:#e8e2d9; text-decoration:none; font-size:13px; line-height:1.2; padding:8px 12px; border-radius:8px; white-space:nowrap; }
+        .site-nav a:hover, .site-nav a:focus-visible { background:rgba(255,255,255,.12); outline:none; }
+        .site-nav a[aria-current="page"] { background:rgba(255,255,255,.2); color:#fff; font-weight:600; }
+        .site-nav .en { opacity:.7; font-size:12px; margin-inline-start:4px; }
+    </style>
+    <nav class="site-nav" aria-label="Site sections">
+        <a href="hakli-viewer.html">نقوش<span class="en">Viewer</span></a>
+        <a href="record.html" aria-current="page">تسجيل<span class="en">Record</span></a>
+        <a href="index.html">تعرّف<span class="en">Recognizer</span></a>
+        <a href="script.html">الخط<span class="en">Script</span></a>
+    </nav>
+
     <header>
         <div class="hwrap">
             <div>
@@ -164,7 +179,7 @@
     <script>
     (function () {
         'use strict';
-        var REC_VERSION = 'v261207a';
+        var REC_VERSION = 'v261208a';
         var CLIENT_ID = '533670139668-51vdk21n97p2e9lgubfvmdsnqu3ie2jr.apps.googleusercontent.com';
         var FN = 'https://us-central1-tawkin-blue.cloudfunctions.net';
         var CHART_URL = 'Hakli_glyphs.JSON';
@@ -377,10 +392,10 @@
                 var who = (s.speaker || '').trim(), vl = voiceLabel(s.voice);
                 var row = document.createElement('div'); row.className = 'take';
                 row.innerHTML =
-                    '<button class="take-play" type="button" title="Play">▶</button>' +
+                    '<button class="take-play" type="button" title="Play" aria-label="Play recording">▶</button>' +
                     '<span class="take-label">' + esc(who || 'recording') +
                         (vl ? ' <span class="take-voice">· '+esc(vl)+'</span>' : '') + '</span>' +
-                    '<button class="take-rm" type="button" title="Remove">✕</button>';
+                    '<button class="take-rm" type="button" title="Remove" aria-label="Remove recording">✕</button>';
                 row.querySelector('.take-play').onclick = function(){
                     try { if (!_preview) _preview = new Audio(); _preview.src = s.url; var p=_preview.play(); if(p&&p.catch)p.catch(function(){}); } catch(e){}
                 };

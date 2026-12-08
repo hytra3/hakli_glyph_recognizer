@@ -1,0 +1,19 @@
+{
+  "name": "Hakli Inscriptions · نقوش الحكلي",
+  "short_name": "نقوش الحكلي",
+  "description": "Browse and listen to Hakli (Dhofari) inscriptions shared by the community",
+  "id": "https://hudhud.dev/hakli-viewer.html",
+  "start_url": "hakli-viewer.html",
+  "display": "standalone",
+  "background_color": "#f7f3ed",
+  "theme_color": "#6b8e7f",
+  "orientation": "any",
+  "scope": "/",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "categories": ["education", "books"]
+}

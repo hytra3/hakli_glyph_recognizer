@@ -231,6 +231,8 @@ const DetectionCard = ({
                             <span className="font-bold text-xs text-gray-500">#{viewMode === 'reading' ? displayIdx + 1 : idx + 1}</span>
                             <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${confBand.cls}`} title={`Match confidence: ${conf}%`}>{confBand.label}</span>
                             {isOverlapping && <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-rust/15 text-rust" title="This box overlaps another detection — check for a duplicate or noise">⚠ overlap</span>}
+                            {/* Icon+text review state so it isn't signalled by the border colour alone */}
+                            {validation && <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${validation.isCorrect ? 'bg-patina/15 text-patina' : 'bg-rust/15 text-rust'}`}>{validation.isCorrect ? '✓ confirmed' : '✗ flagged'}</span>}
                             {result.matchedTemplateLabel && (
                                 <span className="text-[10px] bg-gray-100 px-1 rounded" title={`Matched ${result.matchedTemplate}${result.matchedTemplateIndex !== undefined ? ' #' + (result.matchedTemplateIndex + 1) : ''}`}>
                                     {result.matchedTemplateLabel}

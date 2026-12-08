@@ -43,8 +43,21 @@ td code{font-size:12px}
 </style>
 </head>
 <body>
+<style>
+    /* Shared cross-page nav (same markup on every page; self-contained styling) */
+    .site-nav { display:flex; gap:2px; justify-content:center; flex-wrap:wrap; background:#3a332e; padding:6px 8px; font-family:system-ui,-apple-system,sans-serif; position:relative; z-index:40; }
+    .site-nav a { color:#e8e2d9; text-decoration:none; font-size:13px; line-height:1.2; padding:8px 12px; border-radius:8px; white-space:nowrap; }
+    .site-nav a:hover, .site-nav a:focus-visible { background:rgba(255,255,255,.12); outline:none; }
+    .site-nav a[aria-current="page"] { background:rgba(255,255,255,.2); color:#fff; font-weight:600; }
+    .site-nav .en { opacity:.7; font-size:12px; margin-inline-start:4px; }
+</style>
+<nav class="site-nav" aria-label="Site sections">
+    <a href="hakli-viewer.html">نقوش<span class="en">Viewer</span></a>
+    <a href="record.html">تسجيل<span class="en">Record</span></a>
+    <a href="index.html">تعرّف<span class="en">Recognizer</span></a>
+    <a href="script.html" aria-current="page">الخط<span class="en">Script</span></a>
+</nav>
 <main>
-<p style="margin:0 0 14px;font-family:system-ui,sans-serif;font-size:13px"><a href="./" style="color:var(--ochre)">← Back to the Glyph Recognizer</a></p>
 <h1>Dhofari Hakli <span class="dh" style="font-size:30px;vertical-align:-4px">&#x10A80;&#x10A81;&#x10A82;&#x10A83;</span></h1>
 <p class="sub">Dhofari Script 1a, v0.1. Letter forms are traced from the KMG 120-126 and KMD 28-31 abecedaries in Al-Jallad (2025), JEOL 49, Chart 1. Letters are encoded on the Old North Arabian block by sound value.</p>
 

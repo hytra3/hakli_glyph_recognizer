@@ -7,7 +7,12 @@
     <title>نقوش الحكلي · Hakli Inscriptions</title>
     <meta name="description" content="تصفّح واستمع إلى نقوش الحكلي المنشورة من ظفار، عُمان. بدون حساب. — Browse and listen to published Hakli inscriptions from Dhofar, Oman.">
     <link rel="icon" href="favicon.ico" sizes="any">
-    <link rel="apple-touch-icon" href="hh-logo.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <!-- Viewer installs as its own PWA (community viewer), separate from the recognizer -->
+    <link rel="manifest" href="manifest-viewer.json">
+    <meta name="theme-color" content="#6b8e7f">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="نقوش الحكلي">
     <style>
         :root {
             --purple: #5d4e6d;
@@ -226,6 +231,21 @@
     </style>
 </head>
 <body>
+    <style>
+        /* Shared cross-page nav (same markup on every page; self-contained styling) */
+        .site-nav { display:flex; gap:2px; justify-content:center; flex-wrap:wrap; background:#3a332e; padding:6px 8px; font-family:system-ui,-apple-system,sans-serif; position:relative; z-index:40; }
+        .site-nav a { color:#e8e2d9; text-decoration:none; font-size:13px; line-height:1.2; padding:8px 12px; border-radius:8px; white-space:nowrap; }
+        .site-nav a:hover, .site-nav a:focus-visible { background:rgba(255,255,255,.12); outline:none; }
+        .site-nav a[aria-current="page"] { background:rgba(255,255,255,.2); color:#fff; font-weight:600; }
+        .site-nav .en { opacity:.7; font-size:12px; margin-inline-start:4px; }
+    </style>
+    <nav class="site-nav" aria-label="Site sections">
+        <a href="hakli-viewer.html" aria-current="page">نقوش<span class="en">Viewer</span></a>
+        <a href="record.html">تسجيل<span class="en">Record</span></a>
+        <a href="index.html">تعرّف<span class="en">Recognizer</span></a>
+        <a href="script.html">الخط<span class="en">Script</span></a>
+    </nav>
+
     <header>
         <div class="header-inner">
             <img src="hh-logo.png" alt="" onerror="this.style.display='none'">
@@ -280,7 +300,7 @@
         var LIST_URL = 'https://us-central1-tawkin-blue.cloudfunctions.net/listInscriptions';
         var BUCKET_BASE = 'https://storage.googleapis.com/hakli-archive-tawkin-blue';
         var SOUNDS_URL = 'https://us-central1-tawkin-blue.cloudfunctions.net/listGlyphSounds';
-        var VIEWER_VERSION = 'v261207a';
+        var VIEWER_VERSION = 'v261208a';
         var _glyphSounds = {}; // glyphId -> [ {url, speaker, voice}, ... ]
 
         var galleryView = document.getElementById('gallery-view');
