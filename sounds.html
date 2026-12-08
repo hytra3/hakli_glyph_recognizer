@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="origin">
+    <title>أصوات الحروف · Letter Sounds</title>
+    <meta name="description" content="استمع إلى صوت كل حرف من حروف الحكلي. — Hear the sound of each Hakli letter.">
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta name="theme-color" content="#6b8e7f">
+    <style>
+        :root {
+            --purple: #5d4e6d; --purple-dark: #4a3d5a; --stone: #8b7d6b;
+            --patina: #6b8e7f; --ochre: #b8956a; --rust: #a0674f;
+            --sand: #f7f3ed; --sand-deep: #efe8dc; --ink: #3a332e; --muted: #8a7f73;
+            --card: #ffffff; --shadow: 0 2px 10px rgba(58,51,46,0.08);
+            --shadow-lg: 0 6px 24px rgba(58,51,46,0.14); --radius: 14px;
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html, body { margin: 0; padding: 0; }
+        body {
+            font-family: "Noto Naskh Arabic", "Segoe UI", system-ui, -apple-system, "Noto Sans", Roboto, sans-serif;
+            background: var(--sand); color: var(--ink); font-size: 18px; line-height: 1.7; min-height: 100vh;
+        }
+        .ar { font-family: "Traditional Arabic", "Arabic Typesetting", "Scheherazade New", "Scheherazade", "Noto Naskh Arabic", serif; }
+        .en { font-family: "Segoe UI", system-ui, -apple-system, "Noto Sans", Roboto, sans-serif; direction: ltr; unicode-bidi: isolate; }
+        .en-muted { color: var(--muted); font-size: .8em; font-weight: 400; }
+
+        /* Ancillary-page nav: a prominent "Recognizer" home link (the main tool) + sibling pages */
+        .site-nav { display:flex; gap:4px; align-items:center; justify-content:center; flex-wrap:wrap; background:#3a332e; padding:6px 8px; font-family:system-ui,-apple-system,sans-serif; position:relative; z-index:40; }
+        .site-nav a { color:#e8e2d9; text-decoration:none; font-size:13px; line-height:1.2; padding:7px 11px; border-radius:8px; white-space:nowrap; }
+        .site-nav a:hover, .site-nav a:focus-visible { background:rgba(255,255,255,.12); outline:none; }
+        .site-nav a[aria-current="page"] { background:rgba(255,255,255,.2); color:#fff; font-weight:600; }
+        .site-nav .nav-home { background:#6b8e7f; color:#fff; font-weight:700; }
+        .site-nav .nav-home:hover, .site-nav .nav-home:focus-visible { background:#5a7d6e; }
+        .site-nav .nav-sep { width:1px; height:18px; background:rgba(255,255,255,.2); margin:0 4px; }
+        .site-nav .en { opacity:.7; font-size:12px; margin-inline-start:4px; }
+
+        header {
+            background: linear-gradient(135deg, var(--purple) 0%, var(--patina) 140%);
+            color: #fff; padding: 18px 16px; box-shadow: var(--shadow);
+        }
+        .header-inner { max-width: 960px; margin: 0 auto; }
+        .header-inner h1 { margin: 0; font-size: 1.6rem; font-weight: 700; }
+        .header-inner p { margin: 2px 0 0; opacity: .85; font-size: .95rem; }
+
+        main { max-width: 960px; margin: 0 auto; padding: 18px 16px 48px; }
+        .count { color: var(--muted); font-size: .95rem; margin: 0 0 16px; }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+        .gcard { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+        .gcard.has-audio { cursor: pointer; }
+        .gcard.has-audio:hover { box-shadow: var(--shadow-lg); }
+        .gimg { width: 68px; height: 68px; object-fit: contain; margin-bottom: 8px; }
+        .gimg.ph { background: var(--sand-deep); border-radius: 10px; }
+        .gar { font-size: 2rem; font-weight: 650; color: var(--purple); line-height: 1; }
+        .gtr { font-size: .9rem; color: var(--muted); direction: ltr; margin-top: 2px; }
+        .plays { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 10px; width: 100%; }
+        .play {
+            display: inline-flex; align-items: center; gap: 6px; border: 0; cursor: pointer;
+            background: var(--patina); color: #fff; font-size: .95rem; font-weight: 600;
+            padding: 9px 14px; border-radius: 22px; min-height: 42px;
+            font-family: inherit;
+        }
+        .play:hover { background: var(--purple); }
+        .play.playing { background: var(--ochre); }
+        .play .who { font-size: .78rem; font-weight: 400; opacity: .85; }
+        .none { margin-top: 10px; color: var(--muted); font-size: .82rem; }
+
+        .state { text-align: center; color: var(--muted); padding: 40px 0; }
+        .spinner { width: 28px; height: 28px; border: 3px solid var(--sand-deep); border-top-color: var(--patina); border-radius: 50%; animation: spin .8s linear infinite; margin: 0 auto 10px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .contribute { margin-top: 28px; text-align: center; font-size: .95rem; color: var(--muted); }
+        .contribute a { color: var(--patina); font-weight: 600; text-decoration: none; }
+        .contribute a:hover { text-decoration: underline; }
+        footer { text-align: center; color: var(--muted); font-size: .78rem; padding: 10px 0 26px; }
+    </style>
+</head>
+<body>
+    <nav class="site-nav" aria-label="Site sections">
+        <a class="nav-home" href="index.html">⌂ <span class="ar">التعرّف</span><span class="en">Recognizer</span></a>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <a href="hakli-viewer.html">نقوش<span class="en">Viewer</span></a>
+        <a href="sounds.html" aria-current="page">الأصوات<span class="en">Sounds</span></a>
+        <a href="script.html">الخط<span class="en">Script</span></a>
+    </nav>
+
+    <header>
+        <div class="header-inner">
+            <h1>أصوات الحروف <span class="en-muted" style="color:rgba(255,255,255,.75)">Letter sounds</span></h1>
+            <p>استمع إلى صوت كل حرف · <span class="en">Tap a letter to hear how it sounds</span></p>
+        </div>
+    </header>
+
+    <main>
+        <p class="count" id="count"></p>
+        <div id="state" class="state"><div class="spinner"></div><span class="ar">جارِ التحميل…</span> <span class="en">Loading…</span></div>
+        <div class="grid" id="grid" hidden></div>
+
+        <p class="contribute" id="contribute" hidden>
+            <span class="ar">تعرف هذه الأصوات؟</span> <span class="en">Know these sounds?</span>
+            <a href="record.html"><span class="ar">أضِف تسجيلًا</span> <span class="en">Add a recording →</span></a>
+        </p>
+        <footer><span class="en">sounds v261208c</span></footer>
+    </main>
+
+    <script>
+        var CHART_URL = 'Hakli_glyphs.JSON';
+        var SOUNDS_URL = 'https://us-central1-tawkin-blue.cloudfunctions.net/listGlyphSounds';
+
+        function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+        function cleanAr(v){ var s=(v==null?'':String(v)).trim(); return (s===''||s==='x'||s==='X'||s==='؟')?'':s; }
+        function isLetter(g){ return g && g.name && g.name !== '?' && String(g.arabic).trim() !== '؟'; }
+
+        var _audio = null, _playingBtn = null;
+        function play(url, btn){
+            try {
+                if (!_audio) _audio = new Audio();
+                if (_playingBtn) _playingBtn.classList.remove('playing');
+                _audio.src = url;
+                var pr = _audio.play();
+                if (pr && pr.catch) pr.catch(function(){});
+                btn.classList.add('playing');
+                _playingBtn = btn;
+                _audio.onended = function(){ btn.classList.remove('playing'); };
+            } catch(e){}
+        }
+
+        Promise.all([
+            fetch(CHART_URL).then(function(r){return r.json();}),
+            fetch(SOUNDS_URL).then(function(r){return r.json();}).catch(function(){return {};})
+        ]).then(function(res){
+            var glyphs = ((res[0] && res[0].glyphs) || []).filter(isLetter);
+            var sounds = (res[1] && res[1].sounds) || {};
+            var grid = document.getElementById('grid');
+            var withAudio = 0;
+
+            glyphs.forEach(function(g){
+                var arClean = cleanAr(g.arabic);
+                var list = sounds[String(g.id)] || sounds[String(g.name)] || [];
+                if (list.length) withAudio++;
+                var card = document.createElement('div');
+                card.className = 'gcard' + (list.length ? ' has-audio' : '');
+
+                var img = (g.images && g.images.primary) || '';
+                var html =
+                    (img ? '<img class="gimg" src="'+esc(img)+'" alt="">' : '<div class="gimg ph"></div>') +
+                    (arClean ? '<div class="gar" translate="no">'+esc(arClean)+'</div>' : '') +
+                    '<div class="gtr" translate="no">'+esc(g.name||'')+'</div>';
+
+                if (list.length) {
+                    html += '<div class="plays">';
+                    list.forEach(function(rec, i){
+                        var who = rec.speaker || rec.voice || '';
+                        html += '<button class="play" type="button" data-url="'+esc(rec.url)+'" aria-label="Play '+esc(g.name||'')+(who?' — '+esc(who):'')+'">▶'+
+                            (who ? ' <span class="who">'+esc(who)+'</span>' : (list.length>1 ? ' <span class="who">'+(i+1)+'</span>' : ''))+
+                            '</button>';
+                    });
+                    html += '</div>';
+                } else {
+                    html += '<div class="none"><span class="ar">لا تسجيل بعد</span> · <span class="en">no recording yet</span></div>';
+                }
+                card.innerHTML = html;
+                card.querySelectorAll('.play').forEach(function(btn){
+                    btn.addEventListener('click', function(e){ e.stopPropagation(); play(btn.getAttribute('data-url'), btn); });
+                });
+                // tapping anywhere on a card with audio plays the first recording
+                if (list.length) card.addEventListener('click', function(){ var b = card.querySelector('.play'); if (b) play(b.getAttribute('data-url'), b); });
+                grid.appendChild(card);
+            });
+
+            document.getElementById('state').hidden = true;
+            grid.hidden = false;
+            document.getElementById('contribute').hidden = false;
+            document.getElementById('count').innerHTML =
+                '<span class="ar">'+withAudio+' من '+glyphs.length+' حرفًا له تسجيل</span> · ' +
+                '<span class="en">'+withAudio+' of '+glyphs.length+' letters have a recording</span>';
+        }).catch(function(){
+            document.getElementById('state').innerHTML =
+                '<span class="ar">تعذّر التحميل. حاول مرة أخرى.</span> <span class="en">Could not load. Please try again.</span>';
+        });
+    </script>
+</body>
+</html>
