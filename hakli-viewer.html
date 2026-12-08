@@ -232,17 +232,21 @@
 </head>
 <body>
     <style>
-        /* Shared cross-page nav (same markup on every page; self-contained styling) */
-        .site-nav { display:flex; gap:2px; justify-content:center; flex-wrap:wrap; background:#3a332e; padding:6px 8px; font-family:system-ui,-apple-system,sans-serif; position:relative; z-index:40; }
-        .site-nav a { color:#e8e2d9; text-decoration:none; font-size:13px; line-height:1.2; padding:8px 12px; border-radius:8px; white-space:nowrap; }
+        /* Ancillary-page nav: a prominent "Recognizer" home link (the main tool) + sibling pages */
+        .site-nav { display:flex; gap:4px; align-items:center; justify-content:center; flex-wrap:wrap; background:#3a332e; padding:6px 8px; font-family:system-ui,-apple-system,sans-serif; position:relative; z-index:40; }
+        .site-nav a { color:#e8e2d9; text-decoration:none; font-size:13px; line-height:1.2; padding:7px 11px; border-radius:8px; white-space:nowrap; }
         .site-nav a:hover, .site-nav a:focus-visible { background:rgba(255,255,255,.12); outline:none; }
         .site-nav a[aria-current="page"] { background:rgba(255,255,255,.2); color:#fff; font-weight:600; }
+        .site-nav .nav-home { background:#6b8e7f; color:#fff; font-weight:700; }
+        .site-nav .nav-home:hover, .site-nav .nav-home:focus-visible { background:#5a7d6e; }
+        .site-nav .nav-sep { width:1px; height:18px; background:rgba(255,255,255,.2); margin:0 4px; }
         .site-nav .en { opacity:.7; font-size:12px; margin-inline-start:4px; }
     </style>
     <nav class="site-nav" aria-label="Site sections">
+        <a class="nav-home" href="index.html">⌂ <span class="ar">التعرّف</span><span class="en">Recognizer</span></a>
+        <span class="nav-sep" aria-hidden="true"></span>
         <a href="hakli-viewer.html" aria-current="page">نقوش<span class="en">Viewer</span></a>
-        <a href="record.html">تسجيل<span class="en">Record</span></a>
-        <a href="index.html">تعرّف<span class="en">Recognizer</span></a>
+        <a href="record.html">الأصوات<span class="en">Sounds</span></a>
         <a href="script.html">الخط<span class="en">Script</span></a>
     </nav>
 
@@ -300,7 +304,7 @@
         var LIST_URL = 'https://us-central1-tawkin-blue.cloudfunctions.net/listInscriptions';
         var BUCKET_BASE = 'https://storage.googleapis.com/hakli-archive-tawkin-blue';
         var SOUNDS_URL = 'https://us-central1-tawkin-blue.cloudfunctions.net/listGlyphSounds';
-        var VIEWER_VERSION = 'v261208a';
+        var VIEWER_VERSION = 'v261208b';
         var _glyphSounds = {}; // glyphId -> [ {url, speaker, voice}, ... ]
 
         var galleryView = document.getElementById('gallery-view');

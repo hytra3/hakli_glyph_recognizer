@@ -153,21 +153,6 @@
         }
     </script>
     
-    <style>
-        /* Shared cross-page nav (same markup on every page; self-contained styling) */
-        .site-nav { display:flex; gap:2px; justify-content:center; flex-wrap:wrap; background:#3a332e; padding:6px 8px; font-family:system-ui,-apple-system,sans-serif; position:relative; z-index:40; }
-        .site-nav a { color:#e8e2d9; text-decoration:none; font-size:13px; line-height:1.2; padding:8px 12px; border-radius:8px; white-space:nowrap; }
-        .site-nav a:hover, .site-nav a:focus-visible { background:rgba(255,255,255,.12); outline:none; }
-        .site-nav a[aria-current="page"] { background:rgba(255,255,255,.2); color:#fff; font-weight:600; }
-        .site-nav .en { opacity:.7; font-size:12px; margin-inline-start:4px; }
-    </style>
-    <nav class="site-nav" aria-label="Site sections">
-        <a href="hakli-viewer.html">نقوش<span class="en">Viewer</span></a>
-        <a href="record.html">تسجيل<span class="en">Record</span></a>
-        <a href="index.html" aria-current="page">تعرّف<span class="en">Recognizer</span></a>
-        <a href="script.html">الخط<span class="en">Script</span></a>
-    </nav>
-
     <div id="root">
         <div id="app-loading" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f3f4f6;color:#5d4e6d;font-family:system-ui,-apple-system,sans-serif;padding:24px;text-align:center;">
             <img src="favicon-96x96.png" alt="" width="72" height="72" style="width:72px;height:72px;border-radius:16px;box-shadow:0 2px 10px rgba(58,51,46,.12);" onerror="this.style.display='none'">
@@ -191,14 +176,14 @@
     <script src="src/storage/cache.js"></script>
     <script src="src/storage/corrections.js"></script>
     <script src="src/storage/change-tracker.js"></script>
-    <script src="src/storage/archive-sync.js?v=261208a"></script>
+    <script src="src/storage/archive-sync.js?v=261208b"></script>
     <script src="src/storage/access-control.js"></script>
     <script src="src/storage/sync-manager.js"></script>
     <script src="src/storage/local-autosave.js"></script>
     
     <!-- ============================================ -->
     <!-- CACHE-BUSTING: When updating, change v=XXXXXX in ALL script tags below to match APP_VERSION -->
-    <!-- Current version: v261208a --> 
+    <!-- Current version: v261208b --> 
     <!-- ============================================ -->
     
     <!-- Recognition modules -->
@@ -215,18 +200,18 @@
     <script src="src/reading/dhofari-unicode.js"></script>
     
     <!-- UI Components (loaded as Babel) -->
-    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261208a"></script>
-    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261208a"></script>
-    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261208a"></script>
-    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261208a"></script>
-    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261208a"></script>
-    <script type="text/babel" src="src/components/modals/WarehouseModal.jsx?v=261208a"></script>
-    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261208a"></script>
-    <script type="text/babel" src="src/components/modals/BookletGenerator.jsx?v=261208a"></script>
+    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261208b"></script>
+    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261208b"></script>
+    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261208b"></script>
+    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261208b"></script>
+    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261208b"></script>
+    <script type="text/babel" src="src/components/modals/WarehouseModal.jsx?v=261208b"></script>
+    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261208b"></script>
+    <script type="text/babel" src="src/components/modals/BookletGenerator.jsx?v=261208b"></script>
 
     <!-- Main Application -->
     <script type="text/babel">
-        const APP_VERSION = 'v261208a';
+        const APP_VERSION = 'v261208b';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         function HakliGlyphRecognizer() {
@@ -6146,8 +6131,15 @@
 
                         {/* Muted footer — version / provenance, scroll-to-see */}
                         <footer className="mt-8 pt-4 pb-6 border-t border-gray-200 text-center text-xs text-gray-400 leading-relaxed">
+                            {/* Compact links to the ancillary community tools (the Recognizer is the main tool) */}
+                            <div className="mb-2 text-sm text-gray-500">
+                                <a href="hakli-viewer.html" className="text-ancient-purple hover:underline">Viewer</a>
+                                <span className="mx-1.5 text-gray-300">·</span>
+                                <a href="record.html" className="text-ancient-purple hover:underline">Sounds</a>
+                                <span className="mx-1.5 text-gray-300">·</span>
+                                <a href="script.html" className="text-ancient-purple hover:underline">Script</a>
+                            </div>
                             <div>Based on Ahmad Al-Jallad (2025), <em>The Decipherment of the Dhofari Script</em></div>
-                            <div><a href="script.html" className="underline hover:text-gray-600">Dhofari font, keyboard &amp; letter chart</a></div>
                             <div>beta {APP_VERSION} · © 2026 · <a href="azeeb.html" className="underline hover:text-gray-600">Azeeb</a></div>
                         </footer>
                     </main>
