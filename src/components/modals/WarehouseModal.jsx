@@ -113,7 +113,7 @@ const WarehouseModal = ({
         
         try {
             if (typeof DriveSync === 'undefined') {
-                throw new Error('Drive sync not available');
+                throw new Error('Sync not available');
             }
             
             // Always load published (public access)

@@ -400,7 +400,7 @@ const SyncStatusIndicator = ({
                 <button
                     onClick={onSignIn}
                     className="px-2 py-1 bg-gray-100 hover:bg-gray-200 rounded text-xs text-gray-600"
-                    title="Sign in to sync to Google Drive"
+                    title="Sign in to sync to the community archive"
                 >
                     ☁️ Sign in to sync
                 </button>

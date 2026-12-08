@@ -13,6 +13,7 @@ const DetectionCard = ({
     idx,
     displayIdx,
     totalCards,
+    isOverlapping = false,   // overlaps another detection box (computed in parent)
 
     // Display settings
     viewMode,
@@ -82,6 +83,13 @@ const DetectionCard = ({
     changeLog,
 }) => {
     const conf = Math.round(result.confidence * 100);
+    // The raw % reads ~99% on almost everything, so it doesn't help users decide
+    // what to check. Show a high/medium/low band instead; keep the % in the tooltip.
+    const confBand = conf >= 70
+        ? { label: 'high', cls: 'bg-patina/15 text-patina' }
+        : conf >= 50
+            ? { label: 'med', cls: 'bg-ochre/15 text-ochre' }
+            : { label: 'low', cls: 'bg-rust/15 text-rust' };
     const validation = validations[idx];
     const isSelected = selectedRegions.has(idx);
     const isExpanded = expandedCards.has(idx);
@@ -221,7 +229,8 @@ const DetectionCard = ({
                     <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-1 flex-wrap">
                             <span className="font-bold text-xs text-gray-500">#{viewMode === 'reading' ? displayIdx + 1 : idx + 1}</span>
-                            <span className={`text-xs font-medium ${conf >= 70 ? 'text-patina' : conf >= 50 ? 'text-ochre' : 'text-rust'}`}>{conf}%</span>
+                            <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${confBand.cls}`} title={`Match confidence: ${conf}%`}>{confBand.label}</span>
+                            {isOverlapping && <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-rust/15 text-rust" title="This box overlaps another detection — check for a duplicate or noise">⚠ overlap</span>}
                             {result.matchedTemplateLabel && (
                                 <span className="text-[10px] bg-gray-100 px-1 rounded" title={`Matched ${result.matchedTemplate}${result.matchedTemplateIndex !== undefined ? ' #' + (result.matchedTemplateIndex + 1) : ''}`}>
                                     {result.matchedTemplateLabel}
@@ -255,102 +264,76 @@ const DetectionCard = ({
                         {!validation ? (
                             <>
                                 <button onClick={(e) => { e.stopPropagation(); validateDetection(idx, true); }}
-                                    className={`${isMobile ? 'w-7 h-7' : 'w-6 h-6'} bg-patina text-white rounded text-xs hover:bg-[#5a7d6e]`} title="Confirm — mark reviewed">✓</button>
+                                    className={`${isMobile ? 'w-10 h-10 text-base' : 'w-7 h-7'} bg-patina text-white rounded text-xs hover:bg-[#5a7d6e]`} title="Confirm — mark reviewed" aria-label="Confirm detection">✓</button>
                                 <button onClick={(e) => { e.stopPropagation(); validateDetection(idx, false); }}
-                                    className={`${isMobile ? 'w-7 h-7' : 'w-6 h-6'} bg-rust text-white rounded text-xs hover:bg-[#8a574a]`} title="Flag for review">✗</button>
+                                    className={`${isMobile ? 'w-10 h-10 text-base' : 'w-7 h-7'} bg-rust text-white rounded text-xs hover:bg-[#8a574a]`} title="Flag for review" aria-label="Flag detection for review">✗</button>
                             </>
                         ) : (
                             <button onClick={(e) => { e.stopPropagation(); setValidations(prev => { const n = { ...prev }; delete n[idx]; return n; }); }}
-                                className={`${isMobile ? 'w-7 h-7' : 'w-6 h-6'} bg-gray-400 text-white rounded text-xs hover:bg-gray-500`} title="Clear review status">↩</button>
+                                className={`${isMobile ? 'w-10 h-10 text-base' : 'w-7 h-7'} bg-gray-400 text-white rounded text-xs hover:bg-gray-500`} title="Clear review status" aria-label="Clear review status">↩</button>
                         )}
                     </div>
                 </div>
             </div>
 
-            {/* Secondary controls row — alts, breaks, edit, reorder (merged) */}
-            <div className="px-2 pb-2 flex items-center gap-1 flex-wrap border-t border-gray-100 pt-1">
-                <button onClick={(e) => { e.stopPropagation(); toggleCardExpansion(idx); }}
-                    className={`px-2 py-0.5 rounded text-xs ${isExpanded ? 'bg-ancient-purple text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
-                    title="Show alternative matches">
-                    {isExpanded ? '▼' : '▶'} Alts {hasAlts ? `(${result.topMatches.length - 1})` : ''}
-                </button>
-
-                <button onClick={(e) => { e.stopPropagation(); setNoteCardIdx(noteOpen ? null : idx); setEditMenuCardIdx(null); setBreaksMenuCardIdx(null); }}
-                    className={`px-2 py-0.5 rounded text-xs ${noteOpen ? 'bg-ochre text-white' : (result.note ? 'bg-ochre/20 text-ochre' : 'bg-gray-100 text-gray-600 hover:bg-gray-200')}`}
-                    title="Add a note about this symbol">
-                    📝 Note{result.note ? ' ✓' : ''}
-                </button>
-
-                {isExcluded && (
-                    <button onClick={(e) => { e.stopPropagation(); toggleExcludeDetection(idx); }}
-                        className="px-2 py-0.5 rounded text-xs bg-gray-500 text-white"
-                        title="Include in reading">
-                        👁 Include
-                    </button>
-                )}
-
-                {/* Active break badges — sit just left of the Break control */}
+            {/* Secondary row: break badges + reorder + a single "More" menu.
+                ✓/✗ and the reading stay in the header; alternatives, note, breaks
+                and edit all live behind the one ⋯ More menu below. */}
+            <div className="px-2 pb-2 flex items-center gap-1 border-t border-gray-100 pt-1">
                 {hasBreaks && (
-                    <div className="flex gap-0.5 ml-auto mr-0.5">
+                    <div className="flex gap-0.5">
                         {wordBoundaries.has(idx) && <span className="text-xs font-bold text-stone bg-stone/20 px-1 rounded">|</span>}
                         {columnBreaks.has(idx) && <span className="text-xs font-bold text-amber-700 bg-amber-100 px-1 rounded">‖</span>}
                         {lineBreaks.has(idx) && <span className="text-xs font-bold text-ancient-purple bg-ancient-purple/20 px-1 rounded">⏎</span>}
                     </div>
                 )}
+                {isExcluded && <span className="text-xs text-gray-400">excluded</span>}
 
-                {/* Breaks control (right cluster starts here) */}
-                <div className={`relative ${hasBreaks ? '' : 'ml-auto'}`}>
-                    <button onClick={(e) => { e.stopPropagation(); setBreaksMenuCardIdx(breaksOpen ? null : idx); setEditMenuCardIdx(null); }}
-                        className={`px-2 py-0.5 rounded text-xs ${breaksOpen ? 'bg-stone text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
-                        title="Add break after this glyph">
-                        Break ▾
+                <div className="ml-auto flex items-center gap-1">
+                    {/* Reorder stays visible in reading mode — that's when reordering is the task */}
+                    {viewMode === 'reading' && !isMobile && (
+                        <div className="px-2 py-1.5 bg-ochre/20 text-ochre text-xs rounded cursor-grab hover:bg-ochre/30 font-medium select-none"
+                            title="Drag to reorder">⋮⋮</div>
+                    )}
+                    {viewMode === 'reading' && isMobile && onMoveCard && (
+                        <>
+                            <button onClick={(e) => { e.stopPropagation(); if (displayIdx > 0) onMoveCard(displayIdx, displayIdx - 1); }}
+                                disabled={displayIdx === 0}
+                                className="w-9 h-9 bg-ochre/20 text-ochre text-sm rounded font-bold disabled:opacity-30"
+                                title="Move up" aria-label="Move up">▲</button>
+                            <button onClick={(e) => { e.stopPropagation(); if (displayIdx < totalCards - 1) onMoveCard(displayIdx, displayIdx + 1); }}
+                                disabled={displayIdx === totalCards - 1}
+                                className="w-9 h-9 bg-ochre/20 text-ochre text-sm rounded font-bold disabled:opacity-30"
+                                title="Move down" aria-label="Move down">▼</button>
+                        </>
+                    )}
+                    <button onClick={(e) => { e.stopPropagation(); setEditMenuCardIdx(editOpen ? null : idx); setBreaksMenuCardIdx(null); setNoteCardIdx(null); }}
+                        className={`px-3 py-2 rounded text-xs font-medium ${editOpen ? 'bg-stone text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
+                        title="More: alternatives, note, breaks, edit"
+                        aria-label="More options">
+                        ⋯ More
                     </button>
                 </div>
-
-                {/* Edit control */}
-                <div className="relative">
-                    <button onClick={(e) => { e.stopPropagation(); setEditMenuCardIdx(editOpen ? null : idx); setBreaksMenuCardIdx(null); }}
-                        className={`px-2 py-0.5 rounded text-xs ${editOpen ? 'bg-stone text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
-                        title="Edit options">
-                        ✏️ Edit
-                    </button>
-                </div>
-
-                {/* Reorder: drag handle (desktop) or ▲▼ buttons (mobile), reading mode only */}
-                {viewMode === 'reading' && !isMobile && (
-                    <div className="px-2 py-0.5 bg-ochre/20 text-ochre text-xs rounded cursor-grab hover:bg-ochre/30 font-medium select-none"
-                        title="Drag to reorder">
-                        ⋮⋮ drag
-                    </div>
-                )}
-                {viewMode === 'reading' && isMobile && onMoveCard && (
-                    <div className="flex gap-0.5">
-                        <button onClick={(e) => { e.stopPropagation(); if (displayIdx > 0) onMoveCard(displayIdx, displayIdx - 1); }}
-                            disabled={displayIdx === 0}
-                            className="px-2 py-0.5 bg-ochre/20 text-ochre text-xs rounded font-bold disabled:opacity-30"
-                            title="Move up">▲</button>
-                        <button onClick={(e) => { e.stopPropagation(); if (displayIdx < totalCards - 1) onMoveCard(displayIdx, displayIdx + 1); }}
-                            disabled={displayIdx === totalCards - 1}
-                            className="px-2 py-0.5 bg-ochre/20 text-ochre text-xs rounded font-bold disabled:opacity-30"
-                            title="Move down">▼</button>
-                    </div>
-                )}
             </div>
 
-            {/* In-flow Break menu (all platforms; a popover got clipped by the scroll container).
-                Stays open until Break ▾ is clicked again, so word+line can both be toggled. */}
-            {breaksOpen && (
-                <div className="px-2 pb-2 border-t border-gray-100 bg-gray-50">
-                    <div className="text-xs text-gray-500 pt-1 mb-1">Break after this glyph:</div>
-                    <div className="flex flex-col gap-0.5">{breakMenuItems}</div>
-                </div>
-            )}
-
-            {/* In-flow Edit menu (all platforms) — a popover here got clipped by the scrolling card list */}
+            {/* Consolidated "More" menu — alternatives, note, breaks and edit in one place */}
             {editOpen && (
                 <div className="px-2 pb-2 border-t border-gray-100 bg-gray-50">
-                    <div className="text-xs text-gray-500 pt-1 mb-1">Edit options:</div>
-                    <div className="flex flex-col gap-0.5">{editMenuItems}</div>
+                    <div className="flex flex-col gap-0.5 pt-1">
+                        <button onClick={(e) => { e.stopPropagation(); toggleCardExpansion(idx); setEditMenuCardIdx(null); }}
+                            className={`w-full px-3 ${isMobile ? 'py-2.5' : 'py-2'} text-left text-xs rounded hover:bg-gray-100 flex items-center gap-2`}>
+                            🔀 {isExpanded ? 'Hide' : 'Show'} alternatives {hasAlts ? `(${result.topMatches.length - 1})` : ''}
+                        </button>
+                        <button onClick={(e) => { e.stopPropagation(); setNoteCardIdx(noteOpen ? null : idx); setEditMenuCardIdx(null); }}
+                            className={`w-full px-3 ${isMobile ? 'py-2.5' : 'py-2'} text-left text-xs rounded hover:bg-gray-100 flex items-center gap-2 ${result.note ? 'text-ochre' : ''}`}>
+                            📝 {result.note ? 'Edit note ✓' : 'Add note'}
+                        </button>
+                        <div className="border-t border-gray-100 my-1"></div>
+                        <div className="text-[10px] text-gray-400 px-3 pb-0.5">Break after this glyph</div>
+                        {breakMenuItems}
+                        <div className="border-t border-gray-100 my-1"></div>
+                        {editMenuItems}
+                    </div>
                 </div>
             )}
 

@@ -176,14 +176,14 @@
     <script src="src/storage/cache.js"></script>
     <script src="src/storage/corrections.js"></script>
     <script src="src/storage/change-tracker.js"></script>
-    <script src="src/storage/archive-sync.js?v=261207c"></script>
+    <script src="src/storage/archive-sync.js?v=261207d"></script>
     <script src="src/storage/access-control.js"></script>
     <script src="src/storage/sync-manager.js"></script>
     <script src="src/storage/local-autosave.js"></script>
     
     <!-- ============================================ -->
     <!-- CACHE-BUSTING: When updating, change v=XXXXXX in ALL script tags below to match APP_VERSION -->
-    <!-- Current version: v261207c --> 
+    <!-- Current version: v261207d --> 
     <!-- ============================================ -->
     
     <!-- Recognition modules -->
@@ -200,18 +200,18 @@
     <script src="src/reading/dhofari-unicode.js"></script>
     
     <!-- UI Components (loaded as Babel) -->
-    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261207c"></script>
-    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261207c"></script>
-    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261207c"></script>
-    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261207c"></script>
-    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261207c"></script>
-    <script type="text/babel" src="src/components/modals/WarehouseModal.jsx?v=261207c"></script>
-    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261207c"></script>
-    <script type="text/babel" src="src/components/modals/BookletGenerator.jsx?v=261207c"></script>
+    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261207d"></script>
+    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261207d"></script>
+    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261207d"></script>
+    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261207d"></script>
+    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261207d"></script>
+    <script type="text/babel" src="src/components/modals/WarehouseModal.jsx?v=261207d"></script>
+    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261207d"></script>
+    <script type="text/babel" src="src/components/modals/BookletGenerator.jsx?v=261207d"></script>
 
     <!-- Main Application -->
     <script type="text/babel">
-        const APP_VERSION = 'v261207c';
+        const APP_VERSION = 'v261207d';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         function HakliGlyphRecognizer() {
@@ -268,6 +268,36 @@
             
             // Enhanced detection card state
             const [expandedCards, setExpandedCards] = useState(new Set()); // Cards showing alternatives
+
+            // Indices whose detection box significantly overlaps another — surfaced as a
+            // "⚠ overlap" flag so users can spot duplicates/noise (e.g. one mark split in two).
+            const overlappingDetections = useMemo(() => {
+                const over = new Set();
+                const boxes = recognitionResults.map(r => (r && r.position)
+                    ? { x: r.position.x, y: r.position.y, w: r.position.width, h: r.position.height } : null);
+                for (let i = 0; i < boxes.length; i++) {
+                    const a = boxes[i]; if (!a) continue;
+                    for (let j = i + 1; j < boxes.length; j++) {
+                        const b = boxes[j]; if (!b) continue;
+                        const ix = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x));
+                        const iy = Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+                        const inter = ix * iy;
+                        if (inter <= 0) continue;
+                        const minArea = Math.min(a.w * a.h, b.w * b.h) || 1;
+                        if (inter / minArea > 0.35) { over.add(i); over.add(j); }
+                    }
+                }
+                return over;
+            }, [recognitionResults]);
+
+            // Bulk: open/close the alternatives panel on every (visible) card at once —
+            // handy when recognition is poor and you want to scan all options quickly.
+            const allExpanded = recognitionResults.length > 0 && expandedCards.size >= recognitionResults.length;
+            const toggleExpandAll = useCallback(() => {
+                setExpandedCards(prev => (prev.size >= recognitionResults.length && recognitionResults.length > 0)
+                    ? new Set()
+                    : new Set(recognitionResults.map((_, i) => i)));
+            }, [recognitionResults]);
             const [quickSubstitutionCard, setQuickSubstitutionCard] = useState(null); // Card showing quick substitution modal
             const [excludedDetections, setExcludedDetections] = useState(new Set()); // Excluded from reading
             const [editMenuCardIdx, setEditMenuCardIdx] = useState(null); // Which card has edit menu open
@@ -556,8 +586,9 @@
             const [glyphEditorMode, setGlyphEditorMode] = useState('add');
             
             // Quick Start / Help state
-            const [showQuickStart, setShowQuickStart] = useState(false);
+            const [showQuickStart, setShowQuickStart] = useState(false); // full step-by-step guide (Help button)
             const [quickStartStep, setQuickStartStep] = useState(0);
+            const [showIntro, setShowIntro] = useState(false); // concise one-screen first-run intro
             
             const [preprocessing, setPreprocessing] = useState({
                 rotation: 0,
@@ -998,12 +1029,13 @@
                 }
             }, []);
             
-            // ========== SHOW QUICK START FOR NEW USERS ==========
+            // ========== FIRST-RUN INTRO FOR NEW USERS ==========
+            // Show the concise one-screen intro (leads with "Try an example"),
+            // not the full step-by-step guide — that stays on the Help (?) button.
             useEffect(() => {
-                const hasSeenQuickStart = localStorage.getItem('hakli_seen_quickstart');
-                if (!hasSeenQuickStart) {
-                    // Small delay so the UI loads first
-                    setTimeout(() => setShowQuickStart(true), 500);
+                const hasSeenIntro = localStorage.getItem('hakli_seen_intro') || localStorage.getItem('hakli_seen_quickstart');
+                if (!hasSeenIntro) {
+                    setTimeout(() => setShowIntro(true), 500);
                 }
             }, []);
             
@@ -3706,7 +3738,7 @@
                                         {!syncStatus.isOnline && (
                                             <div
                                                 className="px-2 py-1 rounded-full text-xs bg-stone/50 border border-white/30 text-white whitespace-nowrap"
-                                                title="You're offline. Work is saved locally and will sync to Drive automatically when you're back online."
+                                                title="You're offline. Work is saved locally and will sync to the archive automatically when you're back online."
                                             >
                                                 ⚡ Offline{syncStatus.pending > 0 ? ` · ${syncStatus.pending}↑` : ''}
                                             </div>
@@ -3714,7 +3746,7 @@
                                         {syncStatus.isOnline && syncStatus.pending > 0 && (
                                             <div
                                                 className="px-2 py-1 rounded-full text-xs bg-ochre/50 border border-white/30 text-white whitespace-nowrap"
-                                                title={`${syncStatus.pending} inscription(s) waiting to sync to Drive`}
+                                                title={`${syncStatus.pending} inscription(s) waiting to sync`}
                                             >
                                                 {syncStatus.isSyncing ? '↻ Syncing…' : `↑ ${syncStatus.pending} to sync`}
                                             </div>
@@ -3798,7 +3830,7 @@
                                                         }
                                                     }}
                                                     className="text-white/60 hover:text-white text-xs"
-                                                    title="Sign out of Google Drive"
+                                                    title="Sign out"
                                                 >✕</button>
                                             </div>
                                         ) : (
@@ -3810,11 +3842,11 @@
                                                             setDriveSignedIn(DriveSync.isSignedIn());
                                                             setDriveUserEmail(DriveSync.getUserEmail());
                                                         } catch (err) {
-                                                            console.error('Drive sign-in failed:', err);
-                                                            showToast('❌ Google Drive sign-in failed. Please try again.');
+                                                            console.error('Sign-in failed:', err);
+                                                            showToast('❌ Sign-in failed. Please try again.');
                                                         }
                                                     } else {
-                                                        showToast('❌ Drive sync not available');
+                                                        showToast('❌ Sync not available');
                                                     }
                                                 }}
                                                 className="px-2 py-1 bg-blue-500 hover:bg-blue-600 rounded-full text-xs font-medium"
@@ -4309,7 +4341,16 @@
                                                 className={`flex-1 px-2 py-1 rounded text-xs ${viewMode === 'reading' ? 'bg-ancient-purple text-white' : ''}`}>📖 Reading</button>
                                         </div>
                                     )}
-                                    
+
+                                    {/* Bulk: open every card's alternatives at once (useful when recognition is poor) */}
+                                    {recognitionResults.length > 0 && (
+                                        <button onClick={toggleExpandAll}
+                                            className="w-full px-2 py-1.5 rounded text-xs font-medium bg-gray-100 text-gray-600 hover:bg-gray-200"
+                                            title="Open or close the alternatives on every card at once">
+                                            {allExpanded ? '▼ Hide all alternatives' : '▶ Show all alternatives'}
+                                        </button>
+                                    )}
+
                                     {/* Reading mode sort controls - mobile */}
                                     {viewMode === 'reading' && recognitionResults.length > 0 && (
                                         <div className="flex gap-1 flex-wrap">
@@ -4370,6 +4411,7 @@
                                                         idx={idx}
                                                         displayIdx={displayIdx}
                                                         totalCards={cards.length}
+                                                        isOverlapping={overlappingDetections.has(idx)}
                                                         viewMode={viewMode}
                                                         showArabicLabels={showArabicLabels}
                                                         isMobile={true}
@@ -4973,18 +5015,27 @@
                                             </div>{/* End padding wrapper */}
                                         </div>
                                     ) : (
-                                        <div className="flex-1 flex flex-col items-center justify-center text-gray-400 px-4 text-center">
-                                            <span className="text-5xl mb-3">📷</span>
-                                            <p className="mb-1">Upload an inscription image to begin</p>
-                                            <p className="text-xs text-gray-400 mb-4">…or see how it works with a sample inscription</p>
-                                            <button
-                                                onClick={loadExampleInscription}
-                                                disabled={isImageLoading}
-                                                className="px-4 py-2 bg-rust text-white rounded-lg hover:bg-rust/80 text-sm font-medium shadow disabled:opacity-50 flex items-center gap-2"
-                                                title="Load a sample Dhofari inscription and run recognition automatically"
-                                            >
-                                                {isImageLoading ? '⏳ Loading…' : '✨ Try an example'}
-                                            </button>
+                                        <div className="flex-1 flex items-center justify-center p-4">
+                                            <div className="w-full max-w-sm flex flex-col items-center text-center border-2 border-dashed border-ancient-purple/30 rounded-xl p-6 bg-ancient-purple/5">
+                                                <span className="text-5xl mb-3">📷</span>
+                                                <p className="text-gray-700 font-semibold mb-1">Start with an inscription</p>
+                                                <p className="text-sm text-gray-500 mb-4">See how it works with a sample, or upload your own photo.</p>
+                                                <button
+                                                    onClick={loadExampleInscription}
+                                                    disabled={isImageLoading}
+                                                    className="w-full px-4 py-2.5 bg-rust text-white rounded-lg hover:bg-rust/80 text-sm font-semibold shadow disabled:opacity-50 mb-2"
+                                                    title="Load a sample Dhofari inscription and run recognition automatically"
+                                                >
+                                                    {isImageLoading ? '⏳ Loading…' : '✨ Try an example'}
+                                                </button>
+                                                <button
+                                                    onClick={() => fileInputRef.current?.click()}
+                                                    disabled={isImageLoading}
+                                                    className="w-full px-4 py-2.5 bg-ancient-purple text-white rounded-lg hover:bg-[#4a3d5a] text-sm font-semibold disabled:opacity-50"
+                                                >
+                                                    📤 Upload an image
+                                                </button>
+                                            </div>
                                         </div>
                                     )}
                                 </div>
@@ -5117,7 +5168,14 @@
                                                 <button onClick={clearAllDetections}
                                                     className="px-2 py-1 bg-red-100 text-red-600 rounded text-xs hover:bg-red-200" title="Clear all detections">🗑</button>
                                             </div>
-                                            
+
+                                            {/* Bulk: open every card's alternatives at once (useful when recognition is poor) */}
+                                            <button onClick={toggleExpandAll}
+                                                className="w-full mb-2 px-2 py-1.5 rounded text-xs font-medium bg-gray-100 text-gray-600 hover:bg-gray-200"
+                                                title="Open or close the alternatives on every card at once">
+                                                {allExpanded ? '▼ Hide all alternatives' : '▶ Show all alternatives'}
+                                            </button>
+
                                             {/* Reading mode sorting controls - compact collapsible */}
                                             {viewMode === 'reading' && recognitionResults.length > 0 && (
                                                 <div className="mb-2 flex items-center gap-1 text-xs">
@@ -5128,7 +5186,7 @@
                                                         title="Reading direction"
                                                     >
                                                         <option value="rtl">← RTL</option>
-+                                                        <option value="ltr">→ LTR</option>
+                                                        <option value="ltr">→ LTR</option>
                                                         <option value="ttb-rtl">↓ TTB-R</option>
                                                         <option value="ttb-ltr">↓ TTB-L</option>
                                                         <option value="boustrophedon">↔ Boust</option>
@@ -5241,6 +5299,7 @@
                                                             idx={idx}
                                                             displayIdx={displayIdx}
                                                             totalCards={cards.length}
+                                                        isOverlapping={overlappingDetections.has(idx)}
                                                             viewMode={viewMode}
                                                             showArabicLabels={showArabicLabels}
                                                             isMobile={false}
@@ -5907,7 +5966,7 @@
                                             // same file instead of creating a duplicate.
                                             if (result && result.id) setCurrentFileId(result.id);
                                             
-                                            showToast('✅ Saved to Drive!');
+                                            showToast('✅ Saved to the archive!');
                                         } catch (err) {
                                             console.error('Save failed:', err);
                                             // Check if it's an auth error
@@ -5919,7 +5978,7 @@
                                                 err.message.includes('403')
                                             );
                                             if (isAuthError) {
-                                                const retry = await uiConfirm('Your session expired. Reconnect to Google Drive?', { title: 'Session expired', confirmLabel: 'Reconnect' });
+                                                const retry = await uiConfirm('Your session expired. Sign in again?', { title: 'Session expired', confirmLabel: 'Sign in' });
                                                 if (retry && typeof DriveSync !== 'undefined') {
                                                     try {
                                                         await DriveSync.signIn();
@@ -7015,6 +7074,40 @@
                     )}
                     
                     {/* ===== QUICK START MODAL ===== */}
+                    {/* First-run intro — one screen, leads with the example. Full guide lives on the Help (?) button. */}
+                    {showIntro && (
+                        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[70] p-4"
+                            onClick={() => { localStorage.setItem('hakli_seen_intro', 'true'); setShowIntro(false); }}
+                            role="dialog" aria-modal="true">
+                            <div className="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden" onClick={(e) => e.stopPropagation()}>
+                                <div className="bg-gradient-to-r from-ancient-purple to-stone p-5 text-white">
+                                    <h2 className="text-xl font-bold mb-1">🏺 Welcome</h2>
+                                    <p className="text-white/80 text-sm">A tool for documenting ancient Dhofari (Hakli) script inscriptions.</p>
+                                </div>
+                                <div className="p-5">
+                                    <p className="text-sm text-gray-600 mb-4">The quickest way to see how it works is to try a sample — it loads an inscription and recognizes the glyphs for you. You can upload your own image any time.</p>
+                                    <button
+                                        onClick={() => { localStorage.setItem('hakli_seen_intro', 'true'); setShowIntro(false); loadExampleInscription(); }}
+                                        disabled={isImageLoading}
+                                        className="w-full px-4 py-3 bg-rust text-white rounded-lg hover:bg-rust/80 font-semibold shadow disabled:opacity-50 mb-2">
+                                        ✨ Try an example
+                                    </button>
+                                    <button
+                                        onClick={() => { localStorage.setItem('hakli_seen_intro', 'true'); setShowIntro(false); fileInputRef.current?.click(); }}
+                                        className="w-full px-4 py-3 bg-ancient-purple text-white rounded-lg hover:bg-[#4a3d5a] font-semibold mb-3">
+                                        📤 Upload your own image
+                                    </button>
+                                    <div className="flex justify-between items-center text-sm">
+                                        <button onClick={() => { localStorage.setItem('hakli_seen_intro', 'true'); setShowIntro(false); setShowQuickStart(true); }}
+                                            className="text-ancient-purple hover:underline font-medium">📖 Full guide</button>
+                                        <button onClick={() => { localStorage.setItem('hakli_seen_intro', 'true'); setShowIntro(false); }}
+                                            className="text-gray-500 hover:text-gray-700">Skip</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
                     {showQuickStart && (
                         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[70] p-4">
                             <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
@@ -7030,7 +7123,7 @@
                                         {
                                             icon: '📷',
                                             title: '1. Load an Image',
-                                            desc: 'Click "Change Image" to upload a photo of an inscription. Works best with clear, well-lit images.',
+                                            desc: 'Tap "Upload Image" to add a photo of an inscription — or "Try an example" to see it work. Works best with clear, well-lit images.',
                                             tip: 'Tip: Crop to just the inscription area for better results.'
                                         },
                                         {
@@ -7048,7 +7141,7 @@
                                         {
                                             icon: '✓',
                                             title: '4. Validate & Correct',
-                                            desc: 'Review each detection. Mark correct (✓) or incorrect (✗). Click "Alts" to see alternative matches.',
+                                            desc: 'Review each detection. Mark correct (✓) or incorrect (✗). Open a card\'s ⋯ More menu to see alternative matches.',
                                             tip: 'Tip: Press 1-9 to select detections, Enter to mark correct.'
                                         },
                                         {
