@@ -898,9 +898,9 @@ const ExportPanel = ({
                                 </button>
                             </div>
                         ) : (
-                            <button 
+                            <button
                                 onClick={() => onSignIn && onSignIn()}
-                                className="w-full text-xs text-center text-ancient-purple py-2 bg-ancient-purple/10 hover:bg-ancient-purple/20 rounded border border-ancient-purple/30 cursor-pointer transition-colors font-medium"
+                                className="w-full text-sm text-center text-white py-2.5 bg-ancient-purple hover:bg-[#4a3d5a] rounded-lg cursor-pointer transition-colors font-semibold shadow-sm"
                             >
                                 🔑 Sign in to publish
                             </button>
@@ -950,9 +950,9 @@ const ExportPanel = ({
                             onClick={exportHki}
                             disabled={!hasData}
                             className="w-full px-3 py-2 bg-gray-100 hover:bg-gray-200 disabled:bg-gray-50 disabled:text-gray-400 rounded-lg transition-colors text-sm font-medium border border-gray-300"
-                            title="Download HKI file for offline backup"
+                            title="Save a .hki file to this device — it contains everything needed to resume work later"
                         >
-                            ⬇️ Download HKI
+                            ⬇️ Save a copy to this device <span className="text-gray-400">(.hki)</span>
                         </button>
                     </div>
                     
