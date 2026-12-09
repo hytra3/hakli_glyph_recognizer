@@ -16,7 +16,6 @@ const DetectionCard = ({
     isOverlapping = false,   // overlaps another detection box (computed in parent)
     t = (k) => k,            // bilingual string getter (from parent)
     isRTL = false,
-    forceMoreOpen = false,   // bulk "Show all options" — opens this card's More menu too
 
     // Display settings
     viewMode,
@@ -39,8 +38,9 @@ const DetectionCard = ({
     setLastSelectedIdx,
 
     // Menu / popover state
-    editMenuCardIdx,
-    setEditMenuCardIdx,
+    isMoreOpen = false,      // is this card's More menu open (bulk or individual)
+    onToggleMore = () => {}, // toggle just this card's More menu
+    onCloseMore = () => {},  // close just this card's More menu
     breaksMenuCardIdx,
     setBreaksMenuCardIdx,
     historyCardIdx,
@@ -108,7 +108,7 @@ const DetectionCard = ({
 
     const historyEnabled = driveUserEmail && typeof ChangeTracker !== 'undefined';
     const hasHistory = historyEnabled && ChangeTracker.getDetectionHistory(changeLog, idx, result.detId).length > 0;
-    const editOpen = editMenuCardIdx === idx || forceMoreOpen;
+    const editOpen = isMoreOpen;
     const breaksOpen = breaksMenuCardIdx === idx;
     const noteOpen = noteCardIdx === idx;
     const dragEnabled = !isMobile && viewMode === 'reading';
@@ -133,37 +133,37 @@ const DetectionCard = ({
 
     const editMenuItems = (
         <>
-            <button onClick={(e) => { e.stopPropagation(); shrinkBox(idx, 3); setEditMenuCardIdx(null); }}
+            <button onClick={(e) => { e.stopPropagation(); shrinkBox(idx, 3); onCloseMore(); }}
                 className={`w-full px-3 ${isMobile ? 'py-2.5' : 'py-1.5'} text-left text-xs hover:bg-gray-100 flex items-center gap-2`}>
                 ⊟ {t('shrinkBox')}
             </button>
-            <button onClick={(e) => { e.stopPropagation(); expandBox(idx, 3); setEditMenuCardIdx(null); }}
+            <button onClick={(e) => { e.stopPropagation(); expandBox(idx, 3); onCloseMore(); }}
                 className={`w-full px-3 ${isMobile ? 'py-2.5' : 'py-1.5'} text-left text-xs hover:bg-gray-100 flex items-center gap-2`}>
                 ⊞ {t('expandBox')}
             </button>
-            <button onClick={(e) => { e.stopPropagation(); setRegionEditorIdx(idx); setEditMenuCardIdx(null); }}
+            <button onClick={(e) => { e.stopPropagation(); setRegionEditorIdx(idx); onCloseMore(); }}
                 className={`w-full px-3 ${isMobile ? 'py-2.5' : 'py-1.5'} text-left text-xs hover:bg-gray-100 flex items-center gap-2`}>
                 🖌️ {t('editRegion')}
             </button>
             {addToChart && (
-                <button onClick={(e) => { e.stopPropagation(); addToChart(idx); setEditMenuCardIdx(null); }}
+                <button onClick={(e) => { e.stopPropagation(); addToChart(idx); onCloseMore(); }}
                     className={`w-full px-3 ${isMobile ? 'py-2.5' : 'py-1.5'} text-left text-xs hover:bg-gray-100 flex items-center gap-2`}>
                     ➕ {t('addTemplate')}
                 </button>
             )}
             <div className="border-t border-gray-100 my-1"></div>
-            <button onClick={(e) => { e.stopPropagation(); toggleExcludeDetection(idx); setEditMenuCardIdx(null); }}
+            <button onClick={(e) => { e.stopPropagation(); toggleExcludeDetection(idx); onCloseMore(); }}
                 className={`w-full px-3 ${isMobile ? 'py-2.5' : 'py-1.5'} text-left text-xs hover:bg-gray-100 flex items-center gap-2 ${isExcluded ? 'text-patina' : 'text-rust'}`}>
                 {isExcluded ? ('👁 ' + t('includeAction')) : ('🚫 ' + t('excludeAction'))}
             </button>
-            <button onClick={(e) => { e.stopPropagation(); deleteDetection(idx); setEditMenuCardIdx(null); }}
+            <button onClick={(e) => { e.stopPropagation(); deleteDetection(idx); onCloseMore(); }}
                 className={`w-full px-3 ${isMobile ? 'py-2.5' : 'py-1.5'} text-left text-xs hover:bg-gray-100 flex items-center gap-2 text-red-600`}>
                 🗑 {t('deleteDetection')}
             </button>
             {historyEnabled && (
                 <>
                     <div className="border-t border-gray-100 my-1"></div>
-                    <button onClick={(e) => { e.stopPropagation(); setHistoryCardIdx(historyCardIdx === idx ? null : idx); setEditMenuCardIdx(null); }}
+                    <button onClick={(e) => { e.stopPropagation(); setHistoryCardIdx(historyCardIdx === idx ? null : idx); onCloseMore(); }}
                         className={`w-full px-3 ${isMobile ? 'py-2.5' : 'py-1.5'} text-left text-xs hover:bg-gray-100 flex items-center gap-2 text-gray-600`}>
                         📜 {t('historyLabel')} {ChangeTracker.getDetectionHistory(changeLog, idx, result.detId).length > 0 ? `(${ChangeTracker.getDetectionHistory(changeLog, idx, result.detId).length})` : ''}
                     </button>
@@ -186,7 +186,7 @@ const DetectionCard = ({
             {/* Main card header */}
             <div className="p-2 cursor-pointer hover:bg-gray-50"
                 onClick={(e) => {
-                    setEditMenuCardIdx(null);
+                    onCloseMore();
                     setBreaksMenuCardIdx(null);
                     if (e.shiftKey && lastSelectedIdx !== null) {
                         const start = Math.min(lastSelectedIdx, idx);
@@ -313,7 +313,7 @@ const DetectionCard = ({
                                 title={t('moveDown')} aria-label={t('moveDown')}>▼</button>
                         </>
                     )}
-                    <button onClick={(e) => { e.stopPropagation(); setEditMenuCardIdx(editOpen ? null : idx); setBreaksMenuCardIdx(null); setNoteCardIdx(null); }}
+                    <button onClick={(e) => { e.stopPropagation(); onToggleMore(); setBreaksMenuCardIdx(null); setNoteCardIdx(null); }}
                         className={`px-3 py-2 rounded text-xs font-medium ${editOpen ? 'bg-stone text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
                         title={t('moreTitle')}
                         aria-label={t('moreTitle')}>
@@ -326,11 +326,11 @@ const DetectionCard = ({
             {editOpen && (
                 <div className="px-2 pb-2 border-t border-gray-100 bg-gray-50">
                     <div className="flex flex-col gap-0.5 pt-1">
-                        <button onClick={(e) => { e.stopPropagation(); toggleCardExpansion(idx); setEditMenuCardIdx(null); }}
+                        <button onClick={(e) => { e.stopPropagation(); toggleCardExpansion(idx); onCloseMore(); }}
                             className={`w-full px-3 ${isMobile ? 'py-2.5' : 'py-2'} text-left text-xs rounded hover:bg-gray-100 flex items-center gap-2`}>
                             🔀 {isExpanded ? t('hideAlternatives') : t('showAlternatives')} {hasAlts ? `(${result.topMatches.length - 1})` : ''}
                         </button>
-                        <button onClick={(e) => { e.stopPropagation(); setNoteCardIdx(noteOpen ? null : idx); setEditMenuCardIdx(null); }}
+                        <button onClick={(e) => { e.stopPropagation(); setNoteCardIdx(noteOpen ? null : idx); onCloseMore(); }}
                             className={`w-full px-3 ${isMobile ? 'py-2.5' : 'py-2'} text-left text-xs rounded hover:bg-gray-100 flex items-center gap-2 ${result.note ? 'text-ochre' : ''}`}>
                             📝 {result.note ? (t('editNote') + ' ✓') : t('addNote')}
                         </button>
