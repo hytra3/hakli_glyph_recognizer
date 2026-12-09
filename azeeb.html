@@ -1,47 +1,91 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Azeeb · Hakli Glyph Recognizer</title>
-<link rel="manifest" href="manifest.json">
+<title>عزيب · Azeeb</title>
+<meta name="description" content="عزيب — الشركة التي تبني مُعرِّف رموز الحكلي وأدواته الشقيقة لتوثيق لغات ظفار وتراثها المكتوب. — Azeeb, the company behind the Hakli Glyph Recognizer.">
 <link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#16110d">
 <style>
-:root{--ink:#1d1b18;--paper:#f6f1e7;--ochre:#9a4a1c;--muted:#7a7166;--line:#e0d6c4;--card:#fffdf8}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 Georgia,"Times New Roman",serif}
-main{max-width:720px;margin:0 auto;padding:28px 18px 60px;text-align:center}
-.back{text-align:left;margin:0 0 28px;font-family:system-ui,sans-serif;font-size:13px}
-.back a{color:var(--ochre);text-decoration:none}
-.back a:hover{text-decoration:underline}
-.logo-wrap{margin:8px auto 24px;max-width:460px}
-.logo-wrap img{width:100%;height:auto;display:block}
-h1{font-size:30px;margin:0 0 6px;font-weight:normal;letter-spacing:.02em}
-.sub{color:var(--muted);margin:0 auto 24px;font-size:14px;max-width:46ch}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;text-align:left;font-size:14.5px;color:#3d3832;max-width:46ch;margin:0 auto}
-.card p{margin:0 0 10px}
-.card p:last-child{margin:0}
-.meta{margin-top:26px;font-family:system-ui,sans-serif;font-size:12px;color:var(--muted)}
-.meta a{color:var(--ochre)}
+  :root{
+    --bg:#16110d; --bg2:#1f1812; --cream:#ece0cc; --muted:#a08f78;
+    --ochre:#c89a5e; --ochre-dim:rgba(200,154,94,.28); --line:rgba(200,154,94,.22);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(900px 500px at 50% -6%, rgba(200,154,94,.12), transparent 60%),
+      var(--bg);
+    color:var(--cream);
+    font-family:"Noto Naskh Arabic","Segoe UI",system-ui,-apple-system,serif;
+    line-height:1.9; min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .ar{ font-family:"Traditional Arabic","Arabic Typesetting","Scheherazade New","Scheherazade","Noto Naskh Arabic",serif; }
+  .en{ font-family:"Segoe UI",system-ui,-apple-system,"Noto Sans",serif; direction:ltr; unicode-bidi:isolate; }
+
+  main{ max-width:680px; margin:0 auto; padding:52px 22px 44px; text-align:center; }
+
+  .coin-wrap{
+    width:210px; height:210px; margin:0 auto 22px; position:relative;
+  }
+  .coin-wrap::before{
+    content:""; position:absolute; inset:-18%; border-radius:50%;
+    background:radial-gradient(circle, rgba(200,154,94,.28), transparent 68%);
+    filter:blur(6px); z-index:0;
+  }
+  .coin{
+    position:relative; z-index:1; width:100%; height:100%; display:block;
+    border-radius:50%;
+    box-shadow:0 14px 44px rgba(0,0,0,.55), 0 0 0 1px rgba(200,154,94,.25);
+  }
+
+  .name{ font-size:2.7rem; font-weight:700; letter-spacing:.01em; line-height:1.1; margin:0; }
+  .name-en{ margin-top:4px; font-size:.82rem; letter-spacing:.42em; text-transform:uppercase; color:var(--ochre); }
+
+  .divider{ width:54px; height:1px; background:var(--ochre-dim); margin:30px auto; }
+  .divider.sm{ width:34px; margin:26px auto; }
+
+  .passage{ font-size:1.42rem; line-height:2.05; color:var(--cream); margin:0 auto; max-width:30ch; }
+  .passage-en{ font-size:1rem; line-height:1.75; color:var(--muted); margin:14px auto 0; max-width:46ch; }
+  .emph{ color:var(--ochre); font-style:italic; }
+
+  footer{ margin-top:44px; }
+  .back{ display:inline-block; color:var(--ochre); text-decoration:none; font-size:.95rem; padding:8px 14px; border:1px solid var(--line); border-radius:999px; }
+  .back:hover{ background:rgba(200,154,94,.1); }
+  .back .en{ color:var(--muted); font-size:.82rem; margin-inline-start:6px; }
+  .meta{ margin-top:18px; font-size:.78rem; color:var(--muted); }
+  .meta a{ color:var(--ochre); text-decoration:none; }
 </style>
 </head>
 <body>
 <main>
-<p class="back"><a href="./">&larr; Back to the Glyph Recognizer</a></p>
+  <div class="coin-wrap">
+    <img class="coin" src="azeeb-coin.png" alt="شعار عزيب — ميدالية برونزية عليها ذئب يعوي فوق اسم Azeeb، تمتد منه جذور على هيئة دارة إلكترونية">
+  </div>
 
-<div class="logo-wrap">
-<img src="azeeb-logo.png" alt="Azeeb — company logo: a howling wolf above the name Azeeb, rooted in a circuit-board pattern, struck on a bronze medallion">
-</div>
+  <h1 class="name ar">عزيب</h1>
+  <div class="name-en en">Azeeb</div>
 
-<h1>Azeeb</h1>
-<p class="sub">The company behind the Hakli Glyph Recognizer and its sister tools for documenting the languages and written heritage of Dhofar.</p>
+  <div class="divider"></div>
 
-<div class="card">
-<p>Azeeb builds software in service of endangered-language communities &mdash; recognizing and archiving ancient Dhofari inscriptions, and keeping the resulting record in the hands of the community it belongs to.</p>
-<p>The Hakli Glyph Recognizer is one of those tools.</p>
-</div>
+  <!-- What "azeeb" means -->
+  <p class="passage ar">عزيبٌ هو المكانُ المنعزلُ عن الضوضاء، يألفُه الإنسانُ ويستريحُ فيه، ويعودُ إليه كلّما أرهقَه التّعب، حتّى يُصبحَ جزءًا لا يتجزّأُ منه — مثلَ لغتِه الأمّ التي، مهما ابتعدَ عنها، تبقى جذورُه مرتبطةً بها، فيعودُ إليها دائمًا.</p>
+  <p class="passage-en en">An <span class="emph">azeeb</span> is a place apart from the noise — one you come to know, rest in, and return to whenever you are weary, until it becomes a part of you. So it is with your mother tongue: however far you wander from it, your roots stay bound to it, and you always return.</p>
 
-<p class="meta">&copy; <span id="yr"></span> Azeeb &middot; <a href="./">hudhud.dev</a></p>
+  <div class="divider sm"></div>
+
+  <!-- The company -->
+  <p class="passage ar">تبني عزيب برمجياتٍ في خدمة مجتمعات اللغات المهدَّدة بالاندثار — تتعرّف على النقوش الظُّفارية القديمة وتُؤرشِفها، وتُبقي السِّجلَّ النّاتجَ في أيدي المجتمع الذي يملكه. ومُعرِّف رموز الحكلي واحدٌ من تلك الأدوات.</p>
+  <p class="passage-en en">Azeeb builds software in service of endangered-language communities — recognizing and archiving ancient Dhofari inscriptions, and keeping the resulting record in the hands of the community it belongs to. The Hakli Glyph Recognizer is one of those tools.</p>
+
+  <footer>
+    <a class="back" href="./"><span class="ar">العودة إلى المُعرِّف</span><span class="en">Back to the Recognizer</span></a>
+    <div class="meta en">© <span id="yr"></span> Azeeb · <a href="./">hudhud.dev</a></div>
+  </footer>
 </main>
 <script>document.getElementById('yr').textContent=new Date().getFullYear();</script>
 </body>
