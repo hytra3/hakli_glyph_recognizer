@@ -920,10 +920,13 @@ const ExportPanel = ({
                             </label>
                         )}
 
-                        {/* Open / save — local .hki files and the community archive (which lives in the Viewer) */}
-                        <div className="pt-2 mt-1 border-t border-gray-200 space-y-2">
-                            <label className="block w-full px-3 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 cursor-pointer transition-colors text-sm text-center font-medium">
-                                {t('openSavedFile')} <span className="text-gray-500">(.hki)</span>
+                        {/* Open / browse / save — compact tiles. Local .hki files and the
+                           community archive, which lives in the Viewer. */}
+                        <div className="grid grid-cols-3 gap-2 pt-2 mt-1 border-t border-gray-200">
+                            <label title={t('openSavedFile') + ' (.hki)'}
+                                className="flex flex-col items-center justify-center gap-0.5 px-2 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg cursor-pointer transition-colors text-xs font-medium text-gray-700 text-center">
+                                <span className="text-lg leading-none">📂</span>
+                                <span>{t('tileOpen')} <span className="text-gray-400">.hki</span></span>
                                 <input
                                     ref={fileInputRef}
                                     type="file"
@@ -937,17 +940,19 @@ const ExportPanel = ({
                                     }}
                                 />
                             </label>
-                            <a href="hakli-viewer.html"
-                                className="block w-full px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors text-sm text-center font-medium">
-                                {t('browseArchiveLink')}
+                            <a href="hakli-viewer.html" title={t('browseArchiveLink')}
+                                className="flex flex-col items-center justify-center gap-0.5 px-2 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors text-xs font-medium text-gray-700 text-center">
+                                <span className="text-lg leading-none">🏛️</span>
+                                <span>{t('tileArchive')}</span>
                             </a>
                             <button
                                 onClick={exportHki}
                                 disabled={!hasData}
-                                className="w-full px-3 py-2 bg-gray-100 hover:bg-gray-200 disabled:bg-gray-50 disabled:text-gray-400 rounded-lg transition-colors text-sm font-medium border border-gray-300"
                                 title={t('saveHkiTitle')}
+                                className="flex flex-col items-center justify-center gap-0.5 px-2 py-2 bg-gray-100 hover:bg-gray-200 disabled:bg-gray-50 disabled:text-gray-400 rounded-lg transition-colors text-xs font-medium text-gray-700 text-center"
                             >
-                                ⬇️ {t('saveToDevice')} <span className="text-gray-400">(.hki)</span>
+                                <span className="text-lg leading-none">⬇️</span>
+                                <span>{t('tileSaveCopy')} <span className="text-gray-400">.hki</span></span>
                             </button>
                         </div>
                     </div>
@@ -1096,7 +1101,7 @@ const ExportPanel = ({
                 {/* Tips */}
                 {showExportFormats && (
                     <div className="text-xs text-gray-500 p-2 bg-gray-50 rounded space-y-1">
-                        <div>💡 <strong>Image</strong> for quick sharing · <strong>PDF</strong> for printing · <strong>HTML</strong> for email · <strong>HKI</strong> files contain everything needed to resume work later</div>
+                        <div>💡 <strong>Image</strong> for quick sharing · <strong>PDF</strong> for printing · <strong>HTML</strong> for email · <strong>.hki</strong> files (Open / Save a copy) hold everything needed to resume work later</div>
                         <div className="pt-1 border-t border-gray-200">📚 To build a <strong>multi-inscription booklet</strong>, open the <strong>Viewer</strong> and use “Select for booklet”.</div>
                     </div>
                 )}
