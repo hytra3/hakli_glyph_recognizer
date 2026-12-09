@@ -921,32 +921,23 @@ const ExportPanel = ({
                             </label>
                         )}
 
-                        {/* Load buttons */}
-                        <div className="flex gap-2">
-                            <button
-                                onClick={() => onOpenWarehouse && onOpenWarehouse()}
-                                className="flex-1 px-3 py-2 bg-ochre text-white rounded-lg hover:bg-ochre/80 transition-colors text-sm font-medium"
-                            >
-                                {t('browseArchive')}
-                            </button>
-                            
-                            <label className="px-3 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 cursor-pointer transition-colors text-sm text-center font-medium">
-                                📂
-                                <input
-                                    ref={fileInputRef}
-                                    type="file"
-                                    accept=".hki,.json"
-                                    className="hidden"
-                                    onChange={(e) => {
-                                        if (onLoadHki && e.target.files && e.target.files[0]) {
-                                            onLoadHki(e);
-                                            e.target.value = '';
-                                        }
-                                    }}
-                                />
-                            </label>
-                        </div>
-                        
+                        {/* Open a saved .hki from this device (the public archive lives in the Viewer now) */}
+                        <label className="block w-full px-3 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 cursor-pointer transition-colors text-sm text-center font-medium">
+                            {t('openSavedFile')} <span className="text-gray-500">(.hki)</span>
+                            <input
+                                ref={fileInputRef}
+                                type="file"
+                                accept=".hki,.json"
+                                className="hidden"
+                                onChange={(e) => {
+                                    if (onLoadHki && e.target.files && e.target.files[0]) {
+                                        onLoadHki(e);
+                                        e.target.value = '';
+                                    }
+                                }}
+                            />
+                        </label>
+
                         {/* Download HKI for local backup */}
                         <button
                             onClick={exportHki}
