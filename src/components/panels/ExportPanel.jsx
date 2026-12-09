@@ -43,6 +43,8 @@ const ExportPanel = ({
     fileOwner = null,
     onSignIn = null,
     imageRef,
+    t = (k) => k,
+    isRTL = false,
     className = ''
 }) => {
     const { useState, useRef } = React;
@@ -63,9 +65,9 @@ const ExportPanel = ({
     
     // Maturity stages — all PUBLIC; the badge just says how settled the reading is.
     const visibilityOptions = [
-        { value: 'draft', label: '📝 Preliminary', desc: 'Early reading — may be partial (public)' },
-        { value: 'review', label: '👁️ Under review', desc: 'Circulated for colleagues’ input (public)' },
-        { value: 'final', label: '✅ Confirmed', desc: 'A settled reading (public)' }
+        { value: 'draft', label: t('statusPreliminary'), desc: t('draftDesc') },
+        { value: 'review', label: t('statusReview'), desc: t('reviewDesc') },
+        { value: 'final', label: t('statusConfirmed'), desc: t('finalDesc') }
     ];
 
     const stageValue = visibility === 'published' ? 'final' : (visibility || 'draft');
@@ -73,8 +75,8 @@ const ExportPanel = ({
     
     // Get sync status
     const getSyncStatusText = () => {
-        if (!driveSignedIn) return '☁️ Sign in to publish to the community archive';
-        return '✅ Signed in — publishing adds a public entry';
+        if (!driveSignedIn) return t('signInPublishHint');
+        return t('signedInHint');
     };
     
     const getSyncStatusClass = () => {
@@ -807,18 +809,18 @@ const ExportPanel = ({
     
     return (
         <CollapsibleSection
-            title="💾 Storage"
+            title={'💾 ' + t('storage')}
             isCollapsed={isCollapsed}
             onToggle={onToggleCollapse}
             className={className}
         >
-            <div className="space-y-3">
+            <div className="space-y-3" dir={isRTL ? 'rtl' : 'ltr'}>
                 {/* Status */}
                 <div className="text-sm text-gray-600">
                     {hasData ? (
-                        <span className="text-patina">✅ {recognitionResults.length} glyphs ready</span>
+                        <span className="text-patina">✅ {recognitionResults.length} {t('glyphsReady')}</span>
                     ) : (
-                        <span className="text-gray-400">No recognition data</span>
+                        <span className="text-gray-400">{t('noRecognitionData')}</span>
                     )}
                 </div>
                 
@@ -894,7 +896,7 @@ const ExportPanel = ({
                                             ? 'bg-stone hover:bg-stone/80 flex-1' 
                                             : 'bg-ancient-purple hover:bg-[#4a3d5a] flex-1')}
                                 >
-                                    {currentFileId && fileOwner === driveUserEmail ? '📄 Publish Version' : '☁️ Publish to Archive'}
+                                    {currentFileId && fileOwner === driveUserEmail ? t('publishVersion') : t('publishToArchive')}
                                 </button>
                             </div>
                         ) : (
@@ -902,7 +904,7 @@ const ExportPanel = ({
                                 onClick={() => onSignIn && onSignIn()}
                                 className="w-full text-sm text-center text-white py-2.5 bg-ancient-purple hover:bg-[#4a3d5a] rounded-lg cursor-pointer transition-colors font-semibold shadow-sm"
                             >
-                                🔑 Sign in to publish
+                                {t('signInToPublish')}
                             </button>
                         )}
                         
@@ -915,7 +917,7 @@ const ExportPanel = ({
                                     onChange={(e) => onShareAudioChange && onShareAudioChange(e.target.checked)}
                                     className="mt-0.5 rounded flex-shrink-0"
                                 />
-                                <span>🔊 Include the audio in the public archive. Uncheck to withhold it (e.g. pending the speaker's permission) — the inscription still publishes, just without the recording.</span>
+                                <span>{t('shareAudioNote')}</span>
                             </label>
                         )}
 
@@ -925,7 +927,7 @@ const ExportPanel = ({
                                 onClick={() => onOpenWarehouse && onOpenWarehouse()}
                                 className="flex-1 px-3 py-2 bg-ochre text-white rounded-lg hover:bg-ochre/80 transition-colors text-sm font-medium"
                             >
-                                📚 Browse Archive
+                                {t('browseArchive')}
                             </button>
                             
                             <label className="px-3 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 cursor-pointer transition-colors text-sm text-center font-medium">
@@ -950,9 +952,9 @@ const ExportPanel = ({
                             onClick={exportHki}
                             disabled={!hasData}
                             className="w-full px-3 py-2 bg-gray-100 hover:bg-gray-200 disabled:bg-gray-50 disabled:text-gray-400 rounded-lg transition-colors text-sm font-medium border border-gray-300"
-                            title="Save a .hki file to this device — it contains everything needed to resume work later"
+                            title={t('saveHkiTitle')}
                         >
-                            ⬇️ Save a copy to this device <span className="text-gray-400">(.hki)</span>
+                            ⬇️ {t('saveToDevice')} <span className="text-gray-400">(.hki)</span>
                         </button>
                     </div>
                     

@@ -80,6 +80,8 @@
     </script>
 
     <style>
+        /* Arabic font for RTL interface surfaces (applied when the UI language is عربي) */
+        [dir="rtl"] { font-family: "Traditional Arabic", "Arabic Typesetting", "Scheherazade New", "Scheherazade", "Noto Naskh Arabic", "Segoe UI", system-ui, sans-serif; }
         /* Dhofari Script 1a font (Old North Arabian codepoints) — see fonts/mapping.json */
         @font-face {
             font-family: "Dhofari Hakli";
@@ -176,14 +178,14 @@
     <script src="src/storage/cache.js"></script>
     <script src="src/storage/corrections.js"></script>
     <script src="src/storage/change-tracker.js"></script>
-    <script src="src/storage/archive-sync.js?v=261208e"></script>
+    <script src="src/storage/archive-sync.js?v=261209a"></script>
     <script src="src/storage/access-control.js"></script>
     <script src="src/storage/sync-manager.js"></script>
     <script src="src/storage/local-autosave.js"></script>
     
     <!-- ============================================ -->
     <!-- CACHE-BUSTING: When updating, change v=XXXXXX in ALL script tags below to match APP_VERSION -->
-    <!-- Current version: v261208e --> 
+    <!-- Current version: v261209a --> 
     <!-- ============================================ -->
     
     <!-- Recognition modules -->
@@ -200,19 +202,136 @@
     <script src="src/reading/dhofari-unicode.js"></script>
     
     <!-- UI Components (loaded as Babel) -->
-    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261208e"></script>
-    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261208e"></script>
-    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261208e"></script>
-    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261208e"></script>
-    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261208e"></script>
-    <script type="text/babel" src="src/components/modals/WarehouseModal.jsx?v=261208e"></script>
-    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261208e"></script>
-    <script type="text/babel" src="src/components/modals/BookletGenerator.jsx?v=261208e"></script>
+    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261209a"></script>
+    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261209a"></script>
+    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261209a"></script>
+    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261209a"></script>
+    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261209a"></script>
+    <script type="text/babel" src="src/components/modals/WarehouseModal.jsx?v=261209a"></script>
+    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261209a"></script>
+    <script type="text/babel" src="src/components/modals/BookletGenerator.jsx?v=261209a"></script>
 
     <!-- Main Application -->
     <script type="text/babel">
-        const APP_VERSION = 'v261208e';
+        const APP_VERSION = 'v261209a';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
+
+        // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
+        // Community-facing surfaces (header, empty states, recognize, review card,
+        // storage panel) are translated first; deeper tooling stays English for now.
+        const UI_STRINGS = {
+            // Header
+            appName:        { en: 'Hakli Glyph Recognizer', ar: 'مُعرِّف رموز الحكلي' },
+            appNameShort:   { en: 'Hakli Recognizer', ar: 'مُعرِّف الحكلي' },
+            signIn:         { en: 'Sign in', ar: 'تسجيل الدخول' },
+            signInTitle:    { en: 'Sign in to publish inscriptions to the community archive (optional — all editing and local saving works without it)', ar: 'سجّل الدخول لنشر النقوش في الأرشيف المجتمعي (اختياري — كل التحرير والحفظ المحلي يعمل بدونه)' },
+            signOut:        { en: 'Sign out', ar: 'تسجيل الخروج' },
+            help:           { en: 'Help', ar: 'مساعدة' },
+            chart:          { en: 'Chart', ar: 'المخطط' },
+            chartManage:    { en: 'Manage glyph chart', ar: 'إدارة مخطط الرموز' },
+            offline:        { en: 'Offline', ar: 'غير متصل' },
+            langToggleTitle:{ en: 'Switch interface language', ar: 'تبديل لغة الواجهة' },
+            // Image bar
+            image:          { en: 'Image', ar: 'الصورة' },
+            newInscription: { en: 'New', ar: 'جديد' },
+            uploadImage:    { en: 'Upload Image', ar: 'ارفع صورة' },
+            changeImage:    { en: 'Change Image', ar: 'غيّر الصورة' },
+            open:           { en: 'Open', ar: 'افتح' },
+            startNewTitle:  { en: 'Start new inscription', ar: 'ابدأ نقشًا جديدًا' },
+            openSavedTitle: { en: 'Open a saved inscription file', ar: 'افتح ملف نقش محفوظ' },
+            // Empty states
+            startWithInscription: { en: 'Start with an inscription', ar: 'ابدأ بنقش' },
+            startBlurb:     { en: 'See how it works with a sample, or upload your own photo.', ar: 'جرّب كيف يعمل عبر نموذج، أو ارفع صورتك.' },
+            tryExample:     { en: '✨ Try an example', ar: '✨ جرّب مثالًا' },
+            tryExampleTitle:{ en: 'Load a sample Dhofari inscription and run recognition automatically', ar: 'حمّل نقشًا ظفاريًا نموذجيًا وشغّل التعرّف تلقائيًا' },
+            uploadAnImage:  { en: '📤 Upload an image', ar: '📤 ارفع صورة' },
+            loadingEllipsis:{ en: '⏳ Loading…', ar: '⏳ جارِ التحميل…' },
+            noDetections:   { en: 'No detections yet', ar: 'لا رموز بعد' },
+            runRecognition: { en: 'Run recognition to detect glyphs', ar: 'شغِّل التعرّف لاكتشاف الرموز' },
+            // Recognize + toolbar
+            recognizeGlyphs:{ en: '🔍 Recognize Glyphs', ar: '🔍 تعرّف على الرموز' },
+            recognizing:    { en: '⏳ Recognizing…', ar: '⏳ جارِ التعرّف…' },
+            viewDetection:  { en: '🔍 Detection', ar: '🔍 كشف' },
+            viewReading:    { en: '📖 Reading', ar: '📖 قراءة' },
+            showAllAlts:    { en: '▶ Show all alternatives', ar: '◀ إظهار كل البدائل' },
+            hideAllAlts:    { en: '▼ Hide all alternatives', ar: '▼ إخفاء كل البدائل' },
+            // Detection card
+            confHigh:       { en: 'high', ar: 'عالية' },
+            confMed:        { en: 'med', ar: 'متوسطة' },
+            confLow:        { en: 'low', ar: 'منخفضة' },
+            confTitle:      { en: 'Match confidence', ar: 'ثقة المطابقة' },
+            overlap:        { en: '⚠ overlap', ar: '⚠ تداخل' },
+            overlapTitle:   { en: 'This box overlaps another detection — check for a duplicate or noise', ar: 'هذا المربّع يتداخل مع كشفٍ آخر — تحقّق من تكرارٍ أو تشويش' },
+            confirmed:      { en: '✓ confirmed', ar: '✓ مؤكّد' },
+            flagged:        { en: '✗ flagged', ar: '✗ للمراجعة' },
+            confirmTitle:   { en: 'Confirm — mark reviewed', ar: 'تأكيد — وسم كمُراجَع' },
+            flagTitle:      { en: 'Flag for review', ar: 'وسم للمراجعة' },
+            clearReview:    { en: 'Clear review status', ar: 'مسح حالة المراجعة' },
+            more:           { en: '⋯ More', ar: '⋯ المزيد' },
+            moreTitle:      { en: 'More: alternatives, note, breaks, edit', ar: 'المزيد: البدائل، ملاحظة، فواصل، تحرير' },
+            showAlternatives:{ en: 'Show alternatives', ar: 'إظهار البدائل' },
+            hideAlternatives:{ en: 'Hide alternatives', ar: 'إخفاء البدائل' },
+            addNote:        { en: 'Add note', ar: 'أضف ملاحظة' },
+            editNote:       { en: 'Edit note', ar: 'عدّل الملاحظة' },
+            breakAfter:     { en: 'Break after this glyph', ar: 'فاصل بعد هذا الرمز' },
+            moveUp:         { en: 'Move up', ar: 'لأعلى' },
+            moveDown:       { en: 'Move down', ar: 'لأسفل' },
+            excluded:       { en: 'excluded', ar: 'مُستبعَد' },
+            altMatches:     { en: 'Alternative matches:', ar: 'مطابقات بديلة:' },
+            altTapSwitch:   { en: '👆 Tap to switch glyph:', ar: '👆 انقر لتبديل الرمز:' },
+            altNone:        { en: 'No alternatives found — pick from the chart:', ar: 'لا بدائل — اختر من المخطط:' },
+            altSwitchTo:    { en: 'Switch to', ar: 'بدّل إلى' },
+            browseChartFull:{ en: 'Browse full glyph chart', ar: 'تصفّح مخطط الرموز كاملًا' },
+            chartShort:     { en: 'Chart', ar: 'المخطط' },
+            moreEllipsis:   { en: 'More…', ar: 'المزيد…' },
+            breakWord:      { en: 'Word', ar: 'كلمة' },
+            breakColumn:    { en: 'Column', ar: 'عمود' },
+            breakLine:      { en: 'Line', ar: 'سطر' },
+            shrinkBox:      { en: 'Shrink box', ar: 'تصغير المربع' },
+            expandBox:      { en: 'Expand box', ar: 'توسيع المربع' },
+            editRegion:     { en: 'Edit region', ar: 'تعديل المنطقة' },
+            addTemplate:    { en: 'Add as training template', ar: 'إضافة كقالب تدريب' },
+            excludeAction:  { en: 'Exclude', ar: 'استبعاد' },
+            deleteDetection:{ en: 'Delete detection', ar: 'حذف الكشف' },
+            noteOnSymbol:   { en: 'Note on this symbol', ar: 'ملاحظة على هذا الرمز' },
+            includeAction:  { en: 'Include', ar: 'تضمين' },
+            historyLabel:   { en: 'History', ar: 'السجل' },
+            dragReorder:    { en: 'Drag to reorder', ar: 'اسحب لإعادة الترتيب' },
+            matchConfidence:{ en: 'Match confidence', ar: 'ثقة المطابقة' },
+            notePlaceholder:{ en: 'e.g. uncertain reading · damaged · reads differently here', ar: 'مثال: قراءة غير مؤكدة · تالف · يُقرأ بشكل مختلف هنا' },
+            editHistory:    { en: 'Edit History', ar: 'سجل التعديلات' },
+            noChanges:      { en: 'No changes recorded', ar: 'لا تغييرات مسجّلة' },
+            clickEditRegion:{ en: 'Click to edit region', ar: 'انقر لتعديل المنطقة' },
+            tapChangeGlyph: { en: 'Tap to change glyph', ar: 'انقر لتغيير الرمز' },
+            hasHistoryTitle:{ en: 'Has edit history', ar: 'يحتوي على سجل تعديلات' },
+            hasNoteTitle:   { en: 'Has a note', ar: 'يحتوي على ملاحظة' },
+            publishToArchive:{ en: '☁️ Publish to Archive', ar: '☁️ نشر إلى الأرشيف' },
+            publishVersion: { en: '📄 Publish Version', ar: '📄 نشر نسخة' },
+            statusPreliminary:{ en: '📝 Preliminary', ar: '📝 مبدئي' },
+            statusReview:   { en: '👁️ Under review', ar: '👁️ قيد المراجعة' },
+            statusConfirmed:{ en: '✅ Confirmed', ar: '✅ مؤكّد' },
+            draftDesc:      { en: 'Early reading — may be partial (public)', ar: 'قراءة أولية — قد تكون جزئية (عامة)' },
+            reviewDesc:     { en: 'Circulated for colleagues’ input (public)', ar: 'مُعمّمة لمراجعة الزملاء (عامة)' },
+            finalDesc:      { en: 'A settled reading (public)', ar: 'قراءة مستقرّة (عامة)' },
+            signInPublishHint:{ en: '☁️ Sign in to publish to the community archive', ar: '☁️ سجّل الدخول للنشر في أرشيف المجتمع' },
+            signedInHint:   { en: '✅ Signed in — publishing adds a public entry', ar: '✅ تم تسجيل الدخول — النشر يضيف مُدخلًا عامًا' },
+            copyToDeviceHki:{ en: '⬇️ Save a copy to this device', ar: '⬇️ احفظ نسخة على هذا الجهاز' },
+            glyphsReady:    { en: 'glyphs ready', ar: 'رمزًا جاهزًا' },
+            browseArchive:  { en: '📚 Browse Archive', ar: '📚 تصفّح الأرشيف' },
+            saveHkiTitle:   { en: 'Save a .hki file to this device — it contains everything needed to resume work later', ar: 'احفظ ملف ‎.hki على هذا الجهاز — يحتوي على كل ما يلزم لاستئناف العمل لاحقًا' },
+            shareAudioNote: { en: '🔊 Include the audio in the public archive. Uncheck to withhold it (e.g. pending the speaker\'s permission) — the inscription still publishes, just without the recording.', ar: '🔊 ضمّن الصوت في الأرشيف العام. أزل التحديد لحجبه (مثلًا بانتظار إذن المتحدث) — يُنشر النقش على كل حال، لكن دون التسجيل.' },
+            // Storage / publish panel
+            storage:        { en: 'Storage', ar: 'التخزين' },
+            signInToPublish:{ en: '🔑 Sign in to publish', ar: '🔑 سجّل الدخول للنشر' },
+            saveToDevice:   { en: 'Save a copy to this device', ar: 'احفظ نسخة على هذا الجهاز' },
+            noRecognitionData:{ en: 'No recognition data', ar: 'لا بيانات تعرّف' },
+        };
+        // tr(key, lang) → string; falls back to English, then the key itself.
+        function tr(key, lang) {
+            const e = UI_STRINGS[key];
+            if (!e) return key;
+            return e[lang] || e.en || key;
+        }
 
         function HakliGlyphRecognizer() {
             const { useState, useEffect, useRef, useCallback, useMemo } = React;
@@ -251,6 +370,16 @@
             const [selectedRegions, setSelectedRegions] = useState(new Set());
             const [lastSelectedIdx, setLastSelectedIdx] = useState(null); // For Shift+click range selection
             const [showArabicLabels, setShowArabicLabels] = useState(false);
+
+            // Interface language (EN / عربي) — persisted; per-surface RTL
+            const [uiLang, setUiLang] = useState(() => {
+                try { return localStorage.getItem('hgr_ui_lang') === 'ar' ? 'ar' : 'en'; } catch(e) { return 'en'; }
+            });
+            const isRTL = uiLang === 'ar';
+            const t = useCallback((key) => tr(key, uiLang), [uiLang]);
+            const toggleUiLang = useCallback(() => {
+                setUiLang(prev => { const next = prev === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('hgr_ui_lang', next); } catch(e){} return next; });
+            }, []);
             const [showSourceLightbox, setShowSourceLightbox] = useState(false);
             const [isPreprocessingCollapsed, setIsPreprocessingCollapsed] = useState(false);
             const [isLeftPanelHidden, setIsLeftPanelHidden] = useState(false); // Hide entire left panel
@@ -3727,6 +3856,11 @@
                                         <a href="hakli-viewer.html" className="px-2.5 py-1 rounded-full text-xs text-white/85 hover:bg-white/15 no-underline">نقوش<span className="opacity-70 ml-1">Viewer</span></a>
                                         <a href="index.html" aria-current="page" className="px-2.5 py-1 rounded-full text-xs bg-white/25 text-white font-bold no-underline">التعرّف<span className="opacity-80 ml-1">Recognizer</span></a>
                                     </nav>
+                                    {/* Interface language toggle (EN / عربي) */}
+                                    <button onClick={toggleUiLang} title={t('langToggleTitle')} aria-label={t('langToggleTitle')}
+                                        className="px-2.5 py-1 rounded-full text-xs font-bold bg-white/20 hover:bg-white/30">
+                                        {isRTL ? 'EN' : 'ع'}
+                                    </button>
                                     {/* Manage Chart Button */}
                                     <button
                                         onClick={() => setShowChartManager(true)}
@@ -3734,7 +3868,7 @@
                                         className={`px-3 py-1 rounded-lg text-xs font-medium disabled:opacity-50 ${chartModified ? 'bg-ochre hover:bg-ochre/80' : 'bg-white/20 hover:bg-white/30'}`}
                                         title={chartVersion ? `Chart v${chartVersion} · ${chartData?.glyphs?.length || 0} glyphs — click to manage` : 'Manage glyph chart'}
                                     >
-                                        {chartModified ? '⚠️' : '📊'} Chart{chartModified ? '*' : ''}
+                                        {chartModified ? '⚠️' : '📊'} {t('chart')}{chartModified ? '*' : ''}
                                     </button>
                                     
                                     {/* Status indicators - grouped on right */}
@@ -3855,9 +3989,9 @@
                                                     }
                                                 }}
                                                 className="px-2 py-1 bg-blue-500 hover:bg-blue-600 rounded-full text-xs font-medium"
-                                                title="Sign in to enable cloud sync"
+                                                title={t('signInTitle')}
                                             >
-                                                ☁️ Sign in
+                                                ☁️ {t('signIn')}
                                             </button>
                                         )}
                                         
@@ -3867,7 +4001,7 @@
                                             className="px-2 py-1 bg-white/20 hover:bg-white/30 rounded-lg text-xs font-medium"
                                             title="Quick Start Guide"
                                         >
-                                            ❓ Help
+                                            ❓ {t('help')}
                                         </button>
                                     </div>
                                 </div>
@@ -3920,7 +4054,7 @@
                             title="Start new inscription"
                             aria-label="Start new inscription"
                         >
-                            🆕 New
+                            🆕 {t('newInscription')}
                         </button>
                         <button 
                             onClick={() => fileInputRef.current?.click()} 
@@ -3984,7 +4118,7 @@
                                 <div className="p-3 space-y-3">
                                     {/* Image Upload */}
                                     <div className="bg-gray-50 rounded-lg p-3">
-                                        <h3 className="font-bold text-gray-700 mb-2 text-sm">📷 Image</h3>
+                                        <h3 className="font-bold text-gray-700 mb-2 text-sm">📷 {t('image')}</h3>
                                         <div className="flex gap-2">
                                             <button
                                                 onClick={startNewInscription}
@@ -3992,11 +4126,11 @@
                                                 title="Start new inscription (clears all data)"
                                                 aria-label="Start new inscription"
                                             >
-                                                🆕 New
+                                                🆕 {t('newInscription')}
                                             </button>
                                             <button onClick={() => { fileInputRef.current?.click(); setMobilePanel(null); }} disabled={isImageLoading}
                                                 className="flex-1 px-3 py-2 bg-ancient-purple text-white rounded-lg text-sm font-medium disabled:bg-gray-300">
-                                                {isImageLoading ? '⏳ Loading...' : (originalImage ? '🔄 Change Image' : '📤 Upload Image')}
+                                                {isImageLoading ? t('loadingEllipsis') : (originalImage ? ('🔄 ' + t('changeImage')) : ('📤 ' + t('uploadImage')))}
                                             </button>
                                             <button
                                                 onClick={() => { document.getElementById('hkiFileInput')?.click(); setMobilePanel(null); }}
@@ -4004,7 +4138,7 @@
                                                 title="Open a saved inscription (.hki file)"
                                                 aria-label="Open a saved inscription file"
                                             >
-                                                📂 Open
+                                                📂 {t('open')}
                                             </button>
                                         </div>
                                         {originalImage && (
@@ -4234,7 +4368,7 @@
                                     <button onClick={() => { recognizeGlyphs(); }} disabled={isProcessing || chartStatus !== 'loaded' || !displayImage}
                                         className="w-full px-3 py-2.5 bg-patina text-white rounded-lg text-sm font-medium disabled:bg-gray-300"
                                         title={chartStatus !== 'loaded' ? 'Waiting for chart to load...' : ''}>
-                                        {isProcessing ? `⏳ ${processingStatus || 'Processing...'}` : chartStatus !== 'loaded' ? '⏳ Loading chart...' : '🔍 Recognize Glyphs'}
+                                        {isProcessing ? `⏳ ${processingStatus || 'Processing...'}` : chartStatus !== 'loaded' ? '⏳ Loading chart...' : t('recognizeGlyphs')}
                                     </button>
                                     
                                     {/* Multi-selection actions */}
@@ -4341,9 +4475,9 @@
                                     {recognitionResults.length > 0 && (
                                         <div className="flex gap-1 bg-gray-100 p-1 rounded">
                                             <button onClick={() => setViewMode('detection')}
-                                                className={`flex-1 px-2 py-1 rounded text-xs ${viewMode === 'detection' ? 'bg-ancient-purple text-white' : ''}`}>🔍 Detection</button>
+                                                className={`flex-1 px-2 py-1 rounded text-xs ${viewMode === 'detection' ? 'bg-ancient-purple text-white' : ''}`}>{t('viewDetection')}</button>
                                             <button onClick={() => setViewMode('reading')}
-                                                className={`flex-1 px-2 py-1 rounded text-xs ${viewMode === 'reading' ? 'bg-ancient-purple text-white' : ''}`}>📖 Reading</button>
+                                                className={`flex-1 px-2 py-1 rounded text-xs ${viewMode === 'reading' ? 'bg-ancient-purple text-white' : ''}`}>{t('viewReading')}</button>
                                         </div>
                                     )}
 
@@ -4352,7 +4486,7 @@
                                         <button onClick={toggleExpandAll}
                                             className="w-full px-2 py-1.5 rounded text-xs font-medium bg-gray-100 text-gray-600 hover:bg-gray-200"
                                             title="Open or close the alternatives on every card at once">
-                                            {allExpanded ? '▼ Hide all alternatives' : '▶ Show all alternatives'}
+                                            {allExpanded ? t('hideAllAlts') : t('showAllAlts')}
                                         </button>
                                     )}
 
@@ -4396,9 +4530,9 @@
                                     
                                     {/* Detection cards - enhanced for mobile */}
                                     {recognitionResults.length === 0 ? (
-                                        <div className="text-center text-gray-400 py-8">
+                                        <div className="text-center text-gray-400 py-8" dir={isRTL ? 'rtl' : 'ltr'}>
                                             <span className="text-3xl">🔍</span>
-                                            <p className="text-sm mt-2">Run recognition to detect glyphs</p>
+                                            <p className="text-sm mt-2">{t('runRecognition')}</p>
                                         </div>
                                     ) : (
                                         <div className="space-y-2">
@@ -4417,6 +4551,8 @@
                                                         displayIdx={displayIdx}
                                                         totalCards={cards.length}
                                                         isOverlapping={overlappingDetections.has(idx)}
+                                                        t={t}
+                                                        isRTL={isRTL}
                                                         viewMode={viewMode}
                                                         showArabicLabels={showArabicLabels}
                                                         isMobile={true}
@@ -4504,7 +4640,7 @@
                                 
                                 {/* Image Upload */}
                                 <div className="bg-white rounded-lg shadow p-3">
-                                    <h3 className="font-bold text-gray-700 mb-2 text-sm">📷 Image</h3>
+                                    <h3 className="font-bold text-gray-700 mb-2 text-sm">📷 {t('image')}</h3>
                                     <input ref={fileInputRef} type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
                                     <input 
                                         id="hkiFileInput" 
@@ -4595,11 +4731,11 @@
                                             className="px-3 py-2 bg-rust text-white rounded-lg hover:bg-rust/80 text-sm font-medium"
                                             title="Start new inscription (clears all data)"
                                         >
-                                            🆕 New
+                                            🆕 {t('newInscription')}
                                         </button>
                                         <button onClick={() => fileInputRef.current?.click()} disabled={isImageLoading}
                                             className="flex-1 px-3 py-2 bg-ancient-purple text-white rounded-lg hover:bg-[#4a3d5a] text-sm font-medium disabled:bg-gray-300">
-                                            {isImageLoading ? '⏳ Loading...' : (originalImage ? '🔄 Change Image' : '📤 Upload Image')}
+                                            {isImageLoading ? t('loadingEllipsis') : (originalImage ? ('🔄 ' + t('changeImage')) : ('📤 ' + t('uploadImage')))}
                                         </button>
                                         <button
                                             onClick={() => document.getElementById('hkiFileInput')?.click()}
@@ -4607,7 +4743,7 @@
                                             title="Open a saved inscription (.hki file)"
                                             aria-label="Open a saved inscription file"
                                         >
-                                            📂 Open
+                                            📂 {t('open')}
                                         </button>
                                     </div>
                                     {originalImage && (
@@ -5022,25 +5158,25 @@
                                             </div>{/* End padding wrapper */}
                                         </div>
                                     ) : (
-                                        <div className="flex-1 flex items-center justify-center p-4">
+                                        <div className="flex-1 flex items-center justify-center p-4" dir={isRTL ? 'rtl' : 'ltr'}>
                                             <div className="w-full max-w-sm flex flex-col items-center text-center border-2 border-dashed border-ancient-purple/30 rounded-xl p-6 bg-ancient-purple/5">
                                                 <span className="text-5xl mb-3">📷</span>
-                                                <p className="text-gray-700 font-semibold mb-1">Start with an inscription</p>
-                                                <p className="text-sm text-gray-500 mb-4">See how it works with a sample, or upload your own photo.</p>
+                                                <p className="text-gray-700 font-semibold mb-1">{t('startWithInscription')}</p>
+                                                <p className="text-sm text-gray-500 mb-4">{t('startBlurb')}</p>
                                                 <button
                                                     onClick={loadExampleInscription}
                                                     disabled={isImageLoading}
                                                     className="w-full px-4 py-2.5 bg-rust text-white rounded-lg hover:bg-rust/80 text-sm font-semibold shadow disabled:opacity-50 mb-2"
-                                                    title="Load a sample Dhofari inscription and run recognition automatically"
+                                                    title={t('tryExampleTitle')}
                                                 >
-                                                    {isImageLoading ? '⏳ Loading…' : '✨ Try an example'}
+                                                    {isImageLoading ? t('loadingEllipsis') : t('tryExample')}
                                                 </button>
                                                 <button
                                                     onClick={() => fileInputRef.current?.click()}
                                                     disabled={isImageLoading}
                                                     className="w-full px-4 py-2.5 bg-ancient-purple text-white rounded-lg hover:bg-[#4a3d5a] text-sm font-semibold disabled:opacity-50"
                                                 >
-                                                    📤 Upload an image
+                                                    {t('uploadAnImage')}
                                                 </button>
                                             </div>
                                         </div>
@@ -5081,7 +5217,7 @@
                                         <button onClick={recognizeGlyphs} disabled={isProcessing || chartStatus !== 'loaded' || !displayImage}
                                             className="flex-1 px-3 py-2.5 bg-patina text-white rounded-lg hover:bg-[#5a7d6e] text-sm font-medium disabled:bg-gray-300"
                                             title={chartStatus !== 'loaded' ? 'Waiting for chart to load...' : ''}>
-                                            {isProcessing ? `⏳ ${processingStatus || 'Processing...'}` : chartStatus !== 'loaded' ? '⏳ Loading chart...' : '🔍 Recognize Glyphs'}
+                                            {isProcessing ? `⏳ ${processingStatus || 'Processing...'}` : chartStatus !== 'loaded' ? '⏳ Loading chart...' : t('recognizeGlyphs')}
                                         </button>
                                         <button 
                                             onClick={() => setIsToolsCollapsed(!isToolsCollapsed)}
@@ -5125,7 +5261,7 @@
                                         <h3 className="font-bold text-gray-700 text-sm">
                                             {recognitionResults.length > 0 
                                                 ? `🔍 ${recognitionResults.filter(r => Math.round(r.confidence * 100) >= confidenceThreshold).length}${confidenceThreshold > 0 ? '/' + recognitionResults.length : ''} Detections` 
-                                                : '🔍 No detections yet'}
+                                                : ('🔍 ' + t('noDetections'))}
                                         </h3>
                                         <div className="flex items-center gap-1">
                                             {/* Keyboard shortcuts help */}
@@ -5161,17 +5297,17 @@
                                     </div>
                                     
                                     {recognitionResults.length === 0 ? (
-                                        <div className="flex-1 flex flex-col items-center justify-center text-gray-400 text-sm">
+                                        <div className="flex-1 flex flex-col items-center justify-center text-gray-400 text-sm" dir={isRTL ? 'rtl' : 'ltr'}>
                                             <span className="text-3xl mb-2">🔍</span>
-                                            <p>Run recognition to detect glyphs</p>
+                                            <p>{t('runRecognition')}</p>
                                         </div>
                                     ) : (
                                         <>
                                             <div className="flex gap-1 mb-2">
                                                 <button onClick={() => setViewMode('detection')}
-                                                    className={`flex-1 px-2 py-1 rounded text-xs ${viewMode === 'detection' ? 'bg-ancient-purple text-white' : 'bg-gray-100'}`}>🔍 Detection</button>
+                                                    className={`flex-1 px-2 py-1 rounded text-xs ${viewMode === 'detection' ? 'bg-ancient-purple text-white' : 'bg-gray-100'}`}>{t('viewDetection')}</button>
                                                 <button onClick={() => setViewMode('reading')}
-                                                    className={`flex-1 px-2 py-1 rounded text-xs ${viewMode === 'reading' ? 'bg-ancient-purple text-white' : 'bg-gray-100'}`}>📖 Reading</button>
+                                                    className={`flex-1 px-2 py-1 rounded text-xs ${viewMode === 'reading' ? 'bg-ancient-purple text-white' : 'bg-gray-100'}`}>{t('viewReading')}</button>
                                                 <button onClick={clearAllDetections}
                                                     className="px-2 py-1 bg-red-100 text-red-600 rounded text-xs hover:bg-red-200" title="Clear all detections">🗑</button>
                                             </div>
@@ -5180,7 +5316,7 @@
                                             <button onClick={toggleExpandAll}
                                                 className="w-full mb-2 px-2 py-1.5 rounded text-xs font-medium bg-gray-100 text-gray-600 hover:bg-gray-200"
                                                 title="Open or close the alternatives on every card at once">
-                                                {allExpanded ? '▼ Hide all alternatives' : '▶ Show all alternatives'}
+                                                {allExpanded ? t('hideAllAlts') : t('showAllAlts')}
                                             </button>
 
                                             {/* Reading mode sorting controls - compact collapsible */}
@@ -5307,6 +5443,8 @@
                                                             displayIdx={displayIdx}
                                                             totalCards={cards.length}
                                                         isOverlapping={overlappingDetections.has(idx)}
+                                                        t={t}
+                                                        isRTL={isRTL}
                                                             viewMode={viewMode}
                                                             showArabicLabels={showArabicLabels}
                                                             isMobile={false}
@@ -6119,6 +6257,8 @@
                                     syncStatus={syncStatus}
                                     localSaveTime={localSaveTime}
                                     driveSignedIn={driveSignedIn}
+                                    t={t}
+                                    isRTL={isRTL}
                                     driveUserEmail={driveUserEmail}
                                     currentFileId={currentFileId}
                                     fileOwner={fileOwner}
