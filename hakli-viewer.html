@@ -286,6 +286,7 @@
         .readalong-bar { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 12px 0 0; flex-wrap: wrap; }
         .readalong-btn { background: var(--patina); color: #fff; border: 0; border-radius: 30px; padding: 10px 22px; font-size: 1.05rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
         .readalong-btn:hover { background: var(--purple); }
+        .readalong-btn .en-muted { color: rgba(255,255,255,.82); }
         .readalong-progress { font-size: .9rem; color: var(--stone); font-variant-numeric: tabular-nums; }
         .sym.active { border-color: var(--rust); box-shadow: 0 0 0 2px rgba(160,103,79,.3); }
     </style>
@@ -386,7 +387,7 @@
         var LIST_URL = 'https://us-central1-tawkin-blue.cloudfunctions.net/listInscriptions';
         var BUCKET_BASE = 'https://storage.googleapis.com/hakli-archive-tawkin-blue';
         var SOUNDS_URL = 'https://us-central1-tawkin-blue.cloudfunctions.net/listGlyphSounds';
-        var VIEWER_VERSION = 'v261209d';
+        var VIEWER_VERSION = 'v261209e';
         var _glyphSounds = {}; // glyphId -> [ {url, speaker, voice}, ... ]
 
         var galleryView = document.getElementById('gallery-view');
