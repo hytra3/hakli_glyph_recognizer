@@ -27,15 +27,18 @@
         .en { font-family: "Segoe UI", system-ui, -apple-system, "Noto Sans", Roboto, sans-serif; direction: ltr; unicode-bidi: isolate; }
         .en-muted { color: var(--muted); font-size: .8em; font-weight: 400; }
 
-        /* Ancillary-page nav: a prominent "Recognizer" home link (the main tool) + sibling pages */
-        .site-nav { display:flex; gap:4px; align-items:center; justify-content:center; flex-wrap:wrap; background:#3a332e; padding:6px 8px; font-family:system-ui,-apple-system,sans-serif; position:relative; z-index:40; }
-        .site-nav a { color:#e8e2d9; text-decoration:none; font-size:13px; line-height:1.2; padding:7px 11px; border-radius:8px; white-space:nowrap; }
-        .site-nav a:hover, .site-nav a:focus-visible { background:rgba(255,255,255,.12); outline:none; }
-        .site-nav a[aria-current="page"] { background:rgba(255,255,255,.2); color:#fff; font-weight:600; }
-        .site-nav .nav-home { background:#6b8e7f; color:#fff; font-weight:700; }
-        .site-nav .nav-home:hover, .site-nav .nav-home:focus-visible { background:#5a7d6e; }
-        .site-nav .nav-sep { width:1px; height:18px; background:rgba(255,255,255,.2); margin:0 4px; }
-        .site-nav .en { opacity:.7; font-size:12px; margin-inline-start:4px; }
+        /* Primary nav (Viewer / Recognizer) in the banner; Script / Sounds in the footer. dir=ltr so order never flips. */
+        .pnav { display:inline-flex; gap:4px; }
+        .pnav a { color:rgba(255,255,255,.85); text-decoration:none; font-size:13px; padding:5px 12px; border-radius:999px; white-space:nowrap; font-family:system-ui,-apple-system,sans-serif; }
+        .pnav a:hover, .pnav a:focus-visible { background:rgba(255,255,255,.14); outline:none; }
+        .pnav a[aria-current="page"] { background:rgba(255,255,255,.22); color:#fff; font-weight:700; }
+        .pnav .pen { opacity:.7; font-size:12px; margin-left:4px; }
+        .pnav-row { max-width:960px; margin:0 auto 10px; display:flex; justify-content:flex-end; }
+        .fnav { text-align:center; font-size:13px; margin:14px 0 10px; font-family:system-ui,-apple-system,sans-serif; }
+        .fnav a { color:var(--patina); text-decoration:none; font-weight:600; }
+        .fnav a:hover { text-decoration:underline; }
+        .fnav a[aria-current="page"] { color:var(--ink); }
+        .fnav .pen { color:var(--muted); font-size:12px; margin-left:3px; font-weight:400; }
 
         header {
             background: linear-gradient(135deg, var(--purple) 0%, var(--patina) 140%);
@@ -79,15 +82,13 @@
     </style>
 </head>
 <body>
-    <nav class="site-nav" aria-label="Site sections">
-        <a class="nav-home" href="index.html">⌂ <span class="ar">التعرّف</span><span class="en">Recognizer</span></a>
-        <span class="nav-sep" aria-hidden="true"></span>
-        <a href="hakli-viewer.html">نقوش<span class="en">Viewer</span></a>
-        <a href="sounds.html" aria-current="page">الأصوات<span class="en">Sounds</span></a>
-        <a href="script.html">الخط<span class="en">Script</span></a>
-    </nav>
-
     <header>
+        <div class="pnav-row">
+            <nav class="pnav" aria-label="Main" dir="ltr">
+                <a href="hakli-viewer.html">نقوش<span class="pen">Viewer</span></a>
+                <a href="index.html">التعرّف<span class="pen">Recognizer</span></a>
+            </nav>
+        </div>
         <div class="header-inner">
             <h1>أصوات الحروف <span class="en-muted" style="color:rgba(255,255,255,.75)">Letter sounds</span></h1>
             <p>استمع إلى صوت كل حرف · <span class="en">Tap a letter to hear how it sounds</span></p>
@@ -103,7 +104,11 @@
             <span class="ar">تعرف هذه الأصوات؟</span> <span class="en">Know these sounds?</span>
             <a href="record.html"><span class="ar">أضِف تسجيلًا</span> <span class="en">Add a recording →</span></a>
         </p>
-        <footer><span class="en">sounds v261208c</span></footer>
+        <nav class="fnav" aria-label="Reference" dir="ltr">
+            <a href="script.html">الخط<span class="pen">Script</span></a> <span aria-hidden="true">·</span>
+            <a href="sounds.html" aria-current="page">الأصوات<span class="pen">Sounds</span></a>
+        </nav>
+        <footer><span class="en">sounds v261208d</span></footer>
     </main>
 
     <script>

@@ -44,24 +44,27 @@ td code{font-size:12px}
 </head>
 <body>
 <style>
-    /* Ancillary-page nav: a prominent "Recognizer" home link (the main tool) + sibling pages */
-    .site-nav { display:flex; gap:4px; align-items:center; justify-content:center; flex-wrap:wrap; background:#3a332e; padding:6px 8px; font-family:system-ui,-apple-system,sans-serif; position:relative; z-index:40; }
-    .site-nav a { color:#e8e2d9; text-decoration:none; font-size:13px; line-height:1.2; padding:7px 11px; border-radius:8px; white-space:nowrap; }
-    .site-nav a:hover, .site-nav a:focus-visible { background:rgba(255,255,255,.12); outline:none; }
-    .site-nav a[aria-current="page"] { background:rgba(255,255,255,.2); color:#fff; font-weight:600; }
-    .site-nav .nav-home { background:#6b8e7f; color:#fff; font-weight:700; }
-    .site-nav .nav-home:hover, .site-nav .nav-home:focus-visible { background:#5a7d6e; }
-    .site-nav .nav-sep { width:1px; height:18px; background:rgba(255,255,255,.2); margin:0 4px; }
-    .site-nav .en { opacity:.7; font-size:12px; margin-inline-start:4px; }
+    /* Primary nav (Viewer / Recognizer) in the banner; Script / Sounds in the footer.
+       Dark styling for this light (cream) page. dir=ltr so order never flips. */
+    .pnav { display:inline-flex; gap:4px; }
+    .pnav a { color:#6b5e52; text-decoration:none; font-size:13px; padding:5px 12px; border-radius:999px; white-space:nowrap; font-family:system-ui,-apple-system,sans-serif; }
+    .pnav a:hover, .pnav a:focus-visible { background:rgba(0,0,0,.06); outline:none; }
+    .pnav a[aria-current="page"] { background:rgba(0,0,0,.08); color:#3a332e; font-weight:700; }
+    .pnav .pen { opacity:.6; font-size:12px; margin-left:4px; }
+    .pnav-row { max-width:900px; margin:0 auto 14px; display:flex; justify-content:flex-end; }
+    .fnav { text-align:center; font-size:13px; margin:28px 0 10px; font-family:system-ui,-apple-system,sans-serif; }
+    .fnav a { color:#a0674f; text-decoration:none; font-weight:600; }
+    .fnav a:hover { text-decoration:underline; }
+    .fnav a[aria-current="page"] { color:#3a332e; }
+    .fnav .pen { color:#8a7f73; font-size:12px; margin-left:3px; font-weight:400; }
 </style>
-<nav class="site-nav" aria-label="Site sections">
-    <a class="nav-home" href="index.html">⌂ <span class="ar">التعرّف</span><span class="en">Recognizer</span></a>
-    <span class="nav-sep" aria-hidden="true"></span>
-    <a href="hakli-viewer.html">نقوش<span class="en">Viewer</span></a>
-    <a href="sounds.html">الأصوات<span class="en">Sounds</span></a>
-    <a href="script.html" aria-current="page">الخط<span class="en">Script</span></a>
-</nav>
 <main>
+<div class="pnav-row">
+    <nav class="pnav" aria-label="Main" dir="ltr">
+        <a href="hakli-viewer.html">نقوش<span class="pen">Viewer</span></a>
+        <a href="index.html">التعرّف<span class="pen">Recognizer</span></a>
+    </nav>
+</div>
 <h1>Dhofari Hakli <span class="dh" style="font-size:30px;vertical-align:-4px">&#x10A80;&#x10A81;&#x10A82;&#x10A83;</span></h1>
 <p class="sub">Dhofari Script 1a, v0.1. Letter forms are traced from the KMG 120-126 and KMD 28-31 abecedaries in Al-Jallad (2025), JEOL 49, Chart 1. Letters are encoded on the Old North Arabian block by sound value.</p>
 
@@ -103,6 +106,10 @@ td code{font-size:12px}
 <li><b>Not yet included:</b> Script 1b and Script 2, the word divider, and the unidentified sign ("?") in the HGR glyph set.</li>
 </ul>
 </div>
+<nav class="fnav" aria-label="Reference" dir="ltr">
+    <a href="script.html" aria-current="page">الخط<span class="pen">Script</span></a> <span aria-hidden="true">·</span>
+    <a href="sounds.html">الأصوات<span class="pen">Sounds</span></a>
+</nav>
 </main>
 <script>
 const L=[{"translit": "h", "glyph": "heh", "ona": "U+10A80", "also": [], "pua": "U+E000", "pua_kmd": "U+E020", "ch": "𐪀", "kmd": ""}, {"translit": "l", "glyph": "lam", "ona": "U+10A81", "also": [], "pua": "U+E001", "pua_kmd": "U+E021", "ch": "𐪁", "kmd": ""}, {"translit": "ḥ", "glyph": "hah", "ona": "U+10A82", "also": [], "pua": "U+E002", "pua_kmd": "U+E022", "ch": "𐪂", "kmd": ""}, {"translit": "m", "glyph": "meem", "ona": "U+10A83", "also": [], "pua": "U+E003", "pua_kmd": "U+E023", "ch": "𐪃", "kmd": ""}, {"translit": "q", "glyph": "qaf", "ona": "U+10A84", "also": [], "pua": "U+E004", "pua_kmd": "U+E024", "ch": "𐪄", "kmd": ""}, {"translit": "w", "glyph": "waw", "ona": "U+10A85", "also": [], "pua": "U+E005", "pua_kmd": "U+E025", "ch": "𐪅", "kmd": ""}, {"translit": "s²", "glyph": "es2", "ona": "U+10A86", "also": [], "pua": "U+E006", "pua_kmd": "U+E026", "ch": "𐪆", "kmd": ""}, {"translit": "r", "glyph": "reh", "ona": "U+10A87", "also": [], "pua": "U+E007", "pua_kmd": "U+E027", "ch": "𐪇", "kmd": ""}, {"translit": "b", "glyph": "beh", "ona": "U+10A88", "also": [], "pua": "U+E008", "pua_kmd": "U+E028", "ch": "𐪈", "kmd": ""}, {"translit": "t", "glyph": "teh", "ona": "U+10A89", "also": [], "pua": "U+E009", "pua_kmd": "U+E029", "ch": "𐪉", "kmd": ""}, {"translit": "s¹", "glyph": "es1", "ona": "U+10A8A", "also": [], "pua": "U+E00A", "pua_kmd": "U+E02A", "ch": "𐪊", "kmd": ""}, {"translit": "k", "glyph": "kaf", "ona": "U+10A8B", "also": [], "pua": "U+E00B", "pua_kmd": "U+E02B", "ch": "𐪋", "kmd": ""}, {"translit": "n", "glyph": "noon", "ona": "U+10A8C", "also": [], "pua": "U+E00C", "pua_kmd": "U+E02C", "ch": "𐪌", "kmd": ""}, {"translit": "ḫ", "glyph": "khah", "ona": "U+10A8D", "also": [], "pua": "U+E00D", "pua_kmd": null, "ch": "𐪍", "kmd": null}, {"translit": "f", "glyph": "feh", "ona": "U+10A90", "also": [], "pua": "U+E00E", "pua_kmd": null, "ch": "𐪐", "kmd": null}, {"translit": "ʾ", "glyph": "alef", "ona": "U+10A91", "also": [], "pua": "U+E00F", "pua_kmd": null, "ch": "𐪑", "kmd": null}, {"translit": "ʿ", "glyph": "ain", "ona": "U+10A92", "also": [], "pua": "U+E010", "pua_kmd": "U+E030", "ch": "𐪒", "kmd": ""}, {"translit": "ḍ", "glyph": "dad", "ona": "U+10A93", "also": [], "pua": "U+E011", "pua_kmd": "U+E031", "ch": "𐪓", "kmd": ""}, {"translit": "g", "glyph": "geem", "ona": "U+10A94", "also": [], "pua": "U+E012", "pua_kmd": "U+E032", "ch": "𐪔", "kmd": ""}, {"translit": "d", "glyph": "dal", "ona": "U+10A95", "also": [], "pua": "U+E013", "pua_kmd": "U+E033", "ch": "𐪕", "kmd": ""}, {"translit": "ġ", "glyph": "ghain", "ona": "U+10A96", "also": [], "pua": "U+E014", "pua_kmd": "U+E034", "ch": "𐪖", "kmd": ""}, {"translit": "ṭ", "glyph": "tah", "ona": "U+10A97", "also": [], "pua": "U+E015", "pua_kmd": "U+E035", "ch": "𐪗", "kmd": ""}, {"translit": "ḏ", "glyph": "thal", "ona": "U+10A99", "also": ["U+10A98"], "pua": "U+E016", "pua_kmd": "U+E036", "ch": "𐪙", "kmd": ""}, {"translit": "y", "glyph": "yeh", "ona": "U+10A9A", "also": [], "pua": "U+E017", "pua_kmd": "U+E037", "ch": "𐪚", "kmd": ""}, {"translit": "ṯ", "glyph": "theh", "ona": "U+10A9B", "also": ["U+10A8F"], "pua": "U+E018", "pua_kmd": "U+E038", "ch": "𐪛", "kmd": ""}, {"translit": "ẓ", "glyph": "zah", "ona": "U+10A9C", "also": ["U+10A8E"], "pua": "U+E019", "pua_kmd": "U+E039", "ch": "𐪜", "kmd": ""}], K={"h": "h", "l": "l", "ḥ": "ḥ", "H": "ḥ", "m": "m", "q": "q", "w": "w", "s²": "s²", "s2": "s²", "š": "s²", "r": "r", "b": "b", "t": "t", "s¹": "s¹", "s1": "s¹", "s": "s¹", "k": "k", "n": "n", "ḫ": "ḫ", "x": "ḫ", "kh": "ḫ", "f": "f", "ʾ": "ʾ", "'": "ʾ", "ʿ": "ʿ", "`": "ʿ", "c": "ʿ", "ḍ": "ḍ", "D": "ḍ", "g": "g", "d": "d", "ġ": "ġ", "G": "ġ", "gh": "ġ", "ṭ": "ṭ", "T": "ṭ", "ḏ": "ḏ", "z": "ḏ", "dh": "ḏ", "y": "y", "ṯ": "ṯ", "th": "ṯ", "s3": "ṯ", "s³": "ṯ", "ẓ": "ẓ", "Z": "ẓ", "ṣ": "ẓ", "S": "ẓ"};
