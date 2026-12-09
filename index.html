@@ -155,7 +155,7 @@
     
     <div id="root">
         <div id="app-loading" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f3f4f6;color:#5d4e6d;font-family:system-ui,-apple-system,sans-serif;padding:24px;text-align:center;">
-            <img src="favicon-96x96.png" alt="" width="72" height="72" style="width:72px;height:72px;border-radius:16px;box-shadow:0 2px 10px rgba(58,51,46,.12);" onerror="this.style.display='none'">
+            <img src="icon-192.png" alt="" width="72" height="72" style="width:72px;height:72px;border-radius:16px;box-shadow:0 2px 10px rgba(58,51,46,.12);object-fit:cover;" onerror="this.style.display='none'">
             <div style="margin-top:18px;font-size:16px;font-weight:600;letter-spacing:.02em;">hakli glyph recognizer</div>
             <!-- Indeterminate bar: animates transform (compositor thread), so it keeps
                  moving even while the main thread compiles JSX on first load. -->
@@ -176,14 +176,14 @@
     <script src="src/storage/cache.js"></script>
     <script src="src/storage/corrections.js"></script>
     <script src="src/storage/change-tracker.js"></script>
-    <script src="src/storage/archive-sync.js?v=261208d"></script>
+    <script src="src/storage/archive-sync.js?v=261208e"></script>
     <script src="src/storage/access-control.js"></script>
     <script src="src/storage/sync-manager.js"></script>
     <script src="src/storage/local-autosave.js"></script>
     
     <!-- ============================================ -->
     <!-- CACHE-BUSTING: When updating, change v=XXXXXX in ALL script tags below to match APP_VERSION -->
-    <!-- Current version: v261208d --> 
+    <!-- Current version: v261208e --> 
     <!-- ============================================ -->
     
     <!-- Recognition modules -->
@@ -200,18 +200,18 @@
     <script src="src/reading/dhofari-unicode.js"></script>
     
     <!-- UI Components (loaded as Babel) -->
-    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261208d"></script>
-    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261208d"></script>
-    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261208d"></script>
-    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261208d"></script>
-    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261208d"></script>
-    <script type="text/babel" src="src/components/modals/WarehouseModal.jsx?v=261208d"></script>
-    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261208d"></script>
-    <script type="text/babel" src="src/components/modals/BookletGenerator.jsx?v=261208d"></script>
+    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261208e"></script>
+    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261208e"></script>
+    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261208e"></script>
+    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261208e"></script>
+    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261208e"></script>
+    <script type="text/babel" src="src/components/modals/WarehouseModal.jsx?v=261208e"></script>
+    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261208e"></script>
+    <script type="text/babel" src="src/components/modals/BookletGenerator.jsx?v=261208e"></script>
 
     <!-- Main Application -->
     <script type="text/babel">
-        const APP_VERSION = 'v261208d';
+        const APP_VERSION = 'v261208e';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         function HakliGlyphRecognizer() {
