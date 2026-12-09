@@ -920,32 +920,36 @@ const ExportPanel = ({
                             </label>
                         )}
 
-                        {/* Open a saved .hki from this device (the public archive lives in the Viewer now) */}
-                        <label className="block w-full px-3 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 cursor-pointer transition-colors text-sm text-center font-medium">
-                            {t('openSavedFile')} <span className="text-gray-500">(.hki)</span>
-                            <input
-                                ref={fileInputRef}
-                                type="file"
-                                accept=".hki,.json"
-                                className="hidden"
-                                onChange={(e) => {
-                                    if (onLoadHki && e.target.files && e.target.files[0]) {
-                                        onLoadHki(e);
-                                        e.target.value = '';
-                                    }
-                                }}
-                            />
-                        </label>
-
-                        {/* Download HKI for local backup */}
-                        <button
-                            onClick={exportHki}
-                            disabled={!hasData}
-                            className="w-full px-3 py-2 bg-gray-100 hover:bg-gray-200 disabled:bg-gray-50 disabled:text-gray-400 rounded-lg transition-colors text-sm font-medium border border-gray-300"
-                            title={t('saveHkiTitle')}
-                        >
-                            ⬇️ {t('saveToDevice')} <span className="text-gray-400">(.hki)</span>
-                        </button>
+                        {/* Open / save — local .hki files and the community archive (which lives in the Viewer) */}
+                        <div className="pt-2 mt-1 border-t border-gray-200 space-y-2">
+                            <label className="block w-full px-3 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 cursor-pointer transition-colors text-sm text-center font-medium">
+                                {t('openSavedFile')} <span className="text-gray-500">(.hki)</span>
+                                <input
+                                    ref={fileInputRef}
+                                    type="file"
+                                    accept=".hki,.json"
+                                    className="hidden"
+                                    onChange={(e) => {
+                                        if (onLoadHki && e.target.files && e.target.files[0]) {
+                                            onLoadHki(e);
+                                            e.target.value = '';
+                                        }
+                                    }}
+                                />
+                            </label>
+                            <a href="hakli-viewer.html"
+                                className="block w-full px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors text-sm text-center font-medium">
+                                {t('browseArchiveLink')}
+                            </a>
+                            <button
+                                onClick={exportHki}
+                                disabled={!hasData}
+                                className="w-full px-3 py-2 bg-gray-100 hover:bg-gray-200 disabled:bg-gray-50 disabled:text-gray-400 rounded-lg transition-colors text-sm font-medium border border-gray-300"
+                                title={t('saveHkiTitle')}
+                            >
+                                ⬇️ {t('saveToDevice')} <span className="text-gray-400">(.hki)</span>
+                            </button>
+                        </div>
                     </div>
                     
                     {/* Sync status — only meaningful when signed in; the primary

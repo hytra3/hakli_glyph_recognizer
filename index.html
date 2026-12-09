@@ -178,14 +178,14 @@
     <script src="src/storage/cache.js"></script>
     <script src="src/storage/corrections.js"></script>
     <script src="src/storage/change-tracker.js"></script>
-    <script src="src/storage/archive-sync.js?v=261209g"></script>
+    <script src="src/storage/archive-sync.js?v=261209h"></script>
     <script src="src/storage/access-control.js"></script>
     <script src="src/storage/sync-manager.js"></script>
     <script src="src/storage/local-autosave.js"></script>
     
     <!-- ============================================ -->
     <!-- CACHE-BUSTING: When updating, change v=XXXXXX in ALL script tags below to match APP_VERSION -->
-    <!-- Current version: v261209g --> 
+    <!-- Current version: v261209h --> 
     <!-- ============================================ -->
     
     <!-- Recognition modules -->
@@ -202,16 +202,16 @@
     <script src="src/reading/dhofari-unicode.js"></script>
     
     <!-- UI Components (loaded as Babel) -->
-    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261209g"></script>
-    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261209g"></script>
-    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261209g"></script>
-    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261209g"></script>
-    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261209g"></script>
-    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261209g"></script>
+    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261209h"></script>
+    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261209h"></script>
+    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261209h"></script>
+    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261209h"></script>
+    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261209h"></script>
+    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261209h"></script>
 
     <!-- Main Application -->
     <script type="text/babel">
-        const APP_VERSION = 'v261209g';
+        const APP_VERSION = 'v261209h';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
@@ -243,6 +243,8 @@
             tryExample:     { en: '✨ Try an example', ar: '✨ جرّب مثالًا' },
             tryExampleTitle:{ en: 'Load a sample Dhofari inscription and run recognition automatically', ar: 'حمّل نقشًا ظفاريًا نموذجيًا وشغّل التعرّف تلقائيًا' },
             uploadAnImage:  { en: '📤 Upload an image', ar: '📤 ارفع صورة' },
+            browseViewerArchive: { en: 'Looking for existing inscriptions? Browse the archive →', ar: 'تبحث عن نقوش موجودة؟ تصفّح الأرشيف ←' },
+            browseArchiveLink: { en: '🏛️ Browse the community archive →', ar: '🏛️ تصفّح أرشيف المجتمع ←' },
             loadingEllipsis:{ en: '⏳ Loading…', ar: '⏳ جارِ التحميل…' },
             noDetections:   { en: 'No detections yet', ar: 'لا رموز بعد' },
             runRecognition: { en: 'Run recognition to detect glyphs', ar: 'شغِّل التعرّف لاكتشاف الرموز' },
@@ -5334,6 +5336,10 @@
                                                 >
                                                     {t('uploadAnImage')}
                                                 </button>
+                                                <a href="hakli-viewer.html"
+                                                    className="mt-3 text-xs text-ancient-purple hover:underline">
+                                                    {t('browseViewerArchive')}
+                                                </a>
                                             </div>
                                         </div>
                                     )}
