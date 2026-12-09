@@ -141,6 +141,15 @@
         }
         .share-btn:hover { background: var(--purple); }
         .share-btn .en-muted { color: rgba(255,255,255,.75); }
+        .edit-btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: var(--ochre); border: 0; color: #fff;
+            font-size: 1.05rem; font-weight: 600;
+            padding: 12px 20px; border-radius: 30px; cursor: pointer;
+            box-shadow: var(--shadow); min-height: 48px;
+        }
+        .edit-btn:hover { background: var(--rust); }
+        .edit-btn .en-muted { color: rgba(255,255,255,.75); }
         /* Add-your-voice call to action (points community members to the recorder, not the researcher tool) */
         .voice-cta {
             display: inline-flex; align-items: center; gap: 8px;
@@ -320,6 +329,7 @@
             <div class="detail-top">
                 <button class="back-btn" onclick="goBack()"><span class="ar">رجوع</span> <span class="en-muted en">Back</span> →</button>
                 <button class="share-btn" id="share-btn" type="button"><span>🔗</span> <span class="ar">مشاركة</span> <span class="en-muted en">Share</span></button>
+                <button class="edit-btn" id="edit-btn" type="button"><span>✏️</span> <span class="ar">حرّر</span> <span class="en-muted en">Edit in recognizer</span></button>
             </div>
             <div id="detail-content"></div>
         </section>
@@ -356,7 +366,7 @@
         var LIST_URL = 'https://us-central1-tawkin-blue.cloudfunctions.net/listInscriptions';
         var BUCKET_BASE = 'https://storage.googleapis.com/hakli-archive-tawkin-blue';
         var SOUNDS_URL = 'https://us-central1-tawkin-blue.cloudfunctions.net/listGlyphSounds';
-        var VIEWER_VERSION = 'v261209b';
+        var VIEWER_VERSION = 'v261209c';
         var _glyphSounds = {}; // glyphId -> [ {url, speaker, voice}, ... ]
 
         var galleryView = document.getElementById('gallery-view');
@@ -395,6 +405,7 @@
         // Deep-link routing state: id -> catalog item, so a #id in the URL can reopen.
         var _itemsById = {};
         var _currentTitle = '';
+        var _currentItem = null; // the catalog item currently open (for "Edit in recognizer")
 
         // Small transient toast (used for "link copied")
         var _toastEl = document.getElementById('toast');
@@ -477,6 +488,7 @@
         // ---- Open one inscription (fetch the .hki straight from its public URL) ----
         function openInscription(item, fallbackTitle) {
             item = item || {};
+            _currentItem = item;
             var blobUrl = item.blobUrl;
             var status = item.status;
             var date = item.updatedAt || item.createdAt;
@@ -1197,6 +1209,18 @@
         if (_btClear) _btClear.addEventListener('click', clearSelection);
         var _btCancel = document.getElementById('bt-cancel');
         if (_btCancel) _btCancel.addEventListener('click', function () { clearSelection(); setSelectMode(false); });
+
+        // "Edit in recognizer": hand the current inscription to the recognizer, which
+        // loads it (index.html#edit=<blobUrl>&id=<id>) for editing / Save a copy / publish.
+        function editCurrent() {
+            var it = _currentItem;
+            if (!it || !it.blobUrl) { toast('تعذّر فتح المحرّر · Cannot open the editor'); return; }
+            var url = 'index.html#edit=' + encodeURIComponent(it.blobUrl) +
+                (it.id != null ? '&id=' + encodeURIComponent(String(it.id)) : '');
+            window.location.href = url;
+        }
+        var _editBtn = document.getElementById('edit-btn');
+        if (_editBtn) _editBtn.addEventListener('click', editCurrent);
 
         // Expose minimal API for inline handlers + init
         window.HGRViewer = { loadGallery: loadGallery };

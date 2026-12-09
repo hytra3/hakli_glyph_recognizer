@@ -178,14 +178,14 @@
     <script src="src/storage/cache.js"></script>
     <script src="src/storage/corrections.js"></script>
     <script src="src/storage/change-tracker.js"></script>
-    <script src="src/storage/archive-sync.js?v=261209e"></script>
+    <script src="src/storage/archive-sync.js?v=261209f"></script>
     <script src="src/storage/access-control.js"></script>
     <script src="src/storage/sync-manager.js"></script>
     <script src="src/storage/local-autosave.js"></script>
     
     <!-- ============================================ -->
     <!-- CACHE-BUSTING: When updating, change v=XXXXXX in ALL script tags below to match APP_VERSION -->
-    <!-- Current version: v261209e --> 
+    <!-- Current version: v261209f --> 
     <!-- ============================================ -->
     
     <!-- Recognition modules -->
@@ -202,18 +202,16 @@
     <script src="src/reading/dhofari-unicode.js"></script>
     
     <!-- UI Components (loaded as Babel) -->
-    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261209e"></script>
-    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261209e"></script>
-    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261209e"></script>
-    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261209e"></script>
-    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261209e"></script>
-    <script type="text/babel" src="src/components/modals/WarehouseModal.jsx?v=261209e"></script>
-    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261209e"></script>
-    <script type="text/babel" src="src/components/modals/BookletGenerator.jsx?v=261209e"></script>
+    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261209f"></script>
+    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261209f"></script>
+    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261209f"></script>
+    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261209f"></script>
+    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261209f"></script>
+    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261209f"></script>
 
     <!-- Main Application -->
     <script type="text/babel">
-        const APP_VERSION = 'v261209e';
+        const APP_VERSION = 'v261209f';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
@@ -509,7 +507,6 @@
             const [visibility, setVisibility] = useState('draft'); // 'draft' | 'review' | 'published'
             const [driveSignedIn, setDriveSignedIn] = useState(false);
             const [driveUserEmail, setDriveUserEmail] = useState(null);
-            const [showWarehouse, setShowWarehouse] = useState(false);
             const [currentFileId, setCurrentFileId] = useState(null); // Drive file ID for updates
             const [fileOwner, setFileOwner] = useState(null); // Owner email of current file
             const [localSaveTime, setLocalSaveTime] = useState(null); // Last local auto-save time
@@ -3006,6 +3003,131 @@
                 pdf.save(`${inscriptionTitle || 'booklet'}_${new Date().toISOString().slice(0,10)}.pdf`);
                 console.log('📖 PDF Booklet generated (Note: Arabic text may not render correctly in PDF)');
             }, [getReadingOrderedResults, wordBoundaries, lineBreaks, inscriptionTitle, inscriptionNotes, currentInscriptionId, originalImage, translationEnglish, translationArabic]);
+
+            // Load an inscription into the editor — from a local .hki or the Viewer's
+            // "Edit in recognizer" link. (Extracted from the retired Warehouse modal.)
+            const loadInscriptionData = useCallback((hkiData, fileInfo) => {
+                                // Clear ALL state first (fresh start)
+                                setOriginalImage(null);  // Clear old image first!
+                                setDisplayImage(null);   // Clear old display image!
+                                setRecognitionResults([]);
+                                setValidations({});
+                                setReadingOrder([]);
+                                setReadingDirection('rtl');
+                                setWordBoundaries(new Set());
+                                setLineBreaks(new Set());
+                                setColumnBreaks(new Set());
+                                setSelectedRegions(new Set());
+                                setRecognitionSourceDims(null);
+                                setChangeLog([]);
+                                setUndoStack([]);
+                                setRedoStack([]);
+                                setCurrentInscriptionId(null);
+                                setInscriptionTitle('');
+                                setInscriptionNotes('');
+                                setInscriptionSource('');
+                                setInscriptionComplete(false);
+                                setTranslationEnglish('');
+                                setTranslationArabic('');
+                                setCurrentFileId(null);
+                                setFileOwner(null);
+                                setIsReadOnly(false);
+                                setPreprocessing({ rotation: 0, gaussianBlur: 0, useAdaptiveThreshold: false, blockSize: 11, constantOffset: 2, morphologyOperation: 'none', invertColors: false, colorIsolation: false, colorStrength: 50 });
+                                setLocalSaveTime(null);
+                                setCanvasZoom(1);
+                                
+                                // Use timeout to ensure React processes the clear before loading new data
+                                setTimeout(() => {
+                                    // Now load from HKI data
+                                    // Load image - MUST set both original and display
+                                    const newOriginal = hkiData.image || hkiData.images?.original;
+                                    const newDisplay = hkiData.displayImage || hkiData.images?.preprocessed || hkiData.image || hkiData.images?.original;
+                                    
+                                    console.log('📷 Loading images:', { hasOriginal: !!newOriginal, hasDisplay: !!newDisplay });
+                                    
+                                    if (newOriginal) setOriginalImage(newOriginal);
+                                    if (newDisplay) setDisplayImage(newDisplay);
+                                    
+                                    // If neither found, clear images to prevent stale data
+                                    if (!newOriginal && !newDisplay) {
+                                        console.warn('⚠️ No images found in HKI file!');
+                                        setOriginalImage(null);
+                                        setDisplayImage(null);
+                                    }
+                                    
+                                    // Load preprocessing
+                                    if (hkiData.preprocessing || hkiData.images?.preprocessingSettings) 
+                                        setPreprocessing(hkiData.preprocessing || hkiData.images.preprocessingSettings);
+                                    
+                                    // Load detections
+                                    if (hkiData.recognitionResults) setRecognitionResults(hkiData.recognitionResults);
+                                    if (hkiData.recognitionSourceDims) setRecognitionSourceDims(hkiData.recognitionSourceDims);
+                                    if (hkiData.detections) setRecognitionResults(hkiData.detections.map(d => ({
+                                        glyph: d.glyph, confidence: d.confidence, position: d.position,
+                                        thumbnail: d.thumbnail, matchType: d.matchType,
+                                        corrected: d.corrected, originalGlyph: d.originalGlyph
+                                    })));
+                                    
+                                    // Load validations and reading data
+                                    if (hkiData.validations) setValidations(hkiData.validations);
+                                    if (hkiData.readingOrder) setReadingOrder(hkiData.readingOrder);
+                                    if (hkiData.readingData?.readingOrder) setReadingOrder(hkiData.readingData.readingOrder);
+                                    if (hkiData.readingDirection) setReadingDirection(hkiData.readingDirection);
+                                    if (hkiData.readingData?.direction) setReadingDirection(hkiData.readingData.direction);
+                                    if (hkiData.wordBoundaries) setWordBoundaries(new Set(hkiData.wordBoundaries));
+                                    if (hkiData.readingData?.wordBoundaries) setWordBoundaries(new Set(hkiData.readingData.wordBoundaries));
+                                    if (hkiData.lineBreaks) setLineBreaks(new Set(hkiData.lineBreaks));
+                                    if (hkiData.readingData?.lineBreaks) setLineBreaks(new Set(hkiData.readingData.lineBreaks));
+                                    if (hkiData.columnBreaks) setColumnBreaks(new Set(hkiData.columnBreaks));
+                                    if (hkiData.readingData?.columnBreaks) setColumnBreaks(new Set(hkiData.readingData.columnBreaks));
+                                    
+                                    // Load translations
+                                    if (hkiData.translationEnglish || hkiData.translations?.english)
+                                        setTranslationEnglish(hkiData.translationEnglish || hkiData.translations?.english || '');
+                                    if (hkiData.translationArabic || hkiData.translations?.arabic)
+                                        setTranslationArabic(hkiData.translationArabic || hkiData.translations?.arabic || '');
+                                    
+                                    // Load metadata
+                                    if (hkiData.inscriptionTitle) setInscriptionTitle(hkiData.inscriptionTitle);
+                                    if (hkiData.inscriptionNotes) setInscriptionNotes(hkiData.inscriptionNotes);
+                                    if (hkiData.inscriptionComplete || hkiData.complete) 
+                                        setInscriptionComplete(hkiData.inscriptionComplete || hkiData.complete);
+                                    if (hkiData.inscriptionId) setCurrentInscriptionId(hkiData.inscriptionId);
+                                    if (hkiData.visibility) setVisibility(hkiData.visibility);
+                                    if (hkiData.audioData) setAudioData(hkiData.audioData); // Load audio recording
+                                    
+                                    // Set file tracking for Save vs Save As New
+                                    setCurrentFileId(fileInfo.id);
+                                    setFileOwner(fileInfo.owner);
+                                    
+                                    // Loaded archive entries are editable so contributors can
+                                    // make and publish their own version (a new attributed entry).
+                                    setIsReadOnly(false);
+                                    
+                                    const count = hkiData.recognitionResults?.length || hkiData.detections?.length || 0;
+                                    console.log(`📂 Loaded from warehouse: ${fileInfo.title} (${count} glyphs)`);
+                                    
+                                    // If file has detections, switch to reading view
+                                    if (count > 0) {
+                                        setViewMode('reading');
+                                    }
+                                }, 50);  // Small delay to ensure React processes the clear
+                                }, []);
+
+            // "Edit in recognizer": the Viewer links here as index.html#edit=<blobUrl>&id=<id>.
+            useEffect(() => {
+                var h = window.location.hash || '';
+                var m = /[#&]edit=([^&]+)/.exec(h);
+                if (!m) return;
+                var blobUrl = decodeURIComponent(m[1]);
+                var im = /[#&]id=([^&]+)/.exec(h);
+                var id = im ? decodeURIComponent(im[1]) : null;
+                try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {}
+                fetch(blobUrl)
+                    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+                    .then(function (hki) { loadInscriptionData(hki, { id: id, owner: null, title: hki.inscriptionTitle || '' }); if (typeof showToast === 'function') showToast('Loaded from the archive — edit, then Save a copy or publish a new version'); })
+                    .catch(function (err) { console.warn('Edit-in-recognizer load failed:', err); });
+            }, [loadInscriptionData]);
             
             // ========== TEMPLATE TRAINING ==========
             const saveAsTemplate = useCallback((detectionIndex, templateType) => {
@@ -7389,138 +7511,7 @@
                         </div>
                     )}
                     
-                    {/* ===== WAREHOUSE MODAL ===== */}
-                    {showWarehouse && (
-                        <WarehouseModal
-                            isOpen={showWarehouse}
-                            onClose={() => setShowWarehouse(false)}
-                            currentUserEmail={driveUserEmail}
-                            onSignIn={async () => {
-                                if (typeof DriveSync !== 'undefined') {
-                                    await DriveSync.signIn();
-                                    setDriveSignedIn(DriveSync.isSignedIn());
-                                    setDriveUserEmail(DriveSync.getUserEmail());
-                                }
-                            }}
-                            onSignOut={() => {
-                                if (typeof DriveSync !== 'undefined') {
-                                    DriveSync.signOut();
-                                    setDriveSignedIn(false);
-                                    setDriveUserEmail(null);
-                                }
-                            }}
-                            onLoadHki={(hkiData, fileInfo) => {
-                                // Clear ALL state first (fresh start)
-                                setOriginalImage(null);  // Clear old image first!
-                                setDisplayImage(null);   // Clear old display image!
-                                setRecognitionResults([]);
-                                setValidations({});
-                                setReadingOrder([]);
-                                setReadingDirection('rtl');
-                                setWordBoundaries(new Set());
-                                setLineBreaks(new Set());
-                                setColumnBreaks(new Set());
-                                setSelectedRegions(new Set());
-                                setRecognitionSourceDims(null);
-                                setChangeLog([]);
-                                setUndoStack([]);
-                                setRedoStack([]);
-                                setCurrentInscriptionId(null);
-                                setInscriptionTitle('');
-                                setInscriptionNotes('');
-                                setInscriptionSource('');
-                                setInscriptionComplete(false);
-                                setTranslationEnglish('');
-                                setTranslationArabic('');
-                                setCurrentFileId(null);
-                                setFileOwner(null);
-                                setIsReadOnly(false);
-                                setPreprocessing({ rotation: 0, gaussianBlur: 0, useAdaptiveThreshold: false, blockSize: 11, constantOffset: 2, morphologyOperation: 'none', invertColors: false, colorIsolation: false, colorStrength: 50 });
-                                setLocalSaveTime(null);
-                                setCanvasZoom(1);
-                                
-                                // Use timeout to ensure React processes the clear before loading new data
-                                setTimeout(() => {
-                                    // Now load from HKI data
-                                    // Load image - MUST set both original and display
-                                    const newOriginal = hkiData.image || hkiData.images?.original;
-                                    const newDisplay = hkiData.displayImage || hkiData.images?.preprocessed || hkiData.image || hkiData.images?.original;
-                                    
-                                    console.log('📷 Loading images:', { hasOriginal: !!newOriginal, hasDisplay: !!newDisplay });
-                                    
-                                    if (newOriginal) setOriginalImage(newOriginal);
-                                    if (newDisplay) setDisplayImage(newDisplay);
-                                    
-                                    // If neither found, clear images to prevent stale data
-                                    if (!newOriginal && !newDisplay) {
-                                        console.warn('⚠️ No images found in HKI file!');
-                                        setOriginalImage(null);
-                                        setDisplayImage(null);
-                                    }
-                                    
-                                    // Load preprocessing
-                                    if (hkiData.preprocessing || hkiData.images?.preprocessingSettings) 
-                                        setPreprocessing(hkiData.preprocessing || hkiData.images.preprocessingSettings);
-                                    
-                                    // Load detections
-                                    if (hkiData.recognitionResults) setRecognitionResults(hkiData.recognitionResults);
-                                    if (hkiData.recognitionSourceDims) setRecognitionSourceDims(hkiData.recognitionSourceDims);
-                                    if (hkiData.detections) setRecognitionResults(hkiData.detections.map(d => ({
-                                        glyph: d.glyph, confidence: d.confidence, position: d.position,
-                                        thumbnail: d.thumbnail, matchType: d.matchType,
-                                        corrected: d.corrected, originalGlyph: d.originalGlyph
-                                    })));
-                                    
-                                    // Load validations and reading data
-                                    if (hkiData.validations) setValidations(hkiData.validations);
-                                    if (hkiData.readingOrder) setReadingOrder(hkiData.readingOrder);
-                                    if (hkiData.readingData?.readingOrder) setReadingOrder(hkiData.readingData.readingOrder);
-                                    if (hkiData.readingDirection) setReadingDirection(hkiData.readingDirection);
-                                    if (hkiData.readingData?.direction) setReadingDirection(hkiData.readingData.direction);
-                                    if (hkiData.wordBoundaries) setWordBoundaries(new Set(hkiData.wordBoundaries));
-                                    if (hkiData.readingData?.wordBoundaries) setWordBoundaries(new Set(hkiData.readingData.wordBoundaries));
-                                    if (hkiData.lineBreaks) setLineBreaks(new Set(hkiData.lineBreaks));
-                                    if (hkiData.readingData?.lineBreaks) setLineBreaks(new Set(hkiData.readingData.lineBreaks));
-                                    if (hkiData.columnBreaks) setColumnBreaks(new Set(hkiData.columnBreaks));
-                                    if (hkiData.readingData?.columnBreaks) setColumnBreaks(new Set(hkiData.readingData.columnBreaks));
-                                    
-                                    // Load translations
-                                    if (hkiData.translationEnglish || hkiData.translations?.english)
-                                        setTranslationEnglish(hkiData.translationEnglish || hkiData.translations?.english || '');
-                                    if (hkiData.translationArabic || hkiData.translations?.arabic)
-                                        setTranslationArabic(hkiData.translationArabic || hkiData.translations?.arabic || '');
-                                    
-                                    // Load metadata
-                                    if (hkiData.inscriptionTitle) setInscriptionTitle(hkiData.inscriptionTitle);
-                                    if (hkiData.inscriptionNotes) setInscriptionNotes(hkiData.inscriptionNotes);
-                                    if (hkiData.inscriptionComplete || hkiData.complete) 
-                                        setInscriptionComplete(hkiData.inscriptionComplete || hkiData.complete);
-                                    if (hkiData.inscriptionId) setCurrentInscriptionId(hkiData.inscriptionId);
-                                    if (hkiData.visibility) setVisibility(hkiData.visibility);
-                                    if (hkiData.audioData) setAudioData(hkiData.audioData); // Load audio recording
-                                    
-                                    // Set file tracking for Save vs Save As New
-                                    setCurrentFileId(fileInfo.id);
-                                    setFileOwner(fileInfo.owner);
-                                    
-                                    // Loaded archive entries are editable so contributors can
-                                    // make and publish their own version (a new attributed entry).
-                                    setIsReadOnly(false);
-                                    
-                                    const count = hkiData.recognitionResults?.length || hkiData.detections?.length || 0;
-                                    console.log(`📂 Loaded from warehouse: ${fileInfo.title} (${count} glyphs)`);
-                                    
-                                    // If file has detections, switch to reading view
-                                    if (count > 0) {
-                                        setViewMode('reading');
-                                    }
-                                }, 50);  // Small delay to ensure React processes the clear
-                                
-                                // Close warehouse modal
-                                setShowWarehouse(false);
-                            }}
-                        />
-                    )}
+
                 </div>
             );
         }
