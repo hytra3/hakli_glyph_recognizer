@@ -356,7 +356,7 @@
         var LIST_URL = 'https://us-central1-tawkin-blue.cloudfunctions.net/listInscriptions';
         var BUCKET_BASE = 'https://storage.googleapis.com/hakli-archive-tawkin-blue';
         var SOUNDS_URL = 'https://us-central1-tawkin-blue.cloudfunctions.net/listGlyphSounds';
-        var VIEWER_VERSION = 'v261209a';
+        var VIEWER_VERSION = 'v261209b';
         var _glyphSounds = {}; // glyphId -> [ {url, speaker, voice}, ... ]
 
         var galleryView = document.getElementById('gallery-view');
@@ -905,6 +905,17 @@
             return out;
         }
 
+        // Resolve a glyph's recording URL (explicit on the glyph, else newest voice
+        // from the loaded sound manifest). Empty string when the symbol has none.
+        function glyphSoundUrl(g) {
+            if (!g) return '';
+            if (g.sound) return g.sound;
+            if (g.audio) return g.audio;
+            var list = _glyphSounds[String(g.id)] || _glyphSounds[String(g.name)];
+            if (list && list.length) return (list[0] || {}).url || '';
+            return '';
+        }
+
         var BOOKLET_CSS = `
             * { box-sizing: border-box; }
             body { margin: 0; background: #f7f3ed; color: #3a332e;
@@ -943,6 +954,10 @@
             .bk-sym { border: 1px solid #efe8dc; border-radius: 8px; padding: 6px; text-align: center; cursor: pointer; transition: background .12s, border-color .12s; }
             .bk-sym.hl { background: #ffe08a; border-color: #b8956a; }
             .bk-symn { display: block; font-size: 11px; color: #8a7f73; }
+            .bk-snd { position: absolute; top: 4px; inset-inline-end: 4px; font-size: 11px; opacity: .7; }
+            .bk-sym { position: relative; }
+            .bk-gbox.has-sound { cursor: pointer; }
+            @media print { .bk-snd { display: none; } }
             .bk-symimg { width: 42px; height: 42px; object-fit: contain; margin: 2px auto; display: block; }
             .bk-symtr { font-size: .9rem; } .bk-symar { font-size: 1.2rem; }
             .bk-trans, .bk-notes { border-top: 1px solid #efe8dc; padding-top: 12px; margin-top: 12px; }
@@ -977,6 +992,7 @@
                             d.style.width = (b.w / nw * 100) + '%';
                             d.style.height = (b.h / nh * 100) + '%';
                             d.innerHTML = '<span class="bk-gnum">' + (b.i + 1) + '</span>';
+                            if (SOUNDS[s + '-' + b.i]) d.className += ' has-sound';
                             wrap.appendChild(d);
                         });
                     }
@@ -997,12 +1013,18 @@
                     var t = e.target.closest && e.target.closest('[data-g]');
                     if (t && t.getAttribute('data-g') !== _stuck) hl(t.getAttribute('data-g'), false);
                 });
+                var _au = null;
+                function playSnd(k) {
+                    var u = SOUNDS[k]; if (!u) return;
+                    try { if (!_au) _au = new Audio(); _au.src = u; var p = _au.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+                }
                 document.addEventListener('click', function (e) {
                     var t = e.target.closest && e.target.closest('[data-g]');
                     if (!t) return;
                     var k = t.getAttribute('data-g');
                     if (_stuck === k) { hl(k, false); _stuck = null; }
                     else { if (_stuck) hl(_stuck, false); _stuck = k; hl(k, true); }
+                    playSnd(k); // tap a glyph / character / legend entry to hear it
                 });
             })();
         `;
@@ -1011,6 +1033,7 @@
             var today = '';
             try { today = new Date().toLocaleDateString('ar', { year: 'numeric', month: 'long', day: 'numeric' }); } catch (e) {}
             var sectionsData = [];
+            var soundsData = {}; // "s-i" -> recording URL (for tap-to-hear)
             var body = '';
 
             body += '<div class="bk-cover">' +
@@ -1076,8 +1099,11 @@
                         var thumb = (p.result && p.result.thumbnail) || '';
                         var tr = g.transliteration || g.name || '';
                         var ar = cleanAr(g.arabic);
-                        leg += '<div class="bk-sym" data-g="' + s + '-' + i + '">' +
+                        var snd = glyphSoundUrl(g);
+                        if (snd) soundsData[s + '-' + i] = snd;
+                        leg += '<div class="bk-sym' + (snd ? ' has-sound' : '') + '" data-g="' + s + '-' + i + '">' +
                             '<span class="bk-symn">' + (i + 1) + '</span>' +
+                            (snd ? '<span class="bk-snd" title="Tap to hear">🔊</span>' : '') +
                             (thumb ? '<img class="bk-symimg" src="' + esc(thumb) + '" alt="">' : '<div class="bk-symimg">◻</div>') +
                             '<div class="bk-symtr" dir="ltr" translate="no">' + esc(tr) + '</div>' +
                             (ar ? '<div class="bk-symar" translate="no">' + esc(ar) + '</div>' : '') +
@@ -1109,7 +1135,8 @@
                 '<style>' + BOOKLET_CSS + '</style></head><body>' +
                 '<div class="bk-bar no-print"><button type="button" onclick="window.print()">🖨 طباعة / حفظ PDF · Print / Save as PDF</button></div>' +
                 body +
-                '<scr' + 'ipt>var SECTIONS = ' + JSON.stringify(sectionsData) + ';' + BOOKLET_JS + '</scr' + 'ipt>' +
+                '<scr' + 'ipt>var SECTIONS = ' + JSON.stringify(sectionsData) + ';' +
+                    'var SOUNDS = ' + JSON.stringify(soundsData) + ';' + BOOKLET_JS + '</scr' + 'ipt>' +
                 '</body></html>';
             return doc;
         }

@@ -28,7 +28,6 @@ const ExportPanel = ({
     onToggleCollapse,
     onSaveHki,
     onSaveAsNew,
-    onOpenWarehouse,
     onLoadHki,
     visibility = 'draft',
     onVisibilityChange,
@@ -1094,17 +1093,7 @@ const ExportPanel = ({
                 {showExportFormats && (
                     <div className="text-xs text-gray-500 p-2 bg-gray-50 rounded space-y-1">
                         <div>💡 <strong>Image</strong> for quick sharing · <strong>PDF</strong> for printing · <strong>HTML</strong> for email · <strong>HKI</strong> files contain everything needed to resume work later</div>
-                        {onOpenWarehouse && (
-                            <div className="pt-1 border-t border-gray-200">
-                                📚 Need a <strong>multi-inscription booklet</strong> for elders?{' '}
-                                <button 
-                                    onClick={onOpenWarehouse}
-                                    className="text-ancient-purple hover:underline font-medium"
-                                >
-                                    Open Archive → select items → Generate Booklet
-                                </button>
-                            </div>
-                        )}
+                        <div className="pt-1 border-t border-gray-200">📚 To build a <strong>multi-inscription booklet</strong>, open the <strong>Viewer</strong> and use “Select for booklet”.</div>
                     </div>
                 )}
             </div>
