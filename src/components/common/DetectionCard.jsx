@@ -16,6 +16,7 @@ const DetectionCard = ({
     isOverlapping = false,   // overlaps another detection box (computed in parent)
     t = (k) => k,            // bilingual string getter (from parent)
     isRTL = false,
+    forceMoreOpen = false,   // bulk "Show all options" — opens this card's More menu too
 
     // Display settings
     viewMode,
@@ -107,7 +108,7 @@ const DetectionCard = ({
 
     const historyEnabled = driveUserEmail && typeof ChangeTracker !== 'undefined';
     const hasHistory = historyEnabled && ChangeTracker.getDetectionHistory(changeLog, idx, result.detId).length > 0;
-    const editOpen = editMenuCardIdx === idx;
+    const editOpen = editMenuCardIdx === idx || forceMoreOpen;
     const breaksOpen = breaksMenuCardIdx === idx;
     const noteOpen = noteCardIdx === idx;
     const dragEnabled = !isMobile && viewMode === 'reading';
