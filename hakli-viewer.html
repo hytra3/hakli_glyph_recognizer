@@ -70,6 +70,7 @@
         @media (min-width: 560px) { .gallery { grid-template-columns: 1fr 1fr; } }
         @media (min-width: 860px) { .gallery { grid-template-columns: 1fr 1fr 1fr; } }
         .card {
+            position: relative;
             background: var(--card);
             border: 1px solid var(--sand-deep);
             border-radius: var(--radius);
@@ -84,6 +85,36 @@
             font: inherit; color: inherit;
         }
         .card:hover, .card:focus-visible { transform: translateY(-2px); box-shadow: var(--shadow-lg); outline: none; border-color: var(--ochre); }
+
+        /* ---------- Booklet select mode ---------- */
+        .gallery-tools { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+        .sel-toggle {
+            background: var(--sand-deep); color: var(--ink); border: 1px solid var(--sand-deep);
+            border-radius: 999px; padding: 8px 16px; font: inherit; font-size: .9rem; cursor: pointer;
+            display: inline-flex; gap: 6px; align-items: center;
+        }
+        .sel-toggle:hover { background: var(--ochre); color: #fff; }
+        .sel-toggle.active { background: var(--purple); color: #fff; border-color: var(--purple); }
+        .card .sel-check {
+            position: absolute; top: 10px; inset-inline-start: 10px; width: 26px; height: 26px;
+            border-radius: 50%; border: 2px solid #fff; background: rgba(58,51,46,.35); color: #fff;
+            display: none; align-items: center; justify-content: center; font-size: .95rem; line-height: 1;
+        }
+        .gallery.select-mode .card .sel-check { display: flex; }
+        .gallery.select-mode .card.selected { border-color: var(--purple); box-shadow: 0 0 0 3px var(--purple); }
+        .gallery.select-mode .card.selected .sel-check { background: var(--purple); }
+        .booklet-tray {
+            position: fixed; inset-inline: 0; bottom: 0; z-index: 60;
+            display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap;
+            padding: 12px 16px; background: rgba(43,34,51,.97); color: #fff;
+            box-shadow: 0 -4px 18px rgba(58,51,46,.28);
+        }
+        .booklet-tray .bt-count { font-weight: 700; margin-inline-end: 4px; }
+        .booklet-tray button { border: 0; border-radius: 9px; padding: 9px 16px; font: inherit; font-size: .9rem; cursor: pointer; }
+        .booklet-tray .bt-go { background: var(--ochre); color: #fff; font-weight: 600; }
+        .booklet-tray .bt-go:disabled { opacity: .45; cursor: default; }
+        .booklet-tray .bt-clear, .booklet-tray .bt-cancel { background: rgba(255,255,255,.18); color: #fff; }
+        .booklet-tray .bt-clear:hover, .booklet-tray .bt-cancel:hover { background: rgba(255,255,255,.3); }
         .card .title { font-size: 1.2rem; font-weight: 650; color: var(--purple); line-height: 1.35; }
         .card .meta { font-size: .88rem; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
         .card .chip { background: var(--sand-deep); color: var(--stone); border-radius: 20px; padding: 2px 10px; font-size: .82rem; }
@@ -270,6 +301,13 @@
                 <span class="ar">تصفّح النقوش التي شاركها المجتمع. اضغط على نقش لمشاهدته والاستماع إليه.</span>
                 <span class="en">Browse inscriptions shared by the community. Tap one to see it and listen.</span>
             </p>
+            <div class="gallery-tools">
+                <button id="select-toggle" class="sel-toggle" type="button">
+                    <span>📖</span>
+                    <span class="ar">اختيار لإنشاء كُتيّب</span>
+                    <span class="en-muted en">Select for booklet</span>
+                </button>
+            </div>
             <div id="gallery" class="gallery"></div>
             <div id="gallery-state" class="state">
                 <div class="spinner"></div>
@@ -298,6 +336,14 @@
         <div class="en-muted en" id="viewer-ver"></div>
     </footer>
 
+    <div class="booklet-tray hidden" id="booklet-tray">
+        <span class="bt-count" id="bt-count">0</span>
+        <span class="ar">نقش مُختار</span><span class="en-muted en">selected</span>
+        <button class="bt-go" id="bt-generate" type="button" disabled>📖 <span class="ar">إنشاء كُتيّب</span> <span class="en-muted en">Generate booklet</span></button>
+        <button class="bt-clear" id="bt-clear" type="button"><span class="ar">مسح</span> <span class="en-muted en">Clear</span></button>
+        <button class="bt-cancel" id="bt-cancel" type="button"><span class="ar">تم</span> <span class="en-muted en">Done</span></button>
+    </div>
+
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script>
@@ -310,7 +356,7 @@
         var LIST_URL = 'https://us-central1-tawkin-blue.cloudfunctions.net/listInscriptions';
         var BUCKET_BASE = 'https://storage.googleapis.com/hakli-archive-tawkin-blue';
         var SOUNDS_URL = 'https://us-central1-tawkin-blue.cloudfunctions.net/listGlyphSounds';
-        var VIEWER_VERSION = 'v261208d';
+        var VIEWER_VERSION = 'v261209a';
         var _glyphSounds = {}; // glyphId -> [ {url, speaker, voice}, ... ]
 
         var galleryView = document.getElementById('gallery-view');
@@ -405,7 +451,10 @@
             var card = document.createElement('button');
             card.className = 'card';
             card.type = 'button';
+            if (item.id != null) card.setAttribute('data-id', String(item.id));
+            if (_selection[String(item.id)]) card.classList.add('selected');
             card.innerHTML =
+                '<span class="sel-check" aria-hidden="true">✓</span>' +
                 '<img class="card-thumb" src="' + imgUrl + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' +
                 '<div class="title">' + esc(title) + '</div>' +
                 '<div class="meta">' +
@@ -415,9 +464,10 @@
                     (date ? '<span>' + esc(date) + '</span>' : '') +
                 '</div>' +
                 '<div class="go">عرض واستماع <span class="en-muted en">View &amp; listen</span> ←</div>';
-            // Navigate by URL hash so the inscription is shareable and the
-            // phone Back button returns to the gallery (handled in route()).
+            // In select mode a tap toggles booklet selection; otherwise navigate by URL
+            // hash so the inscription is shareable and Back returns to the gallery.
             card.addEventListener('click', function () {
+                if (_selectMode) { toggleSelect(item, card); return; }
                 if (item.id != null) location.hash = encodeURIComponent(String(item.id));
                 else openInscription(item, title); // fallback for an item with no id
             });
@@ -801,6 +851,325 @@
                 window.prompt('انسخ الرابط · Copy link', url);
             }
         }
+
+        // ====================================================================
+        // Booklet: select several inscriptions and generate one standalone,
+        // print-friendly HTML document with glyph <-> reading hover linking.
+        // ====================================================================
+        var _selectMode = false;
+        var _selection = {}; // id -> catalog item
+
+        function updateTray() {
+            var tray = document.getElementById('booklet-tray');
+            var n = Object.keys(_selection).length;
+            var cEl = document.getElementById('bt-count'); if (cEl) cEl.textContent = n;
+            var go = document.getElementById('bt-generate'); if (go) go.disabled = (n === 0);
+            if (tray) tray.classList.toggle('hidden', !_selectMode);
+        }
+        function setSelectMode(on) {
+            _selectMode = on;
+            if (galleryEl) galleryEl.classList.toggle('select-mode', on);
+            var tog = document.getElementById('select-toggle');
+            if (tog) tog.classList.toggle('active', on);
+            updateTray();
+        }
+        function toggleSelect(item, card) {
+            var id = String(item.id);
+            if (_selection[id]) { delete _selection[id]; card.classList.remove('selected'); }
+            else { _selection[id] = item; card.classList.add('selected'); }
+            updateTray();
+        }
+        function clearSelection() {
+            _selection = {};
+            Array.prototype.forEach.call(galleryEl.querySelectorAll('.card.selected'),
+                function (c) { c.classList.remove('selected'); });
+            updateTray();
+        }
+
+        // Per-glyph reading spans carrying a section-scoped key for hover linking.
+        function bookletReading(hki, script, s) {
+            var pairs = orderedPairs(hki);
+            if (!pairs.length) return '';
+            var wb = new Set(hki.wordBoundaries || []);
+            var lb = new Set(hki.lineBreaks || []);
+            var cb = new Set(hki.columnBreaks || []);
+            var out = '';
+            pairs.forEach(function (p, i) {
+                var g = p.result.glyph || {};
+                var text = script === 'arabic' ? (cleanAr(g.arabic) || '–') : (g.transliteration || g.name || '');
+                out += '<span class="bk-ch" data-g="' + s + '-' + i + '"><bdi>' + esc(text) + '</bdi></span>';
+                if (lb.has(p.idx)) out += '<span class="bk-lb"></span>';
+                else if (cb.has(p.idx)) out += ' <span class="bk-brk">‖</span> ';
+                else if (wb.has(p.idx)) out += ' ';
+            });
+            return out;
+        }
+
+        var BOOKLET_CSS = `
+            * { box-sizing: border-box; }
+            body { margin: 0; background: #f7f3ed; color: #3a332e;
+                font-family: "Segoe UI", system-ui, -apple-system, sans-serif; line-height: 1.5; }
+            [dir="rtl"], .bk-ar, .bk-trans-ar, .bk-title { font-family: "Traditional Arabic", "Arabic Typesetting", "Scheherazade New", "Scheherazade", "Noto Naskh Arabic", "Segoe UI", system-ui, serif; }
+            .bk-bar { position: sticky; top: 0; z-index: 5; background: #2b2233; padding: 10px; text-align: center; }
+            .bk-bar button { background: #b8956a; color: #fff; border: 0; border-radius: 8px; padding: 9px 18px; font-size: 1rem; cursor: pointer; }
+            .bk-cover { max-width: 820px; margin: 0 auto; padding: 48px 24px 24px; text-align: center; }
+            .bk-cover h1 { font-family: "Traditional Arabic","Scheherazade New","Noto Naskh Arabic",serif; font-size: 2.4rem; color: #5d4e6d; margin: 0 0 6px; }
+            .bk-cover .bk-sub { color: #8a7f73; margin: 0 0 18px; }
+            .bk-cover .bk-count { display: inline-block; background: #efe8dc; border-radius: 999px; padding: 6px 16px; font-size: .95rem; }
+            .bk-attr { color: #8a7f73; font-size: .85rem; margin-top: 18px; }
+            .bk-toc { max-width: 820px; margin: 0 auto 24px; padding: 0 24px; }
+            .bk-toc h2 { font-size: 1rem; color: #8a7f73; border-bottom: 1px solid #efe8dc; padding-bottom: 6px; }
+            .bk-toc ol { margin: 0; padding-inline-start: 20px; }
+            .bk-toc a { color: #5d4e6d; text-decoration: none; }
+            .bk-toc a:hover { text-decoration: underline; }
+            .bk-insc { max-width: 820px; margin: 0 auto 28px; background: #fff; border: 1px solid #efe8dc; border-radius: 14px; padding: 22px; break-inside: avoid; }
+            .bk-title { font-size: 1.7rem; color: #5d4e6d; margin: 0 0 2px; }
+            .bk-source { color: #8a7f73; margin: 0 0 8px; }
+            .bk-meta { color: #8a7f73; font-size: .85rem; margin: 0 0 14px; }
+            .bk-chip { display: inline-block; background: #efe8dc; border-radius: 999px; padding: 2px 10px; }
+            .bk-chip.st-draft { background: #f0e6d6; } .bk-chip.st-review { background: #e7ddf0; } .bk-chip.st-final { background: #dce9e2; }
+            .bk-imgwrap { position: relative; display: inline-block; max-width: 100%; margin: 0 auto 14px; border-radius: 10px; overflow: hidden; border: 1px solid #efe8dc; }
+            .bk-img { display: block; max-width: 100%; height: auto; }
+            .bk-gbox { position: absolute; border: 2px solid rgba(93,78,109,.5); border-radius: 4px; cursor: pointer; transition: background .12s, border-color .12s; }
+            .bk-gbox .bk-gnum { position: absolute; top: -9px; inset-inline-start: -9px; background: #5d4e6d; color: #fff; font-size: 10px; min-width: 16px; height: 16px; border-radius: 8px; text-align: center; line-height: 16px; padding: 0 3px; }
+            .bk-gbox.hl { background: rgba(184,149,106,.4); border-color: #b8956a; }
+            .bk-reading { margin: 0 0 14px; }
+            .bk-ar { font-size: 1.9rem; line-height: 1.9; }
+            .bk-tr { font-size: 1rem; color: #8a7f73; margin-top: 6px; }
+            .bk-ch { padding: 1px 2px; border-radius: 4px; cursor: pointer; transition: background .12s; }
+            .bk-ch.hl { background: #ffe08a; color: #3a332e; }
+            .bk-brk { color: #b8956a; } .bk-lb { display: block; height: 0; }
+            .bk-symgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; margin: 0 0 14px; }
+            .bk-sym { border: 1px solid #efe8dc; border-radius: 8px; padding: 6px; text-align: center; cursor: pointer; transition: background .12s, border-color .12s; }
+            .bk-sym.hl { background: #ffe08a; border-color: #b8956a; }
+            .bk-symn { display: block; font-size: 11px; color: #8a7f73; }
+            .bk-symimg { width: 42px; height: 42px; object-fit: contain; margin: 2px auto; display: block; }
+            .bk-symtr { font-size: .9rem; } .bk-symar { font-size: 1.2rem; }
+            .bk-trans, .bk-notes { border-top: 1px solid #efe8dc; padding-top: 12px; margin-top: 12px; }
+            .bk-trans h3, .bk-notes h3 { font-size: 1rem; color: #8a7f73; margin: 0 0 6px; }
+            .bk-trans-ar { font-size: 1.5rem; } .bk-trans-en { font-size: 1.05rem; color: #3a332e; margin-top: 6px; }
+            .bk-notes div { color: #3a332e; white-space: pre-wrap; }
+            @media print {
+                body { background: #fff; }
+                .no-print, .bk-bar { display: none !important; }
+                .bk-insc { border: none; box-shadow: none; padding: 0 0 18px; margin-bottom: 18px; page-break-inside: avoid; }
+                .bk-gbox.hl, .bk-ch.hl, .bk-sym.hl { background: transparent; }
+            }
+        `;
+
+        var BOOKLET_JS = `
+            (function () {
+                var secs = document.querySelectorAll('.bk-insc');
+                Array.prototype.forEach.call(secs, function (sec, s) {
+                    var img = sec.querySelector('.bk-img');
+                    var wrap = sec.querySelector('.bk-imgwrap');
+                    if (!img || !wrap) return;
+                    var boxes = (SECTIONS[s] && SECTIONS[s].boxes) || [];
+                    function place() {
+                        var nw = img.naturalWidth, nh = img.naturalHeight;
+                        if (!nw || !nh) return;
+                        boxes.forEach(function (b) {
+                            var d = document.createElement('div');
+                            d.className = 'bk-gbox';
+                            d.setAttribute('data-g', s + '-' + b.i);
+                            d.style.left = (b.x / nw * 100) + '%';
+                            d.style.top = (b.y / nh * 100) + '%';
+                            d.style.width = (b.w / nw * 100) + '%';
+                            d.style.height = (b.h / nh * 100) + '%';
+                            d.innerHTML = '<span class="bk-gnum">' + (b.i + 1) + '</span>';
+                            wrap.appendChild(d);
+                        });
+                    }
+                    if (img.complete && img.naturalWidth) place();
+                    else img.addEventListener('load', place);
+                });
+                function hl(k, on) {
+                    if (!k) return;
+                    Array.prototype.forEach.call(document.querySelectorAll('[data-g="' + k + '"]'),
+                        function (e) { e.classList.toggle('hl', on); });
+                }
+                var _stuck = null;
+                document.addEventListener('mouseover', function (e) {
+                    var t = e.target.closest && e.target.closest('[data-g]');
+                    if (t) hl(t.getAttribute('data-g'), true);
+                });
+                document.addEventListener('mouseout', function (e) {
+                    var t = e.target.closest && e.target.closest('[data-g]');
+                    if (t && t.getAttribute('data-g') !== _stuck) hl(t.getAttribute('data-g'), false);
+                });
+                document.addEventListener('click', function (e) {
+                    var t = e.target.closest && e.target.closest('[data-g]');
+                    if (!t) return;
+                    var k = t.getAttribute('data-g');
+                    if (_stuck === k) { hl(k, false); _stuck = null; }
+                    else { if (_stuck) hl(_stuck, false); _stuck = k; hl(k, true); }
+                });
+            })();
+        `;
+
+        function buildBookletHtml(entries) {
+            var today = '';
+            try { today = new Date().toLocaleDateString('ar', { year: 'numeric', month: 'long', day: 'numeric' }); } catch (e) {}
+            var sectionsData = [];
+            var body = '';
+
+            body += '<div class="bk-cover">' +
+                '<h1>نقوش الحكلي</h1>' +
+                '<p class="bk-sub">Hakli Inscriptions · كُتيّب</p>' +
+                '<span class="bk-count">' + entries.length + ' ' + (entries.length === 1 ? 'نقش' : 'نقوش') + '</span>' +
+                (today ? '<div class="bk-attr">' + esc(today) + '</div>' : '') +
+                '<div class="bk-attr">Based on Ahmad Al-Jallad (2025), The Decipherment of the Dhofari Script · A community archive</div>' +
+                '</div>';
+
+            if (entries.length > 1) {
+                var toc = '<nav class="bk-toc"><h2>المحتويات · Contents</h2><ol>';
+                entries.forEach(function (e, s) {
+                    var t = (e.hki.inscriptionTitle || e.item.title || 'بدون عنوان');
+                    toc += '<li><a href="#sec' + s + '">' + esc(t) + '</a></li>';
+                });
+                toc += '</ol></nav>';
+                body += toc;
+            }
+
+            entries.forEach(function (e, s) {
+                var hki = e.hki;
+                var title = hki.inscriptionTitle || e.item.title || 'بدون عنوان';
+                var source = hki.inscriptionSource || '';
+                var status = e.item.status;
+                var si = statusInfo(status);
+                var date = fmtDate(e.item.updatedAt || e.item.createdAt);
+                var rtl = hki.readingDirection !== 'ltr';
+                var pairs = orderedPairs(hki);
+
+                var boxes = [];
+                pairs.forEach(function (p, i) {
+                    var pos = p.result && p.result.position;
+                    if (pos && typeof pos.x === 'number' && pos.width) {
+                        boxes.push({ i: i, x: pos.x, y: pos.y, w: pos.width, h: pos.height });
+                    }
+                });
+                sectionsData.push({ boxes: boxes });
+
+                var sec = '<section class="bk-insc" id="sec' + s + '">';
+                sec += '<h2 class="bk-title" dir="rtl" translate="no">' + esc(title) + '</h2>';
+                if (source) sec += '<p class="bk-source" translate="no">' + esc(source) + '</p>';
+                sec += '<p class="bk-meta"><span class="bk-chip ' + si.cls + '">' + si.ar + ' · ' + si.en + '</span>' +
+                    (date ? ' · <span translate="no">' + esc(date) + '</span>' : '') + '</p>';
+
+                if (hki.image) {
+                    sec += '<div class="bk-imgwrap"><img class="bk-img" src="' + esc(hki.image) + '" alt="' + esc(title) + '"></div>';
+                }
+
+                var arTr = bookletReading(hki, 'arabic', s);
+                var trTr = bookletReading(hki, 'translit', s);
+                if (arTr || trTr) {
+                    sec += '<div class="bk-reading">';
+                    if (arTr) sec += '<div class="bk-ar" dir="' + (rtl ? 'rtl' : 'ltr') + '" translate="no">' + arTr + '</div>';
+                    if (trTr) sec += '<div class="bk-tr" dir="ltr" translate="no">' + trTr + '</div>';
+                    sec += '</div>';
+                }
+
+                if (pairs.length) {
+                    var leg = '';
+                    pairs.forEach(function (p, i) {
+                        var g = (p.result && p.result.glyph) || {};
+                        var thumb = (p.result && p.result.thumbnail) || '';
+                        var tr = g.transliteration || g.name || '';
+                        var ar = cleanAr(g.arabic);
+                        leg += '<div class="bk-sym" data-g="' + s + '-' + i + '">' +
+                            '<span class="bk-symn">' + (i + 1) + '</span>' +
+                            (thumb ? '<img class="bk-symimg" src="' + esc(thumb) + '" alt="">' : '<div class="bk-symimg">◻</div>') +
+                            '<div class="bk-symtr" dir="ltr" translate="no">' + esc(tr) + '</div>' +
+                            (ar ? '<div class="bk-symar" translate="no">' + esc(ar) + '</div>' : '') +
+                            '</div>';
+                    });
+                    sec += '<div class="bk-symgrid">' + leg + '</div>';
+                }
+
+                var hasEn = hki.translationEnglish && hki.translationEnglish.trim();
+                var hasAr = hki.translationArabic && hki.translationArabic.trim();
+                if (hasEn || hasAr) {
+                    sec += '<div class="bk-trans"><h3>الترجمة · Translation</h3>';
+                    if (hasAr) sec += '<div class="bk-trans-ar" dir="rtl">' + esc(hki.translationArabic) + '</div>';
+                    if (hasEn) sec += '<div class="bk-trans-en" dir="ltr">' + esc(hki.translationEnglish) + '</div>';
+                    sec += '</div>';
+                }
+
+                if (hki.inscriptionNotes && hki.inscriptionNotes.trim()) {
+                    sec += '<div class="bk-notes"><h3>ملاحظات · Notes</h3><div>' + esc(hki.inscriptionNotes) + '</div></div>';
+                }
+
+                sec += '</section>';
+                body += sec;
+            });
+
+            var doc = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
+                '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+                '<title>نقوش الحكلي · Hakli Inscriptions</title>' +
+                '<style>' + BOOKLET_CSS + '</style></head><body>' +
+                '<div class="bk-bar no-print"><button type="button" onclick="window.print()">🖨 طباعة / حفظ PDF · Print / Save as PDF</button></div>' +
+                body +
+                '<scr' + 'ipt>var SECTIONS = ' + JSON.stringify(sectionsData) + ';' + BOOKLET_JS + '</scr' + 'ipt>' +
+                '</body></html>';
+            return doc;
+        }
+
+        function generateBooklet() {
+            // Gather selected items in gallery (display) order.
+            var items = [];
+            Array.prototype.forEach.call(galleryEl.querySelectorAll('.card.selected'), function (c) {
+                var id = c.getAttribute('data-id');
+                if (id && _selection[id]) items.push(_selection[id]);
+            });
+            if (!items.length) return;
+
+            // Open the window synchronously (inside the click) so it isn't popup-blocked.
+            var w = window.open('', '_blank');
+            if (w) {
+                w.document.write('<!doctype html><meta charset="utf-8"><title>…</title>' +
+                    '<body style="font-family:system-ui,sans-serif;padding:48px;text-align:center;color:#5d4e6d">' +
+                    '<div style="font-size:2rem">📖</div><p>جارِ إنشاء الكُتيّب…<br>Generating booklet…</p></body>');
+            }
+            var go = document.getElementById('bt-generate');
+            if (go) go.disabled = true;
+
+            var jobs = items.map(function (it) {
+                return fetch(it.blobUrl)
+                    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+                    .then(function (hki) { return { item: it, hki: hki }; })
+                    .catch(function (err) { console.warn('Booklet: failed to load', it && it.id, err); return { item: it, hki: null }; });
+            });
+
+            Promise.all(jobs).then(function (entries) {
+                entries = entries.filter(function (e) { return e.hki; });
+                if (go) go.disabled = false;
+                if (!entries.length) {
+                    if (w) w.document.body.innerHTML = '<p style="font-family:system-ui;padding:48px;text-align:center">تعذّر التحميل · Could not load the selected inscriptions.</p>';
+                    else toast('تعذّر التحميل · Could not load');
+                    return;
+                }
+                var html = buildBookletHtml(entries);
+                if (w) { w.document.open(); w.document.write(html); w.document.close(); }
+                else {
+                    // Popup blocked: offer a download instead.
+                    var blob = new Blob([html], { type: 'text/html' });
+                    var url = URL.createObjectURL(blob);
+                    var a = document.createElement('a');
+                    a.href = url; a.download = 'hakli-booklet.html'; a.click();
+                    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+                }
+            });
+        }
+
+        // Wire the select toggle + tray
+        var _selTog = document.getElementById('select-toggle');
+        if (_selTog) _selTog.addEventListener('click', function () { setSelectMode(!_selectMode); });
+        var _btGen = document.getElementById('bt-generate');
+        if (_btGen) _btGen.addEventListener('click', generateBooklet);
+        var _btClear = document.getElementById('bt-clear');
+        if (_btClear) _btClear.addEventListener('click', clearSelection);
+        var _btCancel = document.getElementById('bt-cancel');
+        if (_btCancel) _btCancel.addEventListener('click', function () { clearSelection(); setSelectMode(false); });
 
         // Expose minimal API for inline handlers + init
         window.HGRViewer = { loadGallery: loadGallery };
