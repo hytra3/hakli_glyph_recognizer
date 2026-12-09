@@ -10,18 +10,29 @@ const InscriptionPanel = ({
     inscriptionComplete,
     translationEnglish,
     translationArabic,
+    readingLabel = '',
+    interpretations = [],
     onTitleChange,
     onNotesChange,
     onSourceChange,
     onCompleteChange,
     onTranslationEnglishChange,
     onTranslationArabicChange,
+    onReadingLabelChange = () => {},
+    onInterpretationsChange = () => {},
     isCollapsed,
     onToggleCollapse,
     className = ''
 }) => {
     const { useState } = React;
     const [activeTab, setActiveTab] = useState('english');
+
+    // Additional, equal interpretations of this inscription (alternative readings).
+    const addInterp = () => onInterpretationsChange([...(interpretations || []),
+        { id: 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), label: '', ar: '', en: '', note: '' }]);
+    const updateInterp = (idx, field, val) => onInterpretationsChange(
+        (interpretations || []).map((it, i) => i === idx ? Object.assign({}, it, { [field]: val }) : it));
+    const removeInterp = (idx) => onInterpretationsChange((interpretations || []).filter((_, i) => i !== idx));
     
     return (
         <CollapsibleSection
@@ -124,6 +135,59 @@ const InscriptionPanel = ({
                         />
                     </div>
                 )}
+
+                {/* Attribution for this reading */}
+                <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-1">
+                        🖋️ Attribute this reading to <span className="font-normal text-gray-500">(optional)</span>
+                    </label>
+                    <input
+                        type="text"
+                        value={readingLabel}
+                        onChange={(e) => onReadingLabelChange(e.target.value)}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-patina focus:border-transparent"
+                        placeholder="Name, nickname, number — or leave blank to stay anonymous"
+                    />
+                </div>
+
+                {/* Other interpretations — alternative readings, shown as equals */}
+                <div className="pt-4 border-t border-[#b5d4c8]">
+                    <div className="flex items-center justify-between mb-1">
+                        <label className="block text-sm font-semibold text-gray-700">🗣️ Other interpretations</label>
+                        <button type="button" onClick={addInterp}
+                            className="text-xs px-2 py-1 rounded bg-patina text-white hover:bg-[#5a7d6e]">+ Add</button>
+                    </div>
+                    <p className="text-xs text-gray-500 mb-2">Alternative readings of this same inscription. Each is shown as an equal option; a contributor may use a name, nickname, number, or stay anonymous.</p>
+                    {(interpretations || []).length === 0 ? (
+                        <p className="text-xs text-gray-400 italic">No alternative interpretations yet.</p>
+                    ) : (
+                        <div className="space-y-3">
+                            {(interpretations || []).map((it, idx) => (
+                                <div key={it.id || idx} className="p-3 bg-white rounded-lg border border-[#b5d4c8] space-y-2">
+                                    <div className="flex items-center gap-2">
+                                        <input type="text" value={it.label || ''}
+                                            onChange={(e) => updateInterp(idx, 'label', e.target.value)}
+                                            className="flex-1 px-2 py-1 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-patina focus:border-transparent"
+                                            placeholder="Name / nickname / number (blank = anonymous)" />
+                                        <button type="button" onClick={() => removeInterp(idx)}
+                                            title="Remove this interpretation"
+                                            className="text-xs px-2 py-1 rounded bg-rust/15 text-rust hover:bg-rust/25">🗑</button>
+                                    </div>
+                                    <textarea value={it.en || ''} onChange={(e) => updateInterp(idx, 'en', e.target.value)}
+                                        className="w-full px-2 py-1 border border-gray-300 rounded text-sm resize-none focus:ring-2 focus:ring-patina focus:border-transparent"
+                                        rows="2" placeholder="English reading…" />
+                                    <textarea value={it.ar || ''} onChange={(e) => updateInterp(idx, 'ar', e.target.value)}
+                                        className="w-full px-2 py-1 border border-gray-300 rounded text-base resize-none focus:ring-2 focus:ring-patina focus:border-transparent"
+                                        style={{ direction: 'rtl', fontFamily: '"Traditional Arabic", "Scheherazade", serif' }}
+                                        rows="2" placeholder="القراءة العربية…" />
+                                    <input type="text" value={it.note || ''} onChange={(e) => updateInterp(idx, 'note', e.target.value)}
+                                        className="w-full px-2 py-1 border border-gray-300 rounded text-xs focus:ring-2 focus:ring-patina focus:border-transparent"
+                                        placeholder="Note (optional)" />
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
 
                 {/* Notes Field */}
                 <div className="pt-4 border-t border-[#b5d4c8]">

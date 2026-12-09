@@ -115,6 +115,20 @@
         .booklet-tray .bt-go:disabled { opacity: .45; cursor: default; }
         .booklet-tray .bt-clear, .booklet-tray .bt-cancel { background: rgba(255,255,255,.18); color: #fff; }
         .booklet-tray .bt-clear:hover, .booklet-tray .bt-cancel:hover { background: rgba(255,255,255,.3); }
+        .bk-picker-ov { position: fixed; inset: 0; z-index: 80; background: rgba(43,34,51,.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+        .bk-picker { background: #fff; border-radius: 14px; max-width: 560px; width: 100%; max-height: 85vh; overflow: auto; padding: 20px; box-shadow: var(--shadow-lg); }
+        .bk-picker h3 { margin: 0; color: var(--purple); }
+        .bk-picker-list { margin: 12px 0; }
+        .bk-picker-insc { padding: 10px 0; border-top: 1px solid var(--sand-deep); }
+        .bk-picker-insc:first-child { border-top: 0; }
+        .bk-picker-t { font-weight: 650; color: var(--purple); margin-bottom: 4px; }
+        .bk-picker-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; cursor: pointer; }
+        .bk-picker-by { font-weight: 600; white-space: nowrap; }
+        .bk-picker-snip { color: var(--muted); font-size: .85rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+        .bk-picker-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px; }
+        .bk-picker-actions button { border: 0; border-radius: 8px; padding: 9px 16px; cursor: pointer; font: inherit; font-size: .9rem; }
+        .bk-picker-go { background: var(--ochre); color: #fff; font-weight: 600; }
+        .bk-picker-cancel { background: var(--sand-deep); color: var(--ink); }
         .card .title { font-size: 1.2rem; font-weight: 650; color: var(--purple); line-height: 1.35; }
         .card .meta { font-size: .88rem; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
         .card .chip { background: var(--sand-deep); color: var(--stone); border-radius: 20px; padding: 2px 10px; font-size: .82rem; }
@@ -199,6 +213,12 @@
         .divider { height: 1px; background: var(--sand-deep); margin: 16px 0; border: 0; }
         .translation-ar { font-size: 1.5rem; }
         .translation-en { font-size: 1.1rem; }
+        .reading-multi { padding: 14px 0; border-top: 1px dashed var(--sand-deep); }
+        .reading-multi:first-of-type { border-top: 0; padding-top: 0; }
+        .reading-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+        .reading-n { background: var(--purple); color: #fff; min-width: 22px; height: 22px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; font-size: .8rem; padding: 0 6px; }
+        .reading-by { font-weight: 650; color: var(--purple); }
+        .reading-note { font-size: .9rem; margin-top: 6px; }
         .notes { color: var(--ink); white-space: pre-wrap; font-size: 1.15rem; }
         .sub-head { font-size: .8rem; color: var(--muted); margin: 0 0 6px; font-weight: 600; letter-spacing: .3px; }
         /* States */
@@ -366,7 +386,7 @@
         var LIST_URL = 'https://us-central1-tawkin-blue.cloudfunctions.net/listInscriptions';
         var BUCKET_BASE = 'https://storage.googleapis.com/hakli-archive-tawkin-blue';
         var SOUNDS_URL = 'https://us-central1-tawkin-blue.cloudfunctions.net/listGlyphSounds';
-        var VIEWER_VERSION = 'v261209c';
+        var VIEWER_VERSION = 'v261209d';
         var _glyphSounds = {}; // glyphId -> [ {url, speaker, voice}, ... ]
 
         var galleryView = document.getElementById('gallery-view');
@@ -560,6 +580,32 @@
             return html;
         }
 
+        // All readings of an inscription as equal entries (own reading first, then
+        // additional interpretations), each { label, ar, en, note }.
+        function allReadings(hki) {
+            var out = [];
+            var pa = (hki.translationArabic || '').trim(), pe = (hki.translationEnglish || '').trim();
+            if (pa || pe) out.push({ label: hki.readingLabel || '', ar: hki.translationArabic || '', en: hki.translationEnglish || '', note: '' });
+            (hki.interpretations || []).forEach(function (it) {
+                if (it && (((it.ar || '').trim()) || ((it.en || '').trim())))
+                    out.push({ label: it.label || '', ar: it.ar || '', en: it.en || '', note: it.note || '' });
+            });
+            return out;
+        }
+        function readingCardHtml(r, n, total) {
+            var h = '<div class="reading' + (total > 1 ? ' reading-multi' : '') + '">';
+            if (total > 1 || r.label) {
+                h += '<div class="reading-head">' +
+                    (total > 1 ? '<span class="reading-n">' + n + '</span>' : '') +
+                    '<span class="reading-by">' + (r.label ? esc(r.label) : '<span class="en-muted">مجهول · Anonymous</span>') + '</span></div>';
+            }
+            if ((r.ar || '').trim()) h += '<div class="translation-ar ar" dir="rtl">' + esc(r.ar) + '</div>';
+            if ((r.ar || '').trim() && (r.en || '').trim()) h += '<hr class="divider">';
+            if ((r.en || '').trim()) h += '<div class="translation-en en" dir="ltr">' + esc(r.en) + '</div>';
+            if ((r.note || '').trim()) h += '<div class="reading-note en-muted">' + esc(r.note) + '</div>';
+            return h + '</div>';
+        }
+
         function renderDetail(hki, fallbackTitle, status, date) {
             var title = hki.inscriptionTitle || fallbackTitle || 'بدون عنوان';
             var source = hki.inscriptionSource || '';
@@ -646,15 +692,14 @@
                     '<div class="sym-grid">' + legend + '</div></div>';
             }
 
-            // Translation (Arabic primary)
-            var hasEn = hki.translationEnglish && hki.translationEnglish.trim();
-            var hasAr = hki.translationArabic && hki.translationArabic.trim();
-            if (hasEn || hasAr) {
+            // Translation(s) — all interpretations shown as equals (Arabic primary)
+            var readings = allReadings(hki);
+            if (readings.length) {
+                var multi = readings.length > 1;
                 html += '<div class="panel">' +
-                    '<h2><span class="lbl-ar ar">الترجمة</span><span class="lbl-en en">Translation</span></h2>';
-                if (hasAr) html += '<div class="translation-ar ar" dir="rtl">' + esc(hki.translationArabic) + '</div>';
-                if (hasAr && hasEn) html += '<hr class="divider">';
-                if (hasEn) html += '<div class="translation-en en" dir="ltr">' + esc(hki.translationEnglish) + '</div>';
+                    '<h2><span class="lbl-ar ar">' + (multi ? 'الترجمات' : 'الترجمة') + '</span>' +
+                    '<span class="lbl-en en">' + (multi ? 'Interpretations (' + readings.length + ')' : 'Translation') + '</span></h2>';
+                readings.forEach(function (r, i) { html += readingCardHtml(r, i + 1, readings.length); });
                 html += '</div>';
             }
 
@@ -975,6 +1020,11 @@
             .bk-trans, .bk-notes { border-top: 1px solid #efe8dc; padding-top: 12px; margin-top: 12px; }
             .bk-trans h3, .bk-notes h3 { font-size: 1rem; color: #8a7f73; margin: 0 0 6px; }
             .bk-trans-ar { font-size: 1.5rem; } .bk-trans-en { font-size: 1.05rem; color: #3a332e; margin-top: 6px; }
+            .bk-interp + .bk-interp { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #efe8dc; }
+            .bk-interp-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+            .bk-interp-n { background: #5d4e6d; color: #fff; min-width: 20px; height: 20px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: .75rem; padding: 0 5px; }
+            .bk-interp-by { font-weight: 600; color: #5d4e6d; }
+            .bk-interp-note { font-size: .9rem; color: #8a7f73; margin-top: 4px; }
             .bk-notes div { color: #3a332e; white-space: pre-wrap; }
             @media print {
                 body { background: #fff; }
@@ -1124,12 +1174,22 @@
                     sec += '<div class="bk-symgrid">' + leg + '</div>';
                 }
 
-                var hasEn = hki.translationEnglish && hki.translationEnglish.trim();
-                var hasAr = hki.translationArabic && hki.translationArabic.trim();
-                if (hasEn || hasAr) {
-                    sec += '<div class="bk-trans"><h3>الترجمة · Translation</h3>';
-                    if (hasAr) sec += '<div class="bk-trans-ar" dir="rtl">' + esc(hki.translationArabic) + '</div>';
-                    if (hasEn) sec += '<div class="bk-trans-en" dir="ltr">' + esc(hki.translationEnglish) + '</div>';
+                // Readings/interpretations — use the picker-filtered list if present.
+                var readings = e.readings || allReadings(hki);
+                if (readings.length) {
+                    var multi = readings.length > 1;
+                    sec += '<div class="bk-trans"><h3>' + (multi ? ('الترجمات · Interpretations (' + readings.length + ')') : 'الترجمة · Translation') + '</h3>';
+                    readings.forEach(function (r, ri) {
+                        sec += '<div class="bk-interp">';
+                        if (multi || r.label) {
+                            sec += '<div class="bk-interp-head">' + (multi ? '<span class="bk-interp-n">' + (ri + 1) + '</span>' : '') +
+                                '<span class="bk-interp-by">' + (r.label ? esc(r.label) : 'Anonymous · مجهول') + '</span></div>';
+                        }
+                        if ((r.ar || '').trim()) sec += '<div class="bk-trans-ar" dir="rtl">' + esc(r.ar) + '</div>';
+                        if ((r.en || '').trim()) sec += '<div class="bk-trans-en" dir="ltr">' + esc(r.en) + '</div>';
+                        if ((r.note || '').trim()) sec += '<div class="bk-interp-note">' + esc(r.note) + '</div>';
+                        sec += '</div>';
+                    });
                     sec += '</div>';
                 }
 
@@ -1187,16 +1247,71 @@
                     else toast('تعذّر التحميل · Could not load');
                     return;
                 }
-                var html = buildBookletHtml(entries);
-                if (w) { w.document.open(); w.document.write(html); w.document.close(); }
-                else {
-                    // Popup blocked: offer a download instead.
-                    var blob = new Blob([html], { type: 'text/html' });
-                    var url = URL.createObjectURL(blob);
-                    var a = document.createElement('a');
-                    a.href = url; a.download = 'hakli-booklet.html'; a.click();
-                    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+                entries.forEach(function (e) { e.readings = allReadings(e.hki); });
+                // If any inscription has more than one reading, let the user pick which to include.
+                if (entries.some(function (e) { return e.readings.length > 1; })) showInterpretationPicker(entries, w);
+                else finishBooklet(entries, w);
+            });
+        }
+
+        function finishBooklet(entries, w) {
+            var html = buildBookletHtml(entries);
+            if (w) { w.document.open(); w.document.write(html); w.document.close(); }
+            else {
+                var blob = new Blob([html], { type: 'text/html' });
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url; a.download = 'hakli-booklet.html'; a.click();
+                setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+            }
+        }
+
+        // Pre-generation picker: tick which interpretations to include per inscription.
+        function showInterpretationPicker(entries, w) {
+            var ov = document.createElement('div');
+            ov.className = 'bk-picker-ov';
+            var h = '<div class="bk-picker" role="dialog" aria-modal="true">' +
+                '<h3 class="ar">اختر الترجمات المضمّنة</h3>' +
+                '<p class="en-muted en" style="margin:0 0 6px">Choose which interpretations to include</p>' +
+                '<div class="bk-picker-list">';
+            entries.forEach(function (e, ei) {
+                var title = esc(e.hki.inscriptionTitle || e.item.title || 'بدون عنوان');
+                h += '<div class="bk-picker-insc"><div class="bk-picker-t" translate="no">' + title + '</div>';
+                if (e.readings.length <= 1) {
+                    h += '<div class="en-muted" style="font-size:.82rem">' + (e.readings.length ? '1 reading' : 'no reading') + '</div>';
+                } else {
+                    e.readings.forEach(function (r, ri) {
+                        var label = r.label ? esc(r.label) : 'Anonymous · مجهول';
+                        var snip = esc(((r.en || r.ar || '').trim()).slice(0, 70));
+                        h += '<label class="bk-picker-row"><input type="checkbox" data-e="' + ei + '" data-r="' + ri + '" checked>' +
+                            '<span class="bk-picker-by">' + label + '</span>' +
+                            '<span class="bk-picker-snip">' + snip + '</span></label>';
+                    });
                 }
+                h += '</div>';
+            });
+            h += '</div><div class="bk-picker-actions">' +
+                '<button class="bk-picker-cancel" type="button"><span class="ar">إلغاء</span> <span class="en-muted en">Cancel</span></button>' +
+                '<button class="bk-picker-go" type="button">📖 <span class="ar">إنشاء</span> <span class="en-muted en">Create</span></button>' +
+                '</div></div>';
+            ov.innerHTML = h;
+            document.body.appendChild(ov);
+            function close() { if (ov.parentNode) document.body.removeChild(ov); }
+            ov.querySelector('.bk-picker-cancel').addEventListener('click', function () { close(); if (w) { try { w.close(); } catch (e) {} } });
+            ov.addEventListener('click', function (e) { if (e.target === ov) { close(); if (w) { try { w.close(); } catch (er) {} } } });
+            ov.querySelector('.bk-picker-go').addEventListener('click', function () {
+                var chosen = {};
+                Array.prototype.forEach.call(ov.querySelectorAll('input[type="checkbox"]'), function (cb) {
+                    if (cb.checked) { var ei = cb.getAttribute('data-e'); (chosen[ei] = chosen[ei] || []).push(parseInt(cb.getAttribute('data-r'), 10)); }
+                });
+                entries.forEach(function (e, ei) {
+                    if (e.readings.length > 1) {
+                        var keep = chosen[String(ei)] || [];
+                        e.readings = e.readings.filter(function (_, ri) { return keep.indexOf(ri) >= 0; });
+                    }
+                });
+                close();
+                finishBooklet(entries, w);
             });
         }
 

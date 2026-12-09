@@ -178,14 +178,14 @@
     <script src="src/storage/cache.js"></script>
     <script src="src/storage/corrections.js"></script>
     <script src="src/storage/change-tracker.js"></script>
-    <script src="src/storage/archive-sync.js?v=261209f"></script>
+    <script src="src/storage/archive-sync.js?v=261209g"></script>
     <script src="src/storage/access-control.js"></script>
     <script src="src/storage/sync-manager.js"></script>
     <script src="src/storage/local-autosave.js"></script>
     
     <!-- ============================================ -->
     <!-- CACHE-BUSTING: When updating, change v=XXXXXX in ALL script tags below to match APP_VERSION -->
-    <!-- Current version: v261209f --> 
+    <!-- Current version: v261209g --> 
     <!-- ============================================ -->
     
     <!-- Recognition modules -->
@@ -202,16 +202,16 @@
     <script src="src/reading/dhofari-unicode.js"></script>
     
     <!-- UI Components (loaded as Babel) -->
-    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261209f"></script>
-    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261209f"></script>
-    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261209f"></script>
-    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261209f"></script>
-    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261209f"></script>
-    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261209f"></script>
+    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261209g"></script>
+    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261209g"></script>
+    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261209g"></script>
+    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261209g"></script>
+    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261209g"></script>
+    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261209g"></script>
 
     <!-- Main Application -->
     <script type="text/babel">
-        const APP_VERSION = 'v261209f';
+        const APP_VERSION = 'v261209g';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
@@ -458,6 +458,10 @@
             // Translation & inscription state
             const [translationEnglish, setTranslationEnglish] = useState('');
             const [translationArabic, setTranslationArabic] = useState('');
+            // Contributor label for THIS inscription's own reading (name / nickname / number /
+            // anonymous — the contributor's choice), and additional equal interpretations.
+            const [readingLabel, setReadingLabel] = useState('');
+            const [interpretations, setInterpretations] = useState([]); // [{id,label,ar,en,note}]
             const [showTranslationSection, setShowTranslationSection] = useState(false);
             const [inscriptionNotes, setInscriptionNotes] = useState('');
             const [inscriptionTitle, setInscriptionTitle] = useState('');
@@ -870,6 +874,8 @@
                                     if (data.source) setInscriptionSource(data.source);
                                     if (data.translationEnglish) setTranslationEnglish(data.translationEnglish);
                                     if (data.translationArabic) setTranslationArabic(data.translationArabic);
+                                    if (data.readingLabel !== undefined) setReadingLabel(data.readingLabel || '');
+                                    if (Array.isArray(data.interpretations)) setInterpretations(data.interpretations);
                                     if (data.readingData) {
                                         if (data.readingData.direction) setReadingDirection(data.readingData.direction);
                                         if (data.readingData.order) setReadingOrder(data.readingData.order);
@@ -962,13 +968,15 @@
                     validations,
                     translationEnglish,
                     translationArabic,
+                    readingLabel,
+                    interpretations: (interpretations || []).filter(it => it && ((it.ar && it.ar.trim()) || (it.en && it.en.trim()))),
                     audioData,
                     visibility,
                     changeLog: changeLog || []
                 };
             }, [recognitionResults, currentInscriptionId, inscriptionTitle, inscriptionNotes, inscriptionSource, originalImage,
                 displayImage, preprocessing, readingOrder, readingDirection, wordBoundaries, lineBreaks, columnBreaks,
-                validations, translationEnglish, translationArabic, audioData, visibility, changeLog]);
+                validations, translationEnglish, translationArabic, readingLabel, interpretations, audioData, visibility, changeLog]);
 
             // ========== STABLE DETECTION IDS ==========
             // Indices shift on delete/merge/reorder, so history is keyed by a
@@ -1037,11 +1045,13 @@
                         },
                         translationEnglish: translationEnglish,
                         translationArabic: translationArabic,
+                        readingLabel: readingLabel,
+                        interpretations: interpretations,
                         preprocessing: preprocessing
                     }));
                 }
-            }, [recognitionResults, recognitionSourceDims, validations, readingOrder, wordBoundaries, lineBreaks, columnBreaks, 
-                translationEnglish, translationArabic, inscriptionTitle, inscriptionNotes, inscriptionSource, visibility]);
+            }, [recognitionResults, recognitionSourceDims, validations, readingOrder, wordBoundaries, lineBreaks, columnBreaks,
+                translationEnglish, translationArabic, readingLabel, interpretations, inscriptionTitle, inscriptionNotes, inscriptionSource, visibility]);
             
             // ========== DRIVE AUTO-SYNC (Option A: only after first manual Save) ==========
             // Once an inscription has been saved to Drive at least once (currentFileId is
@@ -1322,6 +1332,8 @@
                 setInscriptionComplete(false);
                 setTranslationEnglish('');
                 setTranslationArabic('');
+                setReadingLabel('');
+                setInterpretations([]);
                 setCurrentFileId(null);
                 setFileOwner(null);
                 setIsReadOnly(false);
@@ -3029,6 +3041,8 @@
                                 setInscriptionComplete(false);
                                 setTranslationEnglish('');
                                 setTranslationArabic('');
+                                setReadingLabel('');
+                                setInterpretations([]);
                                 setCurrentFileId(null);
                                 setFileOwner(null);
                                 setIsReadOnly(false);
@@ -3086,6 +3100,8 @@
                                         setTranslationEnglish(hkiData.translationEnglish || hkiData.translations?.english || '');
                                     if (hkiData.translationArabic || hkiData.translations?.arabic)
                                         setTranslationArabic(hkiData.translationArabic || hkiData.translations?.arabic || '');
+                                        if (hkiData.readingLabel !== undefined) setReadingLabel(hkiData.readingLabel || '');
+                                        if (Array.isArray(hkiData.interpretations)) setInterpretations(hkiData.interpretations);
                                     
                                     // Load metadata
                                     if (hkiData.inscriptionTitle) setInscriptionTitle(hkiData.inscriptionTitle);
@@ -4811,6 +4827,8 @@
                                                         setInscriptionComplete(false);
                                                         setTranslationEnglish('');
                                                         setTranslationArabic('');
+                                                        setReadingLabel('');
+                                                        setInterpretations([]);
                                                         setCurrentFileId(null);
                                                         setFileOwner(null);
                                                         setIsReadOnly(false);
@@ -4834,6 +4852,8 @@
                                                         if (data.columnBreaks) setColumnBreaks(new Set(data.columnBreaks));
                                                         if (data.translationEnglish) setTranslationEnglish(data.translationEnglish);
                                                         if (data.translationArabic) setTranslationArabic(data.translationArabic);
+                                                        if (data.readingLabel !== undefined) setReadingLabel(data.readingLabel || '');
+                                                        if (Array.isArray(data.interpretations)) setInterpretations(data.interpretations);
                                                         if (data.inscriptionTitle) setInscriptionTitle(data.inscriptionTitle);
                                                         if (data.inscriptionNotes) setInscriptionNotes(data.inscriptionNotes);
                                                         if (data.inscriptionSource) setInscriptionSource(data.inscriptionSource);
@@ -6191,6 +6211,10 @@
                                     onCompleteChange={setInscriptionComplete}
                                     onTranslationEnglishChange={setTranslationEnglish}
                                     onTranslationArabicChange={setTranslationArabic}
+                                    readingLabel={readingLabel}
+                                    interpretations={interpretations}
+                                    onReadingLabelChange={setReadingLabel}
+                                    onInterpretationsChange={setInterpretations}
                                     isCollapsed={!showTranslationSection}
                                     onToggleCollapse={() => setShowTranslationSection(!showTranslationSection)}
                                 />
@@ -6357,6 +6381,8 @@
                                                     setTranslationEnglish(data.translationEnglish || data.translations?.english || '');
                                                 if (data.translationArabic || data.translations?.arabic)
                                                     setTranslationArabic(data.translationArabic || data.translations?.arabic || '');
+                                                    if (data.readingLabel !== undefined) setReadingLabel(data.readingLabel || '');
+                                                    if (Array.isArray(data.interpretations)) setInterpretations(data.interpretations);
                                                 if (data.inscriptionTitle) setInscriptionTitle(data.inscriptionTitle);
                                                 if (data.inscriptionNotes) setInscriptionNotes(data.inscriptionNotes);
                                                 if (data.inscriptionSource) setInscriptionSource(data.inscriptionSource);
@@ -7251,6 +7277,8 @@
                                                     setTranslationEnglish(data.translationEnglish || data.translations?.english || '');
                                                 if (data.translationArabic || data.translations?.arabic)
                                                     setTranslationArabic(data.translationArabic || data.translations?.arabic || '');
+                                                    if (data.readingLabel !== undefined) setReadingLabel(data.readingLabel || '');
+                                                    if (Array.isArray(data.interpretations)) setInterpretations(data.interpretations);
                                                 if (data.inscriptionTitle) setInscriptionTitle(data.inscriptionTitle);
                                                 if (data.inscriptionNotes) setInscriptionNotes(data.inscriptionNotes);
                                                 if (data.inscriptionSource) setInscriptionSource(data.inscriptionSource);
@@ -7315,6 +7343,8 @@
                                                         setTranslationEnglish(data.translationEnglish || data.translations?.english || '');
                                                     if (data.translationArabic || data.translations?.arabic)
                                                         setTranslationArabic(data.translationArabic || data.translations?.arabic || '');
+                                                        if (data.readingLabel !== undefined) setReadingLabel(data.readingLabel || '');
+                                                        if (Array.isArray(data.interpretations)) setInterpretations(data.interpretations);
                                                     if (data.inscriptionTitle) setInscriptionTitle(data.inscriptionTitle);
                                                     if (data.inscriptionNotes) setInscriptionNotes(data.inscriptionNotes);
                                                     if (data.inscriptionSource) setInscriptionSource(data.inscriptionSource);
