@@ -332,8 +332,8 @@
         <!-- GALLERY VIEW -->
         <section id="gallery-view">
             <p class="intro">
-                <span class="ar">تصفّح النقوش التي شاركها المجتمع. اضغط على نقش لمشاهدته والاستماع إليه.</span>
-                <span class="en">Browse inscriptions shared by the community. Tap one to see it and listen.</span>
+                <span class="ar">تصفّح أرشيف النقوش التي شاركها المجتمع. اضغط على نقش لمشاهدته والاستماع إليه.</span>
+                <span class="en">Browse the community archive of shared inscriptions. Tap one to see it and listen.</span>
             </p>
             <div class="gallery-tools">
                 <button id="select-toggle" class="sel-toggle" type="button">
@@ -391,7 +391,7 @@
         var LIST_URL = 'https://us-central1-tawkin-blue.cloudfunctions.net/listInscriptions';
         var BUCKET_BASE = 'https://storage.googleapis.com/hakli-archive-tawkin-blue';
         var SOUNDS_URL = 'https://us-central1-tawkin-blue.cloudfunctions.net/listGlyphSounds';
-        var VIEWER_VERSION = 'v261210a';
+        var VIEWER_VERSION = 'v261210b';
         var _glyphSounds = {}; // glyphId -> [ {url, speaker, voice}, ... ]
 
         var galleryView = document.getElementById('gallery-view');
