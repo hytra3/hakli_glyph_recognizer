@@ -42,6 +42,9 @@ const ExportPanel = ({
     fileOwner = null,
     onSignIn = null,
     imageRef,
+    readingLabel = '',
+    interpretations = [],
+    getHkiData = null,
     t = (k) => k,
     isRTL = false,
     className = ''
@@ -692,54 +695,14 @@ const ExportPanel = ({
         if (!hasData) return;
         
         try {
-            // Build complete HKI data (same format as Drive save)
-            const hkiData = {
-                version: '2.0',
-                inscriptionId: currentInscriptionId || `HKI-${Date.now().toString(36).toUpperCase()}`,
-                title: inscriptionTitle || 'Untitled',
-                notes: inscriptionNotes || '',
-                complete: inscriptionComplete || false,
-                visibility: visibility || 'draft',
-                created: new Date().toISOString(),
-                modified: new Date().toISOString(),
-                
-                // Images
-                image: image,
-                displayImage: displayImage,
-                
-                // Recognition data
-                recognitionResults: recognitionResults.map(r => ({
-                    glyph: {
-                        id: r.glyph?.id,
-                        name: r.glyph?.name,
-                        transliteration: r.glyph?.transliteration,
-                        arabic: r.glyph?.arabic,
-                        description: r.glyph?.description
-                    },
-                    confidence: r.confidence,
-                    position: r.position,
-                    thumbnail: r.thumbnail,
-                    corrected: r.corrected || false
-                })),
-                validations: validations || {},
-                
-                // Reading data
-                readingData: {
-                    direction: readingDirection,
-                    order: readingOrder || [],
-                    wordBoundaries: wordBoundaries ? Array.from(wordBoundaries) : [],
-                    lineBreaks: lineBreaks ? Array.from(lineBreaks) : [],
-                    columnBreaks: columnBreaks ? Array.from(columnBreaks) : []
-                },
-                
-                // Translations
-                translationEnglish: translationEnglish || '',
-                translationArabic: translationArabic || '',
-                
-                // Preprocessing settings
-                preprocessing: preprocessing || {}
-            };
-            
+            // One canonical .hki payload — the exact object publish and autosave use
+            // (buildHkiData in index.html), so every .hki file is one consistent format.
+            if (typeof getHkiData !== 'function') {
+                if (typeof showToast === 'function') showToast('Export unavailable');
+                return;
+            }
+            const hkiData = getHkiData();
+
             const blob = new Blob([JSON.stringify(hkiData, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');

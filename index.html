@@ -178,14 +178,14 @@
     <script src="src/storage/cache.js"></script>
     <script src="src/storage/corrections.js"></script>
     <script src="src/storage/change-tracker.js"></script>
-    <script src="src/storage/archive-sync.js?v=261209i"></script>
+    <script src="src/storage/archive-sync.js?v=261210b"></script>
     <script src="src/storage/access-control.js"></script>
     <script src="src/storage/sync-manager.js"></script>
     <script src="src/storage/local-autosave.js"></script>
     
     <!-- ============================================ -->
     <!-- CACHE-BUSTING: When updating, change v=XXXXXX in ALL script tags below to match APP_VERSION -->
-    <!-- Current version: v261209i --> 
+    <!-- Current version: v261210b --> 
     <!-- ============================================ -->
     
     <!-- Recognition modules -->
@@ -202,16 +202,16 @@
     <script src="src/reading/dhofari-unicode.js"></script>
     
     <!-- UI Components (loaded as Babel) -->
-    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261209i"></script>
-    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261209i"></script>
-    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261209i"></script>
-    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261209i"></script>
-    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261209i"></script>
-    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261209i"></script>
+    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261210b"></script>
+    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261210b"></script>
+    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261210b"></script>
+    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261210b"></script>
+    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261210b"></script>
+    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261210b"></script>
 
     <!-- Main Application -->
     <script type="text/babel">
-        const APP_VERSION = 'v261209i';
+        const APP_VERSION = 'v261210b';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
@@ -877,10 +877,10 @@
                                     if (data.title) setInscriptionTitle(data.title);
                                     if (data.notes) setInscriptionNotes(data.notes);
                                     if (data.source) setInscriptionSource(data.source);
-                                    if (data.translationEnglish) setTranslationEnglish(data.translationEnglish);
-                                    if (data.translationArabic) setTranslationArabic(data.translationArabic);
-                                    if (data.readingLabel !== undefined) setReadingLabel(data.readingLabel || '');
-                                    if (Array.isArray(data.interpretations)) setInterpretations(data.interpretations);
+                                    setTranslationEnglish(data.translationEnglish || data.translations?.english || '');
+                                    setTranslationArabic(data.translationArabic || data.translations?.arabic || '');
+                                    setReadingLabel(data.readingLabel || '');
+                                    setInterpretations(Array.isArray(data.interpretations) ? data.interpretations : []);
                                     if (data.readingData) {
                                         if (data.readingData.direction) setReadingDirection(data.readingData.direction);
                                         if (data.readingData.order) setReadingOrder(data.readingData.order);
@@ -955,14 +955,18 @@
                     } : null
                 }));
                 return {
-                    version: '2.0',
+                    version: '3.0',
                     created: new Date().toISOString(),
+                    modified: new Date().toISOString(),
                     inscriptionId: currentInscriptionId,
                     inscriptionTitle: inscriptionTitle || inscriptionSource || 'Untitled',
                     inscriptionNotes,
                     inscriptionSource,
+                    inscriptionComplete,
+                    visibility,
                     image: originalImage,
                     displayImage,
+                    recognitionSourceDims,
                     preprocessing,
                     recognitionResults: cleanResults,
                     readingOrder: Array.isArray(readingOrder) ? readingOrder : Array.from(readingOrder),
@@ -976,11 +980,10 @@
                     readingLabel,
                     interpretations: (interpretations || []).filter(it => it && ((it.ar && it.ar.trim()) || (it.en && it.en.trim()))),
                     audioData,
-                    visibility,
                     changeLog: changeLog || []
                 };
-            }, [recognitionResults, currentInscriptionId, inscriptionTitle, inscriptionNotes, inscriptionSource, originalImage,
-                displayImage, preprocessing, readingOrder, readingDirection, wordBoundaries, lineBreaks, columnBreaks,
+            }, [recognitionResults, currentInscriptionId, inscriptionTitle, inscriptionNotes, inscriptionSource, inscriptionComplete, originalImage,
+                displayImage, recognitionSourceDims, preprocessing, readingOrder, readingDirection, wordBoundaries, lineBreaks, columnBreaks,
                 validations, translationEnglish, translationArabic, readingLabel, interpretations, audioData, visibility, changeLog]);
 
             // ========== STABLE DETECTION IDS ==========
@@ -1014,50 +1017,13 @@
                     // Mark as having unsaved changes
                     setHasUnsavedChanges(true);
                     
-                    // Schedule a save when data changes
-                    LocalAutoSave.scheduleSave(() => ({
-                        version: '2.0',
-                        inscriptionId: currentInscriptionId,
-                        title: inscriptionTitle,
-                        notes: inscriptionNotes,
-                        source: inscriptionSource,
-                        complete: inscriptionComplete,
-                        visibility: visibility,
-                        image: originalImage,
-                        displayImage: displayImage,
-                        recognitionSourceDims: recognitionSourceDims,
-                        recognitionResults: recognitionResults.map(r => ({
-                            glyph: {
-                                id: r.glyph?.id,
-                                name: r.glyph?.name,
-                                transliteration: r.glyph?.transliteration,
-                                arabic: r.glyph?.arabic,
-                                description: r.glyph?.description
-                            },
-                            confidence: r.confidence,
-                            position: r.position,
-                            thumbnail: r.thumbnail,
-                            note: r.note || '',
-                            corrected: r.corrected || false
-                        })),
-                        validations: validations,
-                        readingData: {
-                            direction: readingDirection,
-                            order: readingOrder,
-                            wordBoundaries: wordBoundaries ? Array.from(wordBoundaries) : [],
-                            lineBreaks: lineBreaks ? Array.from(lineBreaks) : [],
-                            columnBreaks: columnBreaks ? Array.from(columnBreaks) : []
-                        },
-                        translationEnglish: translationEnglish,
-                        translationArabic: translationArabic,
-                        readingLabel: readingLabel,
-                        interpretations: interpretations,
-                        preprocessing: preprocessing
-                    }));
+                    // Schedule a save when data changes — same canonical .hki payload
+                    // as publish and the download, so autosave can't drift into its own dialect.
+                    LocalAutoSave.scheduleSave(() => buildHkiData());
                 }
-            }, [recognitionResults, recognitionSourceDims, validations, readingOrder, wordBoundaries, lineBreaks, columnBreaks,
+            }, [buildHkiData, recognitionResults, recognitionSourceDims, validations, readingOrder, wordBoundaries, lineBreaks, columnBreaks,
                 translationEnglish, translationArabic, readingLabel, interpretations, inscriptionTitle, inscriptionNotes, inscriptionSource, visibility]);
-            
+
             // ========== DRIVE AUTO-SYNC (Option A: only after first manual Save) ==========
             // Once an inscription has been saved to Drive at least once (currentFileId is
             // set) and the user is signed in, keep THAT SAME file updated automatically.
@@ -3087,34 +3053,28 @@
                                         corrected: d.corrected, originalGlyph: d.originalGlyph
                                     })));
                                     
-                                    // Load validations and reading data
+                                    // Load validations and reading data (flat + nested readingData dialects)
                                     if (hkiData.validations) setValidations(hkiData.validations);
-                                    if (hkiData.readingOrder) setReadingOrder(hkiData.readingOrder);
-                                    if (hkiData.readingData?.readingOrder) setReadingOrder(hkiData.readingData.readingOrder);
-                                    if (hkiData.readingDirection) setReadingDirection(hkiData.readingDirection);
-                                    if (hkiData.readingData?.direction) setReadingDirection(hkiData.readingData.direction);
-                                    if (hkiData.wordBoundaries) setWordBoundaries(new Set(hkiData.wordBoundaries));
-                                    if (hkiData.readingData?.wordBoundaries) setWordBoundaries(new Set(hkiData.readingData.wordBoundaries));
-                                    if (hkiData.lineBreaks) setLineBreaks(new Set(hkiData.lineBreaks));
-                                    if (hkiData.readingData?.lineBreaks) setLineBreaks(new Set(hkiData.readingData.lineBreaks));
-                                    if (hkiData.columnBreaks) setColumnBreaks(new Set(hkiData.columnBreaks));
-                                    if (hkiData.readingData?.columnBreaks) setColumnBreaks(new Set(hkiData.readingData.columnBreaks));
-                                    
-                                    // Load translations
-                                    if (hkiData.translationEnglish || hkiData.translations?.english)
-                                        setTranslationEnglish(hkiData.translationEnglish || hkiData.translations?.english || '');
-                                    if (hkiData.translationArabic || hkiData.translations?.arabic)
-                                        setTranslationArabic(hkiData.translationArabic || hkiData.translations?.arabic || '');
-                                        if (hkiData.readingLabel !== undefined) setReadingLabel(hkiData.readingLabel || '');
-                                        if (Array.isArray(hkiData.interpretations)) setInterpretations(hkiData.interpretations);
-                                    
-                                    // Load metadata
-                                    if (hkiData.inscriptionTitle) setInscriptionTitle(hkiData.inscriptionTitle);
-                                    if (hkiData.inscriptionNotes) setInscriptionNotes(hkiData.inscriptionNotes);
-                                    if (hkiData.inscriptionComplete || hkiData.complete) 
-                                        setInscriptionComplete(hkiData.inscriptionComplete || hkiData.complete);
+                                    const _rd = hkiData.readingData || {};
+                                    setReadingOrder(hkiData.readingOrder || _rd.order || _rd.readingOrder || []);
+                                    if (hkiData.readingDirection || _rd.direction) setReadingDirection(hkiData.readingDirection || _rd.direction);
+                                    setWordBoundaries(new Set(hkiData.wordBoundaries || _rd.wordBoundaries || []));
+                                    setLineBreaks(new Set(hkiData.lineBreaks || _rd.lineBreaks || []));
+                                    setColumnBreaks(new Set(hkiData.columnBreaks || _rd.columnBreaks || []));
+
+                                    // Load translations + interpretations (clear-or-set)
+                                    setTranslationEnglish(hkiData.translationEnglish || hkiData.translations?.english || '');
+                                    setTranslationArabic(hkiData.translationArabic || hkiData.translations?.arabic || '');
+                                    setReadingLabel(hkiData.readingLabel || '');
+                                    setInterpretations(Array.isArray(hkiData.interpretations) ? hkiData.interpretations : []);
+
+                                    // Load metadata (both "title/notes/source" and "inscription*" dialects)
+                                    setInscriptionTitle(hkiData.inscriptionTitle || hkiData.title || '');
+                                    setInscriptionNotes(hkiData.inscriptionNotes || hkiData.notes || '');
+                                    setInscriptionSource(hkiData.inscriptionSource || hkiData.source || '');
+                                    setInscriptionComplete(!!(hkiData.inscriptionComplete || hkiData.complete));
                                     if (hkiData.inscriptionId) setCurrentInscriptionId(hkiData.inscriptionId);
-                                    if (hkiData.visibility) setVisibility(hkiData.visibility);
+                                    setVisibility(hkiData.visibility || 'draft');
                                     if (hkiData.audioData) setAudioData(hkiData.audioData); // Load audio recording
                                     
                                     // Set file tracking for Save vs Save As New
@@ -4855,15 +4815,15 @@
                                                         if (data.wordBoundaries) setWordBoundaries(new Set(data.wordBoundaries));
                                                         if (data.lineBreaks) setLineBreaks(new Set(data.lineBreaks));
                                                         if (data.columnBreaks) setColumnBreaks(new Set(data.columnBreaks));
-                                                        if (data.translationEnglish) setTranslationEnglish(data.translationEnglish);
-                                                        if (data.translationArabic) setTranslationArabic(data.translationArabic);
-                                                        if (data.readingLabel !== undefined) setReadingLabel(data.readingLabel || '');
-                                                        if (Array.isArray(data.interpretations)) setInterpretations(data.interpretations);
-                                                        if (data.inscriptionTitle) setInscriptionTitle(data.inscriptionTitle);
-                                                        if (data.inscriptionNotes) setInscriptionNotes(data.inscriptionNotes);
-                                                        if (data.inscriptionSource) setInscriptionSource(data.inscriptionSource);
-                                                        if (data.inscriptionComplete) setInscriptionComplete(data.inscriptionComplete);
-                                                        if (data.currentInscriptionId) setCurrentInscriptionId(data.currentInscriptionId);
+                                                        setTranslationEnglish(data.translationEnglish || data.translations?.english || '');
+                                                        setTranslationArabic(data.translationArabic || data.translations?.arabic || '');
+                                                        setReadingLabel(data.readingLabel || '');
+                                                        setInterpretations(Array.isArray(data.interpretations) ? data.interpretations : []);
+                                                        setInscriptionTitle(data.inscriptionTitle || data.title || '');
+                                                        setInscriptionNotes(data.inscriptionNotes || data.notes || '');
+                                                        setInscriptionSource(data.inscriptionSource || data.source || '');
+                                                        setInscriptionComplete(!!(data.inscriptionComplete || data.complete));
+                                                        if (data.inscriptionId || data.currentInscriptionId) setCurrentInscriptionId(data.inscriptionId || data.currentInscriptionId);
                                                         if (data.visibility) setVisibility(data.visibility);
                                                         if (data.audioData) setAudioData(data.audioData); // Load audio recording
                                                         
@@ -6245,6 +6205,9 @@
                                     columnBreaks={columnBreaks}
                                     translationEnglish={translationEnglish}
                                     translationArabic={translationArabic}
+                                    readingLabel={readingLabel}
+                                    interpretations={interpretations}
+                                    getHkiData={buildHkiData}
                                     currentInscriptionId={currentInscriptionId}
                                     inscriptionTitle={inscriptionTitle}
                                     inscriptionSource={inscriptionSource}
@@ -6380,24 +6343,25 @@
                                                 })));
                                                 if (data.validations) setValidations(data.validations);
                                                 if (data.changeLog) setChangeLog(data.changeLog);
-                                                if (data.readingOrder) setReadingOrder(data.readingOrder);
-                                                if (data.readingData?.readingOrder) setReadingOrder(data.readingData.readingOrder);
-                                                if (data.wordBoundaries) setWordBoundaries(new Set(data.wordBoundaries));
-                                                if (data.readingData?.wordBoundaries) setWordBoundaries(new Set(data.readingData.wordBoundaries));
-                                                if (data.lineBreaks) setLineBreaks(new Set(data.lineBreaks));
-                                                if (data.readingData?.lineBreaks) setLineBreaks(new Set(data.readingData.lineBreaks));
-                                                if (data.translationEnglish || data.translations?.english)
-                                                    setTranslationEnglish(data.translationEnglish || data.translations?.english || '');
-                                                if (data.translationArabic || data.translations?.arabic)
-                                                    setTranslationArabic(data.translationArabic || data.translations?.arabic || '');
-                                                    if (data.readingLabel !== undefined) setReadingLabel(data.readingLabel || '');
-                                                    if (Array.isArray(data.interpretations)) setInterpretations(data.interpretations);
-                                                if (data.inscriptionTitle) setInscriptionTitle(data.inscriptionTitle);
-                                                if (data.inscriptionNotes) setInscriptionNotes(data.inscriptionNotes);
-                                                if (data.inscriptionSource) setInscriptionSource(data.inscriptionSource);
-                                                if (data.inscriptionComplete || data.complete) setInscriptionComplete(data.inscriptionComplete || data.complete);
+                                                // Reading — accept the flat dialect and the nested readingData dialect (order vs readingOrder)
+                                                const _rd = data.readingData || {};
+                                                setReadingOrder(data.readingOrder || _rd.order || _rd.readingOrder || []);
+                                                if (data.readingDirection || _rd.direction) setReadingDirection(data.readingDirection || _rd.direction);
+                                                setWordBoundaries(new Set(data.wordBoundaries || _rd.wordBoundaries || []));
+                                                setLineBreaks(new Set(data.lineBreaks || _rd.lineBreaks || []));
+                                                setColumnBreaks(new Set(data.columnBreaks || _rd.columnBreaks || []));
+                                                // Translations + interpretations — clear-or-set so switching files resets
+                                                setTranslationEnglish(data.translationEnglish || data.translations?.english || '');
+                                                setTranslationArabic(data.translationArabic || data.translations?.arabic || '');
+                                                setReadingLabel(data.readingLabel || '');
+                                                setInterpretations(Array.isArray(data.interpretations) ? data.interpretations : []);
+                                                // Metadata — accept both "title/notes/source" and "inscription*" dialects
+                                                setInscriptionTitle(data.inscriptionTitle || data.title || '');
+                                                setInscriptionNotes(data.inscriptionNotes || data.notes || '');
+                                                setInscriptionSource(data.inscriptionSource || data.source || '');
+                                                setInscriptionComplete(!!(data.inscriptionComplete || data.complete));
                                                 if (data.inscriptionId) setCurrentInscriptionId(data.inscriptionId);
-                                                if (data.visibility) setVisibility(data.visibility);
+                                                setVisibility(data.visibility || 'draft');
                                                 
                                                 // Clear file tracking for local files
                                                 setCurrentFileId(null);
@@ -7277,7 +7241,7 @@
                                                 if (data.validations) setValidations(data.validations);
                                                 if (data.changeLog) setChangeLog(data.changeLog);
                                                 if (data.readingOrder) setReadingOrder(data.readingOrder);
-                                                if (data.readingData?.readingOrder) setReadingOrder(data.readingData.readingOrder);
+                                                if (data.readingData && (data.readingData.order || data.readingData.readingOrder)) setReadingOrder(data.readingData.order || data.readingData.readingOrder);
                                                 if (data.wordBoundaries) setWordBoundaries(new Set(data.wordBoundaries));
                                                 if (data.readingData?.wordBoundaries) setWordBoundaries(new Set(data.readingData.wordBoundaries));
                                                 if (data.lineBreaks) setLineBreaks(new Set(data.lineBreaks));
@@ -7286,11 +7250,11 @@
                                                     setTranslationEnglish(data.translationEnglish || data.translations?.english || '');
                                                 if (data.translationArabic || data.translations?.arabic)
                                                     setTranslationArabic(data.translationArabic || data.translations?.arabic || '');
-                                                    if (data.readingLabel !== undefined) setReadingLabel(data.readingLabel || '');
-                                                    if (Array.isArray(data.interpretations)) setInterpretations(data.interpretations);
-                                                if (data.inscriptionTitle) setInscriptionTitle(data.inscriptionTitle);
-                                                if (data.inscriptionNotes) setInscriptionNotes(data.inscriptionNotes);
-                                                if (data.inscriptionSource) setInscriptionSource(data.inscriptionSource);
+                                                    setReadingLabel(data.readingLabel || '');
+                                                    setInterpretations(Array.isArray(data.interpretations) ? data.interpretations : []);
+                                                setInscriptionTitle(data.inscriptionTitle || data.title || '');
+                                                setInscriptionNotes(data.inscriptionNotes || data.notes || '');
+                                                setInscriptionSource(data.inscriptionSource || data.source || '');
                                                 if (data.inscriptionComplete || data.complete) setInscriptionComplete(data.inscriptionComplete || data.complete);
                                                 if (data.inscriptionId) setCurrentInscriptionId(data.inscriptionId);
                                                 if (data.accessControl) setAccessControl(data.accessControl);
@@ -7343,7 +7307,7 @@
                                                     if (data.validations) setValidations(data.validations);
                                                     if (data.changeLog) setChangeLog(data.changeLog);
                                                     if (data.readingOrder) setReadingOrder(data.readingOrder);
-                                                    if (data.readingData?.readingOrder) setReadingOrder(data.readingData.readingOrder);
+                                                    if (data.readingData && (data.readingData.order || data.readingData.readingOrder)) setReadingOrder(data.readingData.order || data.readingData.readingOrder);
                                                     if (data.wordBoundaries) setWordBoundaries(new Set(data.wordBoundaries));
                                                     if (data.readingData?.wordBoundaries) setWordBoundaries(new Set(data.readingData.wordBoundaries));
                                                     if (data.lineBreaks) setLineBreaks(new Set(data.lineBreaks));
@@ -7352,11 +7316,11 @@
                                                         setTranslationEnglish(data.translationEnglish || data.translations?.english || '');
                                                     if (data.translationArabic || data.translations?.arabic)
                                                         setTranslationArabic(data.translationArabic || data.translations?.arabic || '');
-                                                        if (data.readingLabel !== undefined) setReadingLabel(data.readingLabel || '');
-                                                        if (Array.isArray(data.interpretations)) setInterpretations(data.interpretations);
-                                                    if (data.inscriptionTitle) setInscriptionTitle(data.inscriptionTitle);
-                                                    if (data.inscriptionNotes) setInscriptionNotes(data.inscriptionNotes);
-                                                    if (data.inscriptionSource) setInscriptionSource(data.inscriptionSource);
+                                                        setReadingLabel(data.readingLabel || '');
+                                                        setInterpretations(Array.isArray(data.interpretations) ? data.interpretations : []);
+                                                    setInscriptionTitle(data.inscriptionTitle || data.title || '');
+                                                    setInscriptionNotes(data.inscriptionNotes || data.notes || '');
+                                                    setInscriptionSource(data.inscriptionSource || data.source || '');
                                                     if (data.inscriptionComplete || data.complete) setInscriptionComplete(data.inscriptionComplete || data.complete);
                                                     if (data.inscriptionId) setCurrentInscriptionId(data.inscriptionId);
                                                     if (data.accessControl) setAccessControl(data.accessControl);
