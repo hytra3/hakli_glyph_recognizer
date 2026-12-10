@@ -178,14 +178,14 @@
     <script src="src/storage/cache.js"></script>
     <script src="src/storage/corrections.js"></script>
     <script src="src/storage/change-tracker.js"></script>
-    <script src="src/storage/archive-sync.js?v=261210b"></script>
+    <script src="src/storage/archive-sync.js?v=261210c"></script>
     <script src="src/storage/access-control.js"></script>
     <script src="src/storage/sync-manager.js"></script>
     <script src="src/storage/local-autosave.js"></script>
     
     <!-- ============================================ -->
     <!-- CACHE-BUSTING: When updating, change v=XXXXXX in ALL script tags below to match APP_VERSION -->
-    <!-- Current version: v261210b --> 
+    <!-- Current version: v261210c --> 
     <!-- ============================================ -->
     
     <!-- Recognition modules -->
@@ -202,16 +202,16 @@
     <script src="src/reading/dhofari-unicode.js"></script>
     
     <!-- UI Components (loaded as Babel) -->
-    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261210b"></script>
-    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261210b"></script>
-    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261210b"></script>
-    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261210b"></script>
-    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261210b"></script>
-    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261210b"></script>
+    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261210c"></script>
+    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261210c"></script>
+    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261210c"></script>
+    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261210c"></script>
+    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261210c"></script>
+    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261210c"></script>
 
     <!-- Main Application -->
     <script type="text/babel">
-        const APP_VERSION = 'v261210b';
+        const APP_VERSION = 'v261210c';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
@@ -514,9 +514,9 @@
             const [currentUser, setCurrentUser] = useState(null);
             const [syncStatus, setSyncStatus] = useState({ isOnline: navigator.onLine, pending: 0 });
             const [visibility, setVisibility] = useState('draft'); // 'draft' | 'review' | 'published'
-            const [driveSignedIn, setDriveSignedIn] = useState(false);
-            const [driveUserEmail, setDriveUserEmail] = useState(null);
-            const [currentFileId, setCurrentFileId] = useState(null); // Drive file ID for updates
+            const [archiveSignedIn, setArchiveSignedIn] = useState(false);
+            const [archiveUserEmail, setArchiveUserEmail] = useState(null);
+            const [currentFileId, setCurrentFileId] = useState(null); // Archive file ID for updates
             const [fileOwner, setFileOwner] = useState(null); // Owner email of current file
             const [localSaveTime, setLocalSaveTime] = useState(null); // Last local auto-save time
             
@@ -810,20 +810,20 @@
                 if (typeof SyncManager !== 'undefined') {
                     SyncManager.initialize();
                     
-                    // Check initial Drive sign-in status
-                    if (typeof DriveSync !== 'undefined') {
-                        setDriveSignedIn(DriveSync.isSignedIn());
-                        setDriveUserEmail(DriveSync.getUserEmail());
+                    // Check initial archive sign-in status
+                    if (typeof ArchiveSync !== 'undefined') {
+                        setArchiveSignedIn(ArchiveSync.isSignedIn());
+                        setArchiveUserEmail(ArchiveSync.getUserEmail());
                     }
                     
                     // Listen for sync events
                     const unsubscribe = SyncManager.addListener((event) => {
                         setSyncStatus(SyncManager.getSummary());
                         
-                        // Also check Drive sign-in status on each event
-                        if (typeof DriveSync !== 'undefined') {
-                            setDriveSignedIn(DriveSync.isSignedIn());
-                            setDriveUserEmail(DriveSync.getUserEmail());
+                        // Also check archive sign-in status on each event
+                        if (typeof ArchiveSync !== 'undefined') {
+                            setArchiveSignedIn(ArchiveSync.isSignedIn());
+                            setArchiveUserEmail(ArchiveSync.getUserEmail());
                         }
                         
                         if (event.type === 'synced') {
@@ -931,7 +931,7 @@
 
             // ========== SHARED .hki BUILDER ==========
             // Single source of truth for the .hki payload, used by BOTH the manual
-            // Save handler and the Drive auto-sync effect so they can't drift apart.
+            // Save handler and the publish/archive flow so they can't drift apart.
             const buildHkiData = useCallback(() => {
                 const cleanResults = recognitionResults.map(r => ({
                     detId: r.detId,
@@ -1024,11 +1024,10 @@
             }, [buildHkiData, recognitionResults, recognitionSourceDims, validations, readingOrder, wordBoundaries, lineBreaks, columnBreaks,
                 translationEnglish, translationArabic, readingLabel, interpretations, inscriptionTitle, inscriptionNotes, inscriptionSource, visibility]);
 
-            // ========== DRIVE AUTO-SYNC (Option A: only after first manual Save) ==========
-            // Once an inscription has been saved to Drive at least once (currentFileId is
-            // set) and the user is signed in, keep THAT SAME file updated automatically.
-            // Because it always passes currentFileId, it updates in place and never
-            // creates duplicates. Debounced so we don't hammer the Drive API.
+            // ========== CLOUD AUTO-SYNC (RETIRED) ==========
+            // This used to keep a cloud copy updated automatically after the first save.
+            // It is retired: nothing runs here now (see the early return below). Work is
+            // sent to the archive only on an explicit "Publish to Archive" click.
             useEffect(() => {
                 // Cloud auto-sync retired. The community archive publishes explicit,
                 // attributed versions (no silent in-place cloud updates), so work is
@@ -3599,11 +3598,11 @@
                 pushUndo('validation', { ...validations });
                 
                 // Log the validation change if user is logged in
-                if (driveUserEmail && typeof ChangeTracker !== 'undefined') {
+                if (archiveUserEmail && typeof ChangeTracker !== 'undefined') {
                     const oldStatus = validations[index]?.isCorrect;
                     // Only log if status actually changed
                     if (oldStatus !== isCorrect) {
-                        const entry = ChangeTracker.logValidation(index, oldStatus, isCorrect, driveUserEmail);
+                        const entry = ChangeTracker.logValidation(index, oldStatus, isCorrect, archiveUserEmail);
                         entry.detectionId = recognitionResults[index]?.detId || null;
                         setChangeLog(prev => [...prev, entry]);
                     }
@@ -3613,7 +3612,7 @@
                     ...prev,
                     [index]: { isCorrect, timestamp: new Date().toISOString() }
                 }));
-            }, [validations, pushUndo, driveUserEmail, recognitionResults]);
+            }, [validations, pushUndo, archiveUserEmail, recognitionResults]);
             
             // Delete one or more detections in a single pass, shifting every
             // index-keyed piece of state (validations, reading order, breaks,
@@ -3696,8 +3695,8 @@
                 const oldGlyph = recognitionResults[detectionIdx]?.glyph;
                 
                 // Log the change if user is logged in and glyph actually changed
-                if (driveUserEmail && oldGlyph?.id !== newGlyph?.id && typeof ChangeTracker !== 'undefined') {
-                    const entry = ChangeTracker.logCorrection(detectionIdx, oldGlyph, newGlyph, driveUserEmail);
+                if (archiveUserEmail && oldGlyph?.id !== newGlyph?.id && typeof ChangeTracker !== 'undefined') {
+                    const entry = ChangeTracker.logCorrection(detectionIdx, oldGlyph, newGlyph, archiveUserEmail);
                     entry.detectionId = recognitionResults[detectionIdx]?.detId || null;
                     setChangeLog(prev => [...prev, entry]);
                 }
@@ -3720,7 +3719,7 @@
                     delete updated[detectionIdx];
                     return updated;
                 });
-            }, [recognitionResults, driveUserEmail]);
+            }, [recognitionResults, archiveUserEmail]);
             
             // Toggle exclusion of a detection from reading order
             const toggleExcludeDetection = useCallback((index) => {
@@ -4040,7 +4039,7 @@
                                             </div>
                                         )}
                                         
-                                        {/* Sync Status / Drive Sign-in */}
+                                        {/* Sync Status / Archive Sign-in */}
                                         {currentUser ? (
                                             <div className="flex items-center gap-1 px-2 py-1 bg-green-500/30 rounded-full border border-green-400/50">
                                                 <span className="text-xs">✏️ {currentUser.name}</span>
@@ -4054,19 +4053,19 @@
                                                     title="Switch to view-only"
                                                 >✕</button>
                                             </div>
-                                        ) : driveSignedIn ? (
+                                        ) : archiveSignedIn ? (
                                             <div className="flex items-center gap-1">
                                                 <div className="px-2 py-1 rounded-full text-xs bg-patina flex items-center gap-1">
                                                     <span>☁️</span>
-                                                    <span className="max-w-[100px] truncate">{driveUserEmail || 'Connected'}</span>
+                                                    <span className="max-w-[100px] truncate">{archiveUserEmail || 'Connected'}</span>
                                                 </div>
                                                 <button
                                                     onClick={async () => {
-                                                        if (typeof DriveSync !== 'undefined') {
+                                                        if (typeof ArchiveSync !== 'undefined') {
                                                             try {
-                                                                await DriveSync.signIn();
-                                                                setDriveSignedIn(DriveSync.isSignedIn());
-                                                                setDriveUserEmail(DriveSync.getUserEmail());
+                                                                await ArchiveSync.signIn();
+                                                                setArchiveSignedIn(ArchiveSync.isSignedIn());
+                                                                setArchiveUserEmail(ArchiveSync.getUserEmail());
                                                                 showToast('✅ Connection refreshed!');
                                                             } catch (err) {
                                                                 console.error('Refresh failed:', err);
@@ -4079,10 +4078,10 @@
                                                 >🔄</button>
                                                 <button
                                                     onClick={async () => {
-                                                        if (typeof DriveSync !== 'undefined') {
-                                                            DriveSync.signOut();
-                                                            setDriveSignedIn(false);
-                                                            setDriveUserEmail(null);
+                                                        if (typeof ArchiveSync !== 'undefined') {
+                                                            ArchiveSync.signOut();
+                                                            setArchiveSignedIn(false);
+                                                            setArchiveUserEmail(null);
                                                         }
                                                     }}
                                                     className="text-white/60 hover:text-white text-xs"
@@ -4092,11 +4091,11 @@
                                         ) : (
                                             <button
                                                 onClick={async () => {
-                                                    if (typeof DriveSync !== 'undefined') {
+                                                    if (typeof ArchiveSync !== 'undefined') {
                                                         try {
-                                                            await DriveSync.signIn();
-                                                            setDriveSignedIn(DriveSync.isSignedIn());
-                                                            setDriveUserEmail(DriveSync.getUserEmail());
+                                                            await ArchiveSync.signIn();
+                                                            setArchiveSignedIn(ArchiveSync.isSignedIn());
+                                                            setArchiveUserEmail(ArchiveSync.getUserEmail());
                                                         } catch (err) {
                                                             console.error('Sign-in failed:', err);
                                                             showToast('❌ Sign-in failed. Please try again.');
@@ -4710,7 +4709,7 @@
                                                         setRegionEditorIdx={setRegionEditorIdx}
                                                         openGlyphSelector={(detectionIdx) => { setShowGlyphSelector({ mode: 'relabel', detectionIndex: detectionIdx }); setGlyphSelectorSearch(''); }}
                                                         addToChart={(detectionIdx) => { setSelectedRegions(new Set([detectionIdx])); setShowChartManager(true); setTemplateTrainingMode(true); }}
-                                                        driveUserEmail={driveUserEmail}
+                                                        archiveUserEmail={archiveUserEmail}
                                                         changeLog={changeLog}
                                                     />
                                                 );
@@ -5615,7 +5614,7 @@
                                                             setRegionEditorIdx={setRegionEditorIdx}
                                                             openGlyphSelector={(detectionIdx) => { setShowGlyphSelector({ mode: 'relabel', detectionIndex: detectionIdx }); setGlyphSelectorSearch(''); }}
                                                             addToChart={(detectionIdx) => { setSelectedRegions(new Set([detectionIdx])); setShowChartManager(true); setTemplateTrainingMode(true); }}
-                                                            driveUserEmail={driveUserEmail}
+                                                            archiveUserEmail={archiveUserEmail}
                                                             changeLog={changeLog}
                                                         />
                                                     );
@@ -6218,12 +6217,12 @@
                                     onToggleCollapse={() => setShowStorageSection(!showStorageSection)}
                                     onSaveHki={async () => {
                                         // Save = Update existing file (only if owner)
-                                        if (!driveSignedIn || !currentFileId) {
+                                        if (!archiveSignedIn || !currentFileId) {
                                             showToast('❌ Cannot save: no file loaded or not signed in');
                                             return;
                                         }
                                         
-                                        if (fileOwner && fileOwner !== driveUserEmail) {
+                                        if (fileOwner && fileOwner !== archiveUserEmail) {
                                             showToast('❌ You are not the owner. Use "Save As New" instead.');
                                             return;
                                         }
@@ -6232,13 +6231,13 @@
                                             // Build the .hki payload via the shared builder (see buildHkiData above)
                                             const hkiData = buildHkiData();
                                             
-                                            const result = await DriveSync.saveHki(hkiData, {
+                                            const result = await ArchiveSync.saveHki(hkiData, {
                                                 fileId: currentFileId,
                                                 title: inscriptionTitle || inscriptionSource || 'Untitled',
                                                 visibility
                                             });
                                             
-                                            // Remember the Drive file id so the NEXT save updates this
+                                            // Remember the archive file id so the NEXT save updates this
                                             // same file instead of creating a duplicate.
                                             if (result && result.id) setCurrentFileId(result.id);
                                             
@@ -6255,14 +6254,14 @@
                                             );
                                             if (isAuthError) {
                                                 const retry = await uiConfirm('Your session expired. Sign in again?', { title: 'Session expired', confirmLabel: 'Sign in' });
-                                                if (retry && typeof DriveSync !== 'undefined') {
+                                                if (retry && typeof ArchiveSync !== 'undefined') {
                                                     try {
-                                                        await DriveSync.signIn();
-                                                        setDriveSignedIn(DriveSync.isSignedIn());
-                                                        setDriveUserEmail(DriveSync.getUserEmail());
+                                                        await ArchiveSync.signIn();
+                                                        setArchiveSignedIn(ArchiveSync.isSignedIn());
+                                                        setArchiveUserEmail(ArchiveSync.getUserEmail());
                                                         showToast('✅ Reconnected! Please try saving again.');
                                                     } catch (e) {
-                                                        setDriveSignedIn(false);
+                                                        setArchiveSignedIn(false);
                                                         showToast('❌ Reconnect failed. Please sign in again.');
                                                     }
                                                 }
@@ -6273,7 +6272,7 @@
                                     }}
                                     onSaveAsNew={async () => {
                                         // Publish to the community archive = create a new attributed entry.
-                                        if (!driveSignedIn) {
+                                        if (!archiveSignedIn) {
                                             showToast('❌ Please sign in to publish');
                                             return;
                                         }
@@ -6305,11 +6304,11 @@
                                                 if (retry && typeof ArchiveSync !== 'undefined') {
                                                     try {
                                                         await ArchiveSync.signIn();
-                                                        setDriveSignedIn(ArchiveSync.isSignedIn());
-                                                        setDriveUserEmail(ArchiveSync.getUserEmail());
+                                                        setArchiveSignedIn(ArchiveSync.isSignedIn());
+                                                        setArchiveUserEmail(ArchiveSync.getUserEmail());
                                                         showToast('✅ Reconnected! Please try publishing again.');
                                                     } catch (e) {
-                                                        setDriveSignedIn(false);
+                                                        setArchiveSignedIn(false);
                                                         showToast('❌ Sign-in failed. Please try again.');
                                                     }
                                                 }
@@ -6389,17 +6388,17 @@
                                     hasAudioData={!!audioData}
                                     syncStatus={syncStatus}
                                     localSaveTime={localSaveTime}
-                                    driveSignedIn={driveSignedIn}
+                                    archiveSignedIn={archiveSignedIn}
                                     t={t}
                                     isRTL={isRTL}
-                                    driveUserEmail={driveUserEmail}
+                                    archiveUserEmail={archiveUserEmail}
                                     currentFileId={currentFileId}
                                     fileOwner={fileOwner}
                                     onSignIn={async () => {
-                                        if (typeof DriveSync !== 'undefined') {
-                                            await DriveSync.signIn();
-                                            setDriveSignedIn(DriveSync.isSignedIn());
-                                            setDriveUserEmail(DriveSync.getUserEmail());
+                                        if (typeof ArchiveSync !== 'undefined') {
+                                            await ArchiveSync.signIn();
+                                            setArchiveSignedIn(ArchiveSync.isSignedIn());
+                                            setArchiveUserEmail(ArchiveSync.getUserEmail());
                                         }
                                     }}
                                     imageRef={imageRef}

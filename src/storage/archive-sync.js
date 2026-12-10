@@ -7,8 +7,8 @@
 // Reads the public catalog + inscription blobs, and publishes / curates through
 // the archive Cloud Functions (project tawkin-blue).
 //
-// Exposes BOTH window.ArchiveSync and window.DriveSync so the existing app and
-// WarehouseModal keep working unchanged (drop-in replacement).
+// Exposes window.ArchiveSync. window.DriveSync is kept only as a DEPRECATED
+// back-compat alias for any cached/external references (the app uses ArchiveSync).
 // ============================================
 
 const ArchiveSync = {
@@ -248,6 +248,6 @@ const ArchiveSync = {
 
 if (typeof window !== 'undefined') {
     window.ArchiveSync = ArchiveSync;
-    window.DriveSync = ArchiveSync;   // drop-in: existing call sites keep working
+    window.DriveSync = ArchiveSync;   // DEPRECATED alias - app uses ArchiveSync; kept for any cached/external refs
     ArchiveSync.initialize().then(() => console.log('✅ ArchiveSync (community archive) loaded'));
 }

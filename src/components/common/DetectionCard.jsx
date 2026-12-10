@@ -82,7 +82,7 @@ const DetectionCard = ({
     setDetectionNote,
 
     // History deps
-    driveUserEmail,
+    archiveUserEmail,
     changeLog,
 }) => {
     const conf = Math.round(result.confidence * 100);
@@ -106,7 +106,7 @@ const DetectionCard = ({
     else if (validation?.isCorrect) borderColor = 'border-patina';
     else if (validation && !validation.isCorrect) borderColor = 'border-rust';
 
-    const historyEnabled = driveUserEmail && typeof ChangeTracker !== 'undefined';
+    const historyEnabled = archiveUserEmail && typeof ChangeTracker !== 'undefined';
     const hasHistory = historyEnabled && ChangeTracker.getDetectionHistory(changeLog, idx, result.detId).length > 0;
     const editOpen = isMoreOpen;
     const breaksOpen = breaksMenuCardIdx === idx;

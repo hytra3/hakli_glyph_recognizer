@@ -36,8 +36,8 @@ const ExportPanel = ({
     hasAudioData = false,
     syncStatus = null,
     localSaveTime = null,
-    driveSignedIn = false,
-    driveUserEmail = null,
+    archiveSignedIn = false,
+    archiveUserEmail = null,
     currentFileId = null,
     fileOwner = null,
     onSignIn = null,
@@ -77,12 +77,12 @@ const ExportPanel = ({
     
     // Get sync status
     const getSyncStatusText = () => {
-        if (!driveSignedIn) return t('signInPublishHint');
+        if (!archiveSignedIn) return t('signInPublishHint');
         return t('signedInHint');
     };
     
     const getSyncStatusClass = () => {
-        if (!driveSignedIn) return 'text-gray-400';
+        if (!archiveSignedIn) return 'text-gray-400';
         if (!syncStatus || typeof syncStatus !== 'object') return 'text-patina';
         if (syncStatus.isOnline === false) return 'text-gray-500';
         if (syncStatus.pending > 0) return 'text-amber-600';
@@ -838,9 +838,9 @@ const ExportPanel = ({
                     
                     {/* Save / Load buttons */}
                     <div className="space-y-2 mb-2">
-                        {driveSignedIn ? (
+                        {archiveSignedIn ? (
                             <div className="flex gap-2">
-                                {currentFileId && (fileOwner === driveUserEmail || typeof fileOwner === 'undefined') ? (
+                                {currentFileId && (fileOwner === archiveUserEmail || typeof fileOwner === 'undefined') ? (
                                     <button
                                         onClick={() => onSaveHki && onSaveHki()}
                                         disabled={!hasData}
@@ -854,11 +854,11 @@ const ExportPanel = ({
                                     onClick={() => onSaveAsNew && onSaveAsNew()}
                                     disabled={!hasData}
                                     className={'px-3 py-2 text-white rounded-lg disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors text-sm font-medium ' + 
-                                        (currentFileId && fileOwner === driveUserEmail 
+                                        (currentFileId && fileOwner === archiveUserEmail 
                                             ? 'bg-stone hover:bg-stone/80 flex-1' 
                                             : 'bg-ancient-purple hover:bg-[#4a3d5a] flex-1')}
                                 >
-                                    {currentFileId && fileOwner === driveUserEmail ? t('publishVersion') : t('publishToArchive')}
+                                    {currentFileId && fileOwner === archiveUserEmail ? t('publishVersion') : t('publishToArchive')}
                                 </button>
                             </div>
                         ) : (
@@ -871,7 +871,7 @@ const ExportPanel = ({
                         )}
                         
                         {/* Share-audio toggle — only when this inscription has a recording */}
-                        {driveSignedIn && hasAudioData && (
+                        {archiveSignedIn && hasAudioData && (
                             <label className="flex items-start gap-2 text-xs text-gray-600 px-1 py-1 cursor-pointer">
                                 <input
                                     type="checkbox"
@@ -922,7 +922,7 @@ const ExportPanel = ({
                     
                     {/* Sync status — only meaningful when signed in; the primary
                         "Sign in to publish" button above is the sole CTA when signed out */}
-                    {driveSignedIn && (
+                    {archiveSignedIn && (
                         <div className={'text-xs text-center ' + getSyncStatusClass()}>
                             {getSyncStatusText()}
                         </div>
