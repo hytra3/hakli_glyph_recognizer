@@ -26,6 +26,7 @@ button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
 .cell{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 6px 6px;text-align:center;cursor:pointer;transition:border-color .15s}
 .cell:hover{border-color:var(--ochre)}
+button:focus-visible,a:focus-visible,textarea:focus-visible,.cell:focus-visible{outline:3px solid var(--ochre);outline-offset:2px}
 .cell .g{font-size:46px;line-height:64px;height:64px;display:flex;justify-content:center;align-items:center;gap:10px}
 .cell .g .alt{color:#3b6ea5}
 .cell .t{font-size:17px;margin-top:2px}
@@ -47,16 +48,16 @@ td code{font-size:12px}
     /* Primary nav (Viewer / Recognizer) in the banner; Script / Sounds in the footer.
        Dark styling for this light (cream) page. dir=ltr so order never flips. */
     .pnav { display:inline-flex; gap:4px; }
-    .pnav a { color:#6b5e52; text-decoration:none; font-size:13px; padding:5px 12px; border-radius:999px; white-space:nowrap; font-family:system-ui,-apple-system,sans-serif; }
+    .pnav a { color:#6b5e52; text-decoration:none; font-size:14px; padding:5px 12px; border-radius:999px; white-space:nowrap; font-family:system-ui,-apple-system,sans-serif; }
     .pnav a:hover, .pnav a:focus-visible { background:rgba(0,0,0,.06); outline:none; }
     .pnav a[aria-current="page"] { background:rgba(0,0,0,.08); color:#3a332e; font-weight:700; }
-    .pnav .pen { opacity:.6; font-size:12px; margin-left:4px; }
+    .pnav .pen { opacity:.6; font-size:13px; margin-left:4px; }
     .pnav-row { max-width:900px; margin:0 auto 14px; display:flex; justify-content:flex-end; }
-    .fnav { text-align:center; font-size:13px; margin:28px 0 10px; font-family:system-ui,-apple-system,sans-serif; }
+    .fnav { text-align:center; font-size:14px; margin:28px 0 10px; font-family:system-ui,-apple-system,sans-serif; }
     .fnav a { color:#a0674f; text-decoration:none; font-weight:600; }
     .fnav a:hover { text-decoration:underline; }
     .fnav a[aria-current="page"] { color:#3a332e; }
-    .fnav .pen { color:#8a7f73; font-size:12px; margin-left:3px; font-weight:400; }
+    .fnav .pen { color:#8a7f73; font-size:13px; margin-left:3px; font-weight:400; }
 </style>
 <main>
 <div class="pnav-row">
@@ -70,16 +71,16 @@ td code{font-size:12px}
 
 <h2>Type in transliteration</h2>
 <div class="card">
-<textarea id="in" rows="2" spellcheck="false">hlḥmqws²rbts¹knḫfʾʿḍgdġṭḏyṯẓ</textarea>
+<textarea id="in" rows="2" spellcheck="false" aria-label="Type transliteration to render in Hakli">hlḥmqws²rbts¹knḫfʾʿḍgdġṭḏyṯẓ</textarea>
 <div id="out" class="dh" dir="rtl"></div>
 <div class="controls">
 <button id="bClear" title="Clear the transliteration box">Clear</button>
-<button id="bKmd">KMD forms (ss01)</button>
-<button id="bDir" class="on">Right to left</button>
+<button id="bKmd" aria-pressed="false">KMD forms (ss01)</button>
+<button id="bDir" class="on" aria-pressed="true">Right to left</button>
 <button id="bCopy">Copy Unicode text</button>
 <button id="bImg" title="Copy as a picture, for email or chat apps without the font">Copy image</button>
 <button id="bPng">Save PNG</button>
-<span id="copied">Copied</span>
+<span id="copied" role="status" aria-live="polite">Copied</span>
 </div>
 <p class="legend">ASCII shortcuts: H=ḥ · s2=s² · s or s1=s¹ · x or kh=ḫ · ' =ʾ · ` or c=ʿ · D=ḍ · G or gh=ġ · T=ṭ · z or dh=ḏ/z · th or s3=ṯ/s³ · Z or S=ẓ/ṣ. A space is a word break.</p>
 </div>
@@ -124,8 +125,8 @@ function conv(s){let o="",i=0;s=s.normalize("NFC");
 function render(){$("out").textContent=conv($("in").value);$("out").classList.toggle("kmd",kmd);$("out").dir=rtl?"rtl":"ltr"}
 $("in").addEventListener("input",render);
 $("bClear").onclick=()=>{$("in").value="";render();$("in").focus()};
-$("bKmd").onclick=()=>{kmd=!kmd;$("bKmd").classList.toggle("on",kmd);render()};
-$("bDir").onclick=()=>{rtl=!rtl;$("bDir").classList.toggle("on",rtl);$("bDir").textContent=rtl?"Right to left":"Left to right";render()};
+$("bKmd").onclick=()=>{kmd=!kmd;$("bKmd").classList.toggle("on",kmd);$("bKmd").setAttribute("aria-pressed",String(kmd));render()};
+$("bDir").onclick=()=>{rtl=!rtl;$("bDir").classList.toggle("on",rtl);$("bDir").setAttribute("aria-pressed",String(rtl));$("bDir").textContent=rtl?"Right to left":"Left to right";render()};
 function flash(msg){const c=$("copied");c.textContent=msg;c.style.visibility="visible";clearTimeout(flash.t);flash.t=setTimeout(()=>c.style.visibility="hidden",2200)}
 $("bCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("out").textContent);flash("Copied")}catch(e){flash("Copy blocked; select the text instead")}};
 // --- PNG export: draws the current text with the Dhofari font, so it looks right
@@ -176,8 +177,11 @@ $("bPng").onclick=async()=>{
 const g=$("grid"),t=$("tbl");
 L.forEach(l=>{
  const d=document.createElement("div");d.className="cell";
+ d.setAttribute("role","button");d.setAttribute("tabindex","0");d.setAttribute("aria-label","Type "+l.translit);
  d.innerHTML=`<div class="g dh"><span>${l.ch}</span>${l.kmd?`<span class="alt">${l.kmd}</span>`:""}</div><div class="t">${l.translit}</div><div class="c">${l.ona}</div>`;
- d.onclick=()=>{const i=$("in");i.value+=l.translit;render()};g.appendChild(d);
+ d.onclick=()=>{const i=$("in");i.value+=l.translit;render()};
+ d.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "||e.key==="Spacebar"){e.preventDefault();d.click();}});
+ g.appendChild(d);
  const r=document.createElement("tr");
  r.innerHTML=`<td style="font-size:17px">${l.translit}</td><td class="dh">${l.ch}</td><td><code>${l.ona}</code></td><td><code>${l.also.join(", ")||"—"}</code></td><td><code>${l.pua}</code></td><td><code>${l.pua_kmd||"—"}</code></td>`;
  t.appendChild(r)});

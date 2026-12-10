@@ -26,6 +26,10 @@
         main { max-width:1000px; margin:0 auto; padding:18px 16px 60px; }
         .btn { border:0; border-radius:30px; padding:10px 20px; font-size:1rem; font-weight:600;
             cursor:pointer; min-height:44px; display:inline-flex; align-items:center; gap:8px; }
+        /* Visible keyboard focus everywhere (specific rules below keep their own treatment) */
+        .btn:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible,
+        .up-label:focus-visible, .take-play:focus-visible, .take-rm:focus-visible {
+            outline:3px solid var(--ochre); outline-offset:2px; }
         .btn-light { background:#fff; color:var(--purple); }
         .btn-patina { background:var(--patina); color:#fff; }
         .btn-rust { background:var(--rust); color:#fff; }
@@ -45,6 +49,9 @@
         @media (min-width:960px){ .grid { grid-template-columns:1fr 1fr 1fr; } }
         .gcard { background:var(--card); border:1px solid var(--sand-deep); border-radius:var(--radius);
             box-shadow:var(--shadow); padding:14px; display:flex; flex-direction:column; gap:10px; }
+        /* Highlight the card a deep link (viewer "add your voice") lands on */
+        @keyframes jumppulse { 0% { box-shadow:0 0 0 0 rgba(160,103,79,.5); } 100% { box-shadow:0 0 0 12px rgba(160,103,79,0); } }
+        .gcard.jump-highlight { animation:jumppulse 1.2s ease-out 2; border-color:var(--rust); }
         .ghead { display:flex; align-items:center; gap:12px; }
         .gimg { width:60px; height:60px; object-fit:contain; background:var(--sand-deep); border-radius:10px; flex-shrink:0; }
         .gmeta { flex:1; min-width:0; }
@@ -109,15 +116,15 @@
     <style>
         /* Primary nav (Viewer / Recognizer) in the banner; Script / Sounds in the footer. dir=ltr so order never flips. */
         .pnav { display:inline-flex; gap:4px; }
-        .pnav a { color:rgba(255,255,255,.85); text-decoration:none; font-size:13px; padding:5px 12px; border-radius:999px; white-space:nowrap; font-family:system-ui,-apple-system,sans-serif; }
+        .pnav a { color:rgba(255,255,255,.85); text-decoration:none; font-size:14px; padding:5px 12px; border-radius:999px; white-space:nowrap; font-family:system-ui,-apple-system,sans-serif; }
         .pnav a:hover, .pnav a:focus-visible { background:rgba(255,255,255,.14); outline:none; }
         .pnav a[aria-current="page"] { background:rgba(255,255,255,.22); color:#fff; font-weight:700; }
-        .pnav .pen { opacity:.7; font-size:12px; margin-left:4px; }
+        .pnav .pen { opacity:.7; font-size:13px; margin-left:4px; }
         .pnav-row { max-width:960px; margin:0 auto 10px; display:flex; justify-content:flex-end; }
-        .fnav { text-align:center; font-size:13px; margin:6px 0; font-family:system-ui,-apple-system,sans-serif; }
+        .fnav { text-align:center; font-size:14px; margin:6px 0; font-family:system-ui,-apple-system,sans-serif; }
         .fnav a { color:var(--patina); text-decoration:none; font-weight:600; }
         .fnav a:hover { text-decoration:underline; }
-        .fnav .pen { color:var(--muted); font-size:12px; margin-left:3px; font-weight:400; }
+        .fnav .pen { color:var(--muted); font-size:13px; margin-left:3px; font-weight:400; }
     </style>
 
     <header>
@@ -149,11 +156,11 @@
 
         <div class="panel setup hidden" id="setup">
             <div class="field">
-                <label class="ar">اسمك <span class="en-muted en">Your name</span></label>
+                <label class="ar" for="speaker">اسمك <span class="en-muted en">Your name</span></label>
                 <input id="speaker" type="text" placeholder="…">
             </div>
             <div class="field">
-                <label class="ar">الصوت <span class="en-muted en">Voice</span></label>
+                <label class="ar" for="voice">الصوت <span class="en-muted en">Voice</span></label>
                 <select id="voice">
                     <option value="male">ذكر · Male</option>
                     <option value="female">أنثى · Female</option>
@@ -188,7 +195,7 @@
     <script>
     (function () {
         'use strict';
-        var REC_VERSION = 'v261208d';
+        var REC_VERSION = 'v261210a';
         var CLIENT_ID = '533670139668-51vdk21n97p2e9lgubfvmdsnqu3ie2jr.apps.googleusercontent.com';
         var FN = 'https://us-central1-tawkin-blue.cloudfunctions.net';
         var CHART_URL = 'Hakli_glyphs.JSON';
@@ -251,6 +258,7 @@
             gridEl.querySelectorAll('.up-label').forEach(function(l){
                 l.classList.toggle('gated', !on);
                 l.title = lockTitle;
+                l.setAttribute('aria-disabled', (!on).toString());
                 var inp = l.querySelector('.file-in'); if (inp) inp.disabled = !on;
             });
         }
@@ -295,6 +303,22 @@
             return glyphs.slice().sort(function(a,b){ return (countFor(a.id)?1:0) - (countFor(b.id)?1:0); });
         }
         function cardForGlyph(id){ return gridEl.querySelector('.gcard[data-gid="'+id+'"]'); }
+        // Deep link from the viewer's per-symbol "add your voice": #g=<id> or #n=<name>.
+        function focusHashGlyph(){
+            var h = (location.hash || '').replace(/^#/, '');
+            if (!h) return;
+            var params = {};
+            h.split('&').forEach(function(kv){ var p = kv.split('='); if (p[0]) params[p[0]] = decodeURIComponent(p[1] || ''); });
+            var id = null;
+            if (params.g) id = params.g;
+            else if (params.n){ var g = glyphs.filter(function(x){ return String(x.name) === params.n; })[0]; if (g) id = g.id; }
+            if (id == null) return;
+            var card = cardForGlyph(id);
+            if (!card) return;
+            card.scrollIntoView({ behavior:'smooth', block:'center' });
+            card.classList.add('jump-highlight');
+            setTimeout(function(){ card.classList.remove('jump-highlight'); }, 2600);
+        }
 
         function countFor(id){ var l = sounds[String(id)]; return l ? l.length : 0; }
 
@@ -321,7 +345,7 @@
                     '<div class="takes" data-takes></div>' +
                     '<div class="gctrls">' +
                         '<button class="btn btn-rust rec-btn" type="button">🎙 <span class="ar">سجّل</span> <span class="en-muted en">Record</span></button>' +
-                        '<label class="btn btn-ghost up-label" style="cursor:pointer">⬆ <span class="ar">رفع</span> <span class="en-muted en">Upload</span>' +
+                        '<label class="btn btn-ghost up-label" style="cursor:pointer" role="button" tabindex="0">⬆ <span class="ar">رفع</span> <span class="en-muted en">Upload</span>' +
                             '<input type="file" accept="audio/*" class="file-in" style="display:none"></label>' +
                     '</div>' +
                     '<audio class="preview hidden" controls></audio>' +
@@ -350,6 +374,7 @@
                 chip.className = 'jchip' + (done ? ' done' : '');
                 chip.setAttribute('data-gid', g.id);
                 chip.title = (arClean ? arClean + ' · ' : '') + (g.name || '');
+                chip.setAttribute('aria-label', 'Jump to ' + (g.name || arClean || 'letter') + (done ? ' (recorded)' : ''));
                 chip.innerHTML =
                     '<span class="jc-main' + (arClean ? '' : ' en') + '" translate="no" dir="' + (arClean ? 'rtl' : 'ltr') + '">' +
                         esc(arClean || g.name || '') + '</span>' +
@@ -442,6 +467,14 @@
         function wireCard(card, g){
             var recBtn = card.querySelector('.rec-btn');
             var fileIn = card.querySelector('.file-in');
+            var upLabel = card.querySelector('.up-label');
+            // Keyboard access for the file-upload label (its input is visually hidden)
+            if (upLabel) upLabel.addEventListener('keydown', function(e){
+                if ((e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar')
+                    && !upLabel.classList.contains('gated') && !fileIn.disabled){
+                    e.preventDefault(); fileIn.click();
+                }
+            });
             var preview = card.querySelector('.preview');
             var saveRow = card.querySelector('.save-row');
             var saveBtn = card.querySelector('.save-btn');
@@ -532,6 +565,7 @@
                 await Promise.all([ loadChart(), loadManifest() ]);
                 gridState.classList.add('hidden');
                 renderGrid();
+                focusHashGlyph();
             } catch(e){
                 gridState.innerHTML = '<span class="ar">تعذّر تحميل الحروف.</span> <span class="en">Could not load the letters.</span>';
             }

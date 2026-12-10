@@ -266,6 +266,12 @@
         .sym-tr { font-size: 1.15rem; font-weight: 650; color: var(--ink); direction: ltr; }
         .sym-ar { font-size: 1.3rem; color: var(--purple); margin-top: 2px; }
         .sym-n { position: absolute; top: 4px; inset-inline-start: 6px; font-size: .7rem; color: var(--stone); background: var(--sand-deep); border-radius: 10px; padding: 0 6px; }
+        /* Per-symbol "add your voice" — deep-links to the recorder focused on this letter */
+        .sym-voice { display: inline-flex; align-items: center; justify-content: center; gap: 4px; margin-top: 8px; font-size: 14px; line-height: 1; padding: 7px 10px; min-height: 36px; border-radius: 999px; border: 1px solid var(--sand-deep); color: var(--rust); background: #fff; text-decoration: none; white-space: nowrap; }
+        .sym-voice .en-muted { color: var(--muted); font-size: .8em; }
+        .sym-voice:hover, .sym-voice:focus-visible { background: var(--rust); color: #fff; }
+        .sym-voice:hover .en-muted, .sym-voice:focus-visible .en-muted { color: rgba(255,255,255,.85); }
+        .sym-voice:focus-visible { outline: 3px solid var(--ochre); outline-offset: 2px; }
         /* Gallery card thumbnail (loaded from a small standalone image object) */
         .card-thumb { width: 100%; height: 130px; object-fit: contain; background: var(--sand-deep); border-radius: 10px; margin-bottom: 4px; display: block; }
         /* Interactive glyph boxes over the inscription image */
@@ -300,15 +306,15 @@
         /* Primary nav (Viewer / Recognizer) lives in the banner; Script / Sounds in the footer.
            dir=ltr on both so the order never flips between Arabic and English pages. */
         .pnav { display:inline-flex; gap:4px; }
-        .pnav a { color:rgba(255,255,255,.85); text-decoration:none; font-size:13px; padding:5px 12px; border-radius:999px; white-space:nowrap; font-family:system-ui,-apple-system,sans-serif; }
+        .pnav a { color:rgba(255,255,255,.85); text-decoration:none; font-size:14px; padding:5px 12px; border-radius:999px; white-space:nowrap; font-family:system-ui,-apple-system,sans-serif; }
         .pnav a:hover, .pnav a:focus-visible { background:rgba(255,255,255,.14); outline:none; }
         .pnav a[aria-current="page"] { background:rgba(255,255,255,.22); color:#fff; font-weight:700; }
-        .pnav .pen { opacity:.7; font-size:12px; margin-left:4px; }
+        .pnav .pen { opacity:.7; font-size:13px; margin-left:4px; }
         .pnav-row { max-width:960px; margin:0 auto 10px; display:flex; justify-content:flex-end; }
-        .fnav { text-align:center; font-size:13px; margin-bottom:10px; font-family:system-ui,-apple-system,sans-serif; }
+        .fnav { text-align:center; font-size:14px; margin-bottom:10px; font-family:system-ui,-apple-system,sans-serif; }
         .fnav a { color:var(--patina); text-decoration:none; font-weight:600; }
         .fnav a:hover { text-decoration:underline; }
-        .fnav .pen { color:var(--muted); font-size:12px; margin-left:3px; font-weight:400; }
+        .fnav .pen { color:var(--muted); font-size:13px; margin-left:3px; font-weight:400; }
     </style>
 
     <header>
@@ -391,7 +397,7 @@
         var LIST_URL = 'https://us-central1-tawkin-blue.cloudfunctions.net/listInscriptions';
         var BUCKET_BASE = 'https://storage.googleapis.com/hakli-archive-tawkin-blue';
         var SOUNDS_URL = 'https://us-central1-tawkin-blue.cloudfunctions.net/listGlyphSounds';
-        var VIEWER_VERSION = 'v261210b';
+        var VIEWER_VERSION = 'v261210c';
         var _glyphSounds = {}; // glyphId -> [ {url, speaker, voice}, ... ]
 
         var galleryView = document.getElementById('gallery-view');
@@ -684,6 +690,16 @@
                     var thumb = (p.result && p.result.thumbnail) || '';
                     var tr = g.transliteration || g.name || '';
                     var ar = cleanAr(g.arabic);
+                    var gKey = (g.id != null && g.id !== '')
+                        ? 'g=' + encodeURIComponent(g.id)
+                        : (g.name ? 'n=' + encodeURIComponent(g.name) : '');
+                    var voice = gKey
+                        ? '<a class="sym-voice" href="record.html#' + gKey + '"' +
+                            ' aria-label="' + esc('Add your voice for ' + (tr || ('symbol ' + (i + 1)))) + '">' +
+                            '<span aria-hidden="true">🎙️</span>' +
+                            '<span class="ar">أضِف صوتك</span>' +
+                            '<span class="en-muted en">Add voice</span></a>'
+                        : '';
                     legend += '<div class="sym sym-link" data-idx="' + i + '" role="button" tabindex="0"' +
                         ' aria-label="' + esc('Symbol ' + (i + 1) + (tr ? ': ' + tr : '') + (ar ? ' ' + ar : '')) + '" style="cursor:pointer">' +
                         '<span class="sym-n">' + (i + 1) + '</span>' +
@@ -691,6 +707,7 @@
                                : '<div class="sym-img sym-ph">◻</div>') +
                         '<div class="sym-tr" translate="no" dir="ltr">' + esc(tr) + '</div>' +
                         (ar ? '<div class="sym-ar" translate="no">' + esc(ar) + '</div>' : '') +
+                        voice +
                         '</div>';
                 });
                 html += '<div class="panel">' +
@@ -773,7 +790,9 @@
 
             // Legend card tap -> highlight box and bring the image into view
             Array.prototype.forEach.call(document.querySelectorAll('.sym-link'), function (card) {
-                card.addEventListener('click', function () {
+                card.addEventListener('click', function (e) {
+                    // Let the "add your voice" link navigate on its own.
+                    if (e.target && e.target.closest && e.target.closest('.sym-voice')) return;
                     raStop();
                     var i = parseInt(card.getAttribute('data-idx'), 10);
                     var g = (pairs[i] && pairs[i].result && pairs[i].result.glyph) || {};
@@ -782,6 +801,7 @@
                     if (box && wrap) wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 });
                 card.addEventListener('keydown', function (e) {
+                    if (e.target && e.target.closest && e.target.closest('.sym-voice')) return;
                     if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); card.click(); }
                 });
             });
