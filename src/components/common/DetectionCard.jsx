@@ -184,7 +184,7 @@ const DetectionCard = ({
             onDragEnd={dragEnabled ? handleDragEnd : undefined}
         >
             {/* Main card header */}
-            <div className="p-2 cursor-pointer hover:bg-gray-50"
+            <div className="p-1.5 cursor-pointer hover:bg-gray-50"
                 onClick={(e) => {
                     onCloseMore();
                     setBreaksMenuCardIdx(null);
@@ -205,7 +205,7 @@ const DetectionCard = ({
                         setLastSelectedIdx(idx);
                     }
                 }}>
-                <div className="flex gap-2">
+                <div className="flex gap-2 items-center">
                     {/* Thumbnails: Detected vs Chart */}
                     <div className="flex gap-1 flex-shrink-0">
                         {result.thumbnail && (
@@ -285,7 +285,7 @@ const DetectionCard = ({
             {/* Secondary row: break badges + reorder + a single "More" menu.
                 ✓/✗ and the reading stay in the header; alternatives, note, breaks
                 and edit all live behind the one ⋯ More menu below. */}
-            <div className="px-2 pb-2 flex items-center gap-1 border-t border-gray-100 pt-1">
+            <div className="px-2 pb-1.5 flex items-center gap-1 border-t border-gray-100 pt-1">
                 {hasBreaks && (
                     <div className="flex gap-0.5">
                         {wordBoundaries.has(idx) && <span className="text-xs font-bold text-stone bg-stone/20 px-1 rounded">|</span>}

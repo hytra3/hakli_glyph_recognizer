@@ -178,14 +178,14 @@
     <script src="src/storage/cache.js"></script>
     <script src="src/storage/corrections.js"></script>
     <script src="src/storage/change-tracker.js"></script>
-    <script src="src/storage/archive-sync.js?v=261210e"></script>
+    <script src="src/storage/archive-sync.js?v=261210f"></script>
     <script src="src/storage/access-control.js"></script>
     <script src="src/storage/sync-manager.js"></script>
     <script src="src/storage/local-autosave.js"></script>
     
     <!-- ============================================ -->
     <!-- CACHE-BUSTING: When updating, change v=XXXXXX in ALL script tags below to match APP_VERSION -->
-    <!-- Current version: v261210e --> 
+    <!-- Current version: v261210f --> 
     <!-- ============================================ -->
     
     <!-- Recognition modules -->
@@ -202,16 +202,16 @@
     <script src="src/reading/dhofari-unicode.js"></script>
     
     <!-- UI Components (loaded as Babel) -->
-    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261210e"></script>
-    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261210e"></script>
-    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261210e"></script>
-    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261210e"></script>
-    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261210e"></script>
-    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261210e"></script>
+    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261210f"></script>
+    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261210f"></script>
+    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261210f"></script>
+    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261210f"></script>
+    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261210f"></script>
+    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261210f"></script>
 
     <!-- Main Application -->
     <script type="text/babel">
-        const APP_VERSION = 'v261210e';
+        const APP_VERSION = 'v261210f';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
@@ -874,20 +874,22 @@
                                     if (data.validations) setValidations(data.validations);
                                     if (data.changeLog) setChangeLog(data.changeLog);
                                     if (data.inscriptionId) setCurrentInscriptionId(data.inscriptionId);
-                                    if (data.title) setInscriptionTitle(data.title);
-                                    if (data.notes) setInscriptionNotes(data.notes);
-                                    if (data.source) setInscriptionSource(data.source);
+                                    setInscriptionTitle(data.inscriptionTitle || data.title || '');
+                                    setInscriptionNotes(data.inscriptionNotes || data.notes || '');
+                                    setInscriptionSource(data.inscriptionSource || data.source || '');
+                                    setInscriptionComplete(!!(data.inscriptionComplete || data.complete));
+                                    if (data.visibility) setVisibility(data.visibility);
                                     setTranslationEnglish(data.translationEnglish || data.translations?.english || '');
                                     setTranslationArabic(data.translationArabic || data.translations?.arabic || '');
                                     setReadingLabel(data.readingLabel || '');
                                     setInterpretations(Array.isArray(data.interpretations) ? data.interpretations : []);
-                                    if (data.readingData) {
-                                        if (data.readingData.direction) setReadingDirection(data.readingData.direction);
-                                        if (data.readingData.order) setReadingOrder(data.readingData.order);
-                                        if (data.readingData.wordBoundaries) setWordBoundaries(new Set(data.readingData.wordBoundaries));
-                                        if (data.readingData.lineBreaks) setLineBreaks(new Set(data.readingData.lineBreaks));
-                                        if (data.readingData.columnBreaks) setColumnBreaks(new Set(data.readingData.columnBreaks));
-                                    }
+                                    // Reading data — canonical flat (buildHkiData) with nested readingData fallback
+                                    const _rd = data.readingData || {};
+                                    if (data.readingDirection || _rd.direction) setReadingDirection(data.readingDirection || _rd.direction);
+                                    setReadingOrder(data.readingOrder || _rd.order || _rd.readingOrder || []);
+                                    setWordBoundaries(new Set(data.wordBoundaries || _rd.wordBoundaries || []));
+                                    setLineBreaks(new Set(data.lineBreaks || _rd.lineBreaks || []));
+                                    setColumnBreaks(new Set(data.columnBreaks || _rd.columnBreaks || []));
                                     if (data.preprocessing) setPreprocessing(data.preprocessing);
                                     if (data.recognitionSourceDims) setRecognitionSourceDims(data.recognitionSourceDims);
                                     setLocalSaveTime(savedDate);
@@ -5382,19 +5384,19 @@
                                             {/* Keyboard shortcuts help */}
                                             <div className="relative group">
                                                 <button className="w-5 h-5 rounded-full bg-gray-100 text-gray-500 text-xs hover:bg-gray-200" title="Keyboard shortcuts">?</button>
-                                                <div className="absolute right-0 top-full mt-1 bg-gray-900 text-white text-xs rounded-lg p-2 w-52 z-30 opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity shadow-lg">
-                                                    <div className="font-bold mb-1">⌨️ Shortcuts & Selection</div>
-                                                    <div className="space-y-0.5">
-                                                        <div><span className="bg-gray-700 px-1 rounded">1-9</span> Select detection</div>
-                                                        <div><span className="bg-gray-700 px-1 rounded">←/→</span> Navigate</div>
-                                                        <div><span className="bg-gray-700 px-1 rounded">Enter</span> Mark correct</div>
-                                                        <div><span className="bg-gray-700 px-1 rounded">Esc</span> Close/deselect</div>
-                                                        <div><span className="bg-gray-700 px-1 rounded">Shift+Click</span> Range select</div>
-                                                        <div><span className="bg-gray-700 px-1 rounded">+/−/0</span> Zoom in/out/reset</div>
-                                                        <div><span className="bg-gray-700 px-1 rounded">[ / ]</span> Toggle panels</div>
-                                                        <div><span className="bg-gray-700 px-1 rounded">Ctrl+Z/Y</span> Undo/Redo</div>
+                                                <div className="absolute right-0 top-full mt-1 bg-gray-900 text-white text-xs rounded-lg p-3 w-56 z-30 opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity shadow-lg">
+                                                    <div className="font-bold mb-2">⌨️ Shortcuts & Selection</div>
+                                                    <div className="space-y-1">
+                                                        <div><span className="bg-gray-700 px-1.5 py-0.5 rounded font-mono">1-9</span> Select detection</div>
+                                                        <div><span className="bg-gray-700 px-1.5 py-0.5 rounded font-mono">←/→</span> Navigate</div>
+                                                        <div><span className="bg-gray-700 px-1.5 py-0.5 rounded font-mono">Enter</span> Mark correct</div>
+                                                        <div><span className="bg-gray-700 px-1.5 py-0.5 rounded font-mono">Esc</span> Close/deselect</div>
+                                                        <div><span className="bg-gray-700 px-1.5 py-0.5 rounded font-mono">Shift+Click</span> Range select</div>
+                                                        <div><span className="bg-gray-700 px-1.5 py-0.5 rounded font-mono">+/−/0</span> Zoom in/out/reset</div>
+                                                        <div><span className="bg-gray-700 px-1.5 py-0.5 rounded font-mono">[ / ]</span> Toggle panels</div>
+                                                        <div><span className="bg-gray-700 px-1.5 py-0.5 rounded font-mono">Ctrl+Z/Y</span> Undo/Redo</div>
                                                         <div className="border-t border-gray-700 mt-1 pt-1">In Training Mode:</div>
-                                                        <div><span className="bg-gray-700 px-1 rounded">P/V/E</span> Save as Pri/Var/Ex</div>
+                                                        <div><span className="bg-gray-700 px-1.5 py-0.5 rounded font-mono">P/V/E</span> Save as Pri/Var/Ex</div>
                                                     </div>
                                                 </div>
                                             </div>
