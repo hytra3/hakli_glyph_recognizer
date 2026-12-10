@@ -289,6 +289,10 @@
         .readalong-btn .en-muted { color: rgba(255,255,255,.82); }
         .readalong-progress { font-size: .9rem; color: var(--stone); font-variant-numeric: tabular-nums; }
         .sym.active { border-color: var(--rust); box-shadow: 0 0 0 2px rgba(160,103,79,.3); }
+        .sym:focus-visible, .gbox:focus-visible { outline: 3px solid var(--ochre); outline-offset: 2px; }
+        /* Keep the reading visible while scrolling the symbols/translations below it.
+           Pins just under the sticky header (whose height is measured into --hdr-h). */
+        .reading-sticky { position: sticky; top: calc(var(--hdr-h, 8px) + 6px); z-index: 5; max-height: 30vh; overflow: auto; box-shadow: var(--shadow-lg); }
     </style>
 </head>
 <body>
@@ -387,7 +391,7 @@
         var LIST_URL = 'https://us-central1-tawkin-blue.cloudfunctions.net/listInscriptions';
         var BUCKET_BASE = 'https://storage.googleapis.com/hakli-archive-tawkin-blue';
         var SOUNDS_URL = 'https://us-central1-tawkin-blue.cloudfunctions.net/listGlyphSounds';
-        var VIEWER_VERSION = 'v261209e';
+        var VIEWER_VERSION = 'v261210a';
         var _glyphSounds = {}; // glyphId -> [ {url, speaker, voice}, ... ]
 
         var galleryView = document.getElementById('gallery-view');
@@ -660,7 +664,7 @@
             var translit = buildTranscription(hki, 'translit');
             var arabicTr = buildTranscription(hki, 'arabic');
             if (translit || arabicTr) {
-                html += '<div class="panel">' +
+                html += '<div class="panel reading-sticky">' +
                     '<h2><span class="lbl-ar ar">النسخ</span><span class="lbl-en en">Reading</span></h2>';
                 if (arabicTr) html += '<div class="trans-ar ar" translate="no" dir="' + (rtl ? 'rtl' : 'ltr') + '">' + arabicTr + '</div>';
                 if (arabicTr && translit) html += '<hr class="divider">';
@@ -680,7 +684,8 @@
                     var thumb = (p.result && p.result.thumbnail) || '';
                     var tr = g.transliteration || g.name || '';
                     var ar = cleanAr(g.arabic);
-                    legend += '<div class="sym sym-link" data-idx="' + i + '" style="cursor:pointer">' +
+                    legend += '<div class="sym sym-link" data-idx="' + i + '" role="button" tabindex="0"' +
+                        ' aria-label="' + esc('Symbol ' + (i + 1) + (tr ? ': ' + tr : '') + (ar ? ' ' + ar : '')) + '" style="cursor:pointer">' +
                         '<span class="sym-n">' + (i + 1) + '</span>' +
                         (thumb ? '<img class="sym-img" src="' + esc(thumb) + '" alt="">'
                                : '<div class="sym-img sym-ph">◻</div>') +
@@ -776,6 +781,9 @@
                     var box = selectGlyph(i, g, note);
                     if (box && wrap) wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 });
+                card.addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); card.click(); }
+                });
             });
 
             if (!wrap || !img) return;
@@ -792,12 +800,17 @@
                     var box = document.createElement('div');
                     box.className = 'gbox';
                     box.setAttribute('data-idx', i);
+                    box.setAttribute('role', 'button');
+                    box.setAttribute('tabindex', '0');
+                    var btr = g.transliteration || g.name || '';
+                    box.setAttribute('aria-label', 'Symbol ' + (i + 1) + (btr ? ': ' + btr : ''));
                     box.style.left = (pos.x / nw * 100) + '%';
                     box.style.top = (pos.y / nh * 100) + '%';
                     box.style.width = (pos.width / nw * 100) + '%';
                     box.style.height = (pos.height / nh * 100) + '%';
                     box.innerHTML = '<span class="gnum">' + (i + 1) + '</span>';
                     box.addEventListener('click', function (e) { e.stopPropagation(); raStop(); selectGlyph(i, g, note); });
+                    box.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); raStop(); selectGlyph(i, g, note); } });
                     wrap.appendChild(box);
                 });
             }
@@ -928,13 +941,19 @@
             _selectMode = on;
             if (galleryEl) galleryEl.classList.toggle('select-mode', on);
             var tog = document.getElementById('select-toggle');
-            if (tog) tog.classList.toggle('active', on);
+            if (tog) { tog.classList.toggle('active', on); tog.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+            // Reflect toggle state to assistive tech: in select mode each card is a two-state
+            // toggle; out of it, it's a plain navigation button with no pressed state.
+            Array.prototype.forEach.call(galleryEl.querySelectorAll('.card'), function (c) {
+                if (on) c.setAttribute('aria-pressed', c.classList.contains('selected') ? 'true' : 'false');
+                else c.removeAttribute('aria-pressed');
+            });
             updateTray();
         }
         function toggleSelect(item, card) {
             var id = String(item.id);
-            if (_selection[id]) { delete _selection[id]; card.classList.remove('selected'); }
-            else { _selection[id] = item; card.classList.add('selected'); }
+            if (_selection[id]) { delete _selection[id]; card.classList.remove('selected'); card.setAttribute('aria-pressed', 'false'); }
+            else { _selection[id] = item; card.classList.add('selected'); card.setAttribute('aria-pressed', 'true'); }
             updateTray();
         }
         function clearSelection() {
@@ -1297,8 +1316,12 @@
                 '</div></div>';
             ov.innerHTML = h;
             document.body.appendChild(ov);
-            function close() { if (ov.parentNode) document.body.removeChild(ov); }
-            ov.querySelector('.bk-picker-cancel').addEventListener('click', function () { close(); if (w) { try { w.close(); } catch (e) {} } });
+            function cancel() { close(); if (w) { try { w.close(); } catch (e) {} } }
+            function onKey(e) { if (e.key === 'Escape') cancel(); }
+            function close() { if (ov.parentNode) document.body.removeChild(ov); document.removeEventListener('keydown', onKey); }
+            document.addEventListener('keydown', onKey);
+            setTimeout(function () { var b = ov.querySelector('.bk-picker-go'); if (b) b.focus(); }, 0);
+            ov.querySelector('.bk-picker-cancel').addEventListener('click', cancel);
             ov.addEventListener('click', function (e) { if (e.target === ov) { close(); if (w) { try { w.close(); } catch (er) {} } } });
             ov.querySelector('.bk-picker-go').addEventListener('click', function () {
                 var chosen = {};
@@ -1337,6 +1360,15 @@
         }
         var _editBtn = document.getElementById('edit-btn');
         if (_editBtn) _editBtn.addEventListener('click', editCurrent);
+
+        // Measure the sticky header so the sticky reading bar can pin just below it.
+        function setHeaderHeightVar() {
+            var h = document.querySelector('header');
+            if (h) document.documentElement.style.setProperty('--hdr-h', h.offsetHeight + 'px');
+        }
+        window.addEventListener('load', setHeaderHeightVar);
+        window.addEventListener('resize', setHeaderHeightVar);
+        setHeaderHeightVar();
 
         // Expose minimal API for inline handlers + init
         window.HGRViewer = { loadGallery: loadGallery };
