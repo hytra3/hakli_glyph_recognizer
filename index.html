@@ -178,14 +178,14 @@
     <script src="src/storage/cache.js"></script>
     <script src="src/storage/corrections.js"></script>
     <script src="src/storage/change-tracker.js"></script>
-    <script src="src/storage/archive-sync.js?v=261211a"></script>
+    <script src="src/storage/archive-sync.js?v=261211b"></script>
     <script src="src/storage/access-control.js"></script>
     <script src="src/storage/sync-manager.js"></script>
     <script src="src/storage/local-autosave.js"></script>
     
     <!-- ============================================ -->
     <!-- CACHE-BUSTING: When updating, change v=XXXXXX in ALL script tags below to match APP_VERSION -->
-    <!-- Current version: v261211a --> 
+    <!-- Current version: v261211b --> 
     <!-- ============================================ -->
     
     <!-- Recognition modules -->
@@ -202,16 +202,16 @@
     <script src="src/reading/dhofari-unicode.js"></script>
     
     <!-- UI Components (loaded as Babel) -->
-    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261211a"></script>
-    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261211a"></script>
-    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261211a"></script>
-    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261211a"></script>
-    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261211a"></script>
-    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261211a"></script>
+    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261211b"></script>
+    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261211b"></script>
+    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261211b"></script>
+    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261211b"></script>
+    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261211b"></script>
+    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261211b"></script>
 
     <!-- Main Application -->
     <script type="text/babel">
-        const APP_VERSION = 'v261211a';
+        const APP_VERSION = 'v261211b';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
@@ -867,31 +867,7 @@
                                 if (restore) {
                                     // Restore the saved data
                                     const data = saved.data;
-                                    if (data.image) setOriginalImage(data.image);
-                                    pristineImageRef.current = data.images?.original || data.image;
-                                    if (data.displayImage) setDisplayImage(data.displayImage);
-                                    if (data.recognitionResults) setRecognitionResults(data.recognitionResults);
-                                    if (data.validations) setValidations(data.validations);
-                                    if (data.changeLog) setChangeLog(data.changeLog);
-                                    if (data.inscriptionId) setCurrentInscriptionId(data.inscriptionId);
-                                    setInscriptionTitle(data.inscriptionTitle || data.title || '');
-                                    setInscriptionNotes(data.inscriptionNotes || data.notes || '');
-                                    setInscriptionSource(data.inscriptionSource || data.source || '');
-                                    setInscriptionComplete(!!(data.inscriptionComplete || data.complete));
-                                    if (data.visibility) setVisibility(data.visibility);
-                                    setTranslationEnglish(data.translationEnglish || data.translations?.english || '');
-                                    setTranslationArabic(data.translationArabic || data.translations?.arabic || '');
-                                    setReadingLabel(data.readingLabel || '');
-                                    setInterpretations(Array.isArray(data.interpretations) ? data.interpretations : []);
-                                    // Reading data — canonical flat (buildHkiData) with nested readingData fallback
-                                    const _rd = data.readingData || {};
-                                    if (data.readingDirection || _rd.direction) setReadingDirection(data.readingDirection || _rd.direction);
-                                    setReadingOrder(data.readingOrder || _rd.order || _rd.readingOrder || []);
-                                    setWordBoundaries(new Set(data.wordBoundaries || _rd.wordBoundaries || []));
-                                    setLineBreaks(new Set(data.lineBreaks || _rd.lineBreaks || []));
-                                    setColumnBreaks(new Set(data.columnBreaks || _rd.columnBreaks || []));
-                                    if (data.preprocessing) setPreprocessing(data.preprocessing);
-                                    if (data.recognitionSourceDims) setRecognitionSourceDims(data.recognitionSourceDims);
+                                    applyHkiToState(data);
                                     setLocalSaveTime(savedDate);
                                     console.log('✅ Restored saved work');
                                     
@@ -2990,111 +2966,77 @@
 
             // Load an inscription into the editor — from a local .hki or the Viewer's
             // "Edit in recognizer" link. (Extracted from the retired Warehouse modal.)
+            // ---- One shared .hki -> state loader: every opener calls this ----
+            // Clear-or-set throughout; tolerant of the canonical flat format and the
+            // legacy nested-readingData / detections[] / title-notes-source dialects.
+            // Source-specific flags (file id / owner / read-only / user / accessControl)
+            // are set by the CALLER after this returns.
+            function applyHkiToState(data) {
+                data = data || {};
+                const _rd = data.readingData || {};
+                const DEFAULT_PRE = { rotation: 0, gaussianBlur: 0, useAdaptiveThreshold: false, blockSize: 11, constantOffset: 2, morphologyOperation: 'none', invertColors: false, colorIsolation: false, colorStrength: 50 };
+                // Images
+                setOriginalImage(data.image || data.images?.original || null);
+                pristineImageRef.current = data.images?.original || data.image || null;
+                setDisplayImage(data.displayImage || data.images?.preprocessed || data.image || data.images?.original || null);
+                setPreprocessing(data.preprocessing || data.images?.preprocessingSettings || DEFAULT_PRE);
+                setRecognitionSourceDims(data.recognitionSourceDims || null);
+                // Detections — canonical recognitionResults, else legacy detections[]
+                if (Array.isArray(data.recognitionResults)) {
+                    setRecognitionResults(data.recognitionResults);
+                } else if (Array.isArray(data.detections)) {
+                    setRecognitionResults(data.detections.map(d => ({
+                        glyph: d.glyph, confidence: d.confidence, position: d.position,
+                        thumbnail: d.thumbnail, matchType: d.matchType,
+                        corrected: d.corrected, originalGlyph: d.originalGlyph
+                    })));
+                } else {
+                    setRecognitionResults([]);
+                }
+                setValidations(data.validations || {});
+                setChangeLog(data.changeLog || []);
+                // Reading (flat canonical + nested readingData fallback)
+                setReadingOrder(data.readingOrder || _rd.order || _rd.readingOrder || []);
+                setReadingDirection(data.readingDirection || _rd.direction || 'rtl');
+                setWordBoundaries(new Set(data.wordBoundaries || _rd.wordBoundaries || []));
+                setLineBreaks(new Set(data.lineBreaks || _rd.lineBreaks || []));
+                setColumnBreaks(new Set(data.columnBreaks || _rd.columnBreaks || []));
+                // Translations + interpretations
+                setTranslationEnglish(data.translationEnglish || data.translations?.english || '');
+                setTranslationArabic(data.translationArabic || data.translations?.arabic || '');
+                setReadingLabel(data.readingLabel || '');
+                setInterpretations(Array.isArray(data.interpretations) ? data.interpretations : []);
+                // Metadata (inscription* canonical + title/notes/source legacy)
+                setInscriptionTitle(data.inscriptionTitle || data.title || '');
+                setInscriptionNotes(data.inscriptionNotes || data.notes || '');
+                setInscriptionSource(data.inscriptionSource || data.source || '');
+                setInscriptionComplete(!!(data.inscriptionComplete || data.complete));
+                setCurrentInscriptionId(data.inscriptionId || data.currentInscriptionId || null);
+                setVisibility(data.visibility || 'draft');
+                setAudioData(data.audioData || null);
+                // Transient editing state — always reset on load
+                setSelectedRegions(new Set());
+                setUndoStack([]);
+                setRedoStack([]);
+                setCanvasZoom(1);
+                // Source flags default to local; archive/unlock callers override after.
+                setCurrentFileId(null);
+                setFileOwner(null);
+                setIsReadOnly(false);
+                setLocalSaveTime(null);
+            }
+
             const loadInscriptionData = useCallback((hkiData, fileInfo) => {
-                                // Clear ALL state first (fresh start)
-                                setOriginalImage(null);  // Clear old image first!
-                                setDisplayImage(null);   // Clear old display image!
-                                setRecognitionResults([]);
-                                setValidations({});
-                                setReadingOrder([]);
-                                setReadingDirection('rtl');
-                                setWordBoundaries(new Set());
-                                setLineBreaks(new Set());
-                                setColumnBreaks(new Set());
-                                setSelectedRegions(new Set());
-                                setRecognitionSourceDims(null);
-                                setChangeLog([]);
-                                setUndoStack([]);
-                                setRedoStack([]);
-                                setCurrentInscriptionId(null);
-                                setInscriptionTitle('');
-                                setInscriptionNotes('');
-                                setInscriptionSource('');
-                                setInscriptionComplete(false);
-                                setTranslationEnglish('');
-                                setTranslationArabic('');
-                                setReadingLabel('');
-                                setInterpretations([]);
-                                setCurrentFileId(null);
-                                setFileOwner(null);
-                                setIsReadOnly(false);
-                                setPreprocessing({ rotation: 0, gaussianBlur: 0, useAdaptiveThreshold: false, blockSize: 11, constantOffset: 2, morphologyOperation: 'none', invertColors: false, colorIsolation: false, colorStrength: 50 });
-                                setLocalSaveTime(null);
-                                setCanvasZoom(1);
-                                
-                                // Use timeout to ensure React processes the clear before loading new data
-                                setTimeout(() => {
-                                    // Now load from HKI data
-                                    // Load image - MUST set both original and display
-                                    const newOriginal = hkiData.image || hkiData.images?.original;
-                                    const newDisplay = hkiData.displayImage || hkiData.images?.preprocessed || hkiData.image || hkiData.images?.original;
-                                    
-                                    console.log('📷 Loading images:', { hasOriginal: !!newOriginal, hasDisplay: !!newDisplay });
-                                    
-                                    if (newOriginal) setOriginalImage(newOriginal);
-                                    if (newDisplay) setDisplayImage(newDisplay);
-                                    
-                                    // If neither found, clear images to prevent stale data
-                                    if (!newOriginal && !newDisplay) {
-                                        console.warn('⚠️ No images found in HKI file!');
-                                        setOriginalImage(null);
-                                        setDisplayImage(null);
-                                    }
-                                    
-                                    // Load preprocessing
-                                    if (hkiData.preprocessing || hkiData.images?.preprocessingSettings) 
-                                        setPreprocessing(hkiData.preprocessing || hkiData.images.preprocessingSettings);
-                                    
-                                    // Load detections
-                                    if (hkiData.recognitionResults) setRecognitionResults(hkiData.recognitionResults);
-                                    if (hkiData.recognitionSourceDims) setRecognitionSourceDims(hkiData.recognitionSourceDims);
-                                    if (hkiData.detections) setRecognitionResults(hkiData.detections.map(d => ({
-                                        glyph: d.glyph, confidence: d.confidence, position: d.position,
-                                        thumbnail: d.thumbnail, matchType: d.matchType,
-                                        corrected: d.corrected, originalGlyph: d.originalGlyph
-                                    })));
-                                    
-                                    // Load validations and reading data (flat + nested readingData dialects)
-                                    if (hkiData.validations) setValidations(hkiData.validations);
-                                    const _rd = hkiData.readingData || {};
-                                    setReadingOrder(hkiData.readingOrder || _rd.order || _rd.readingOrder || []);
-                                    if (hkiData.readingDirection || _rd.direction) setReadingDirection(hkiData.readingDirection || _rd.direction);
-                                    setWordBoundaries(new Set(hkiData.wordBoundaries || _rd.wordBoundaries || []));
-                                    setLineBreaks(new Set(hkiData.lineBreaks || _rd.lineBreaks || []));
-                                    setColumnBreaks(new Set(hkiData.columnBreaks || _rd.columnBreaks || []));
-
-                                    // Load translations + interpretations (clear-or-set)
-                                    setTranslationEnglish(hkiData.translationEnglish || hkiData.translations?.english || '');
-                                    setTranslationArabic(hkiData.translationArabic || hkiData.translations?.arabic || '');
-                                    setReadingLabel(hkiData.readingLabel || '');
-                                    setInterpretations(Array.isArray(hkiData.interpretations) ? hkiData.interpretations : []);
-
-                                    // Load metadata (both "title/notes/source" and "inscription*" dialects)
-                                    setInscriptionTitle(hkiData.inscriptionTitle || hkiData.title || '');
-                                    setInscriptionNotes(hkiData.inscriptionNotes || hkiData.notes || '');
-                                    setInscriptionSource(hkiData.inscriptionSource || hkiData.source || '');
-                                    setInscriptionComplete(!!(hkiData.inscriptionComplete || hkiData.complete));
-                                    if (hkiData.inscriptionId) setCurrentInscriptionId(hkiData.inscriptionId);
-                                    setVisibility(hkiData.visibility || 'draft');
-                                    if (hkiData.audioData) setAudioData(hkiData.audioData); // Load audio recording
-                                    
-                                    // Set file tracking for Save vs Save As New
-                                    setCurrentFileId(fileInfo.id);
-                                    setFileOwner(fileInfo.owner);
-                                    
-                                    // Loaded archive entries are editable so contributors can
-                                    // make and publish their own version (a new attributed entry).
-                                    setIsReadOnly(false);
-                                    
-                                    const count = hkiData.recognitionResults?.length || hkiData.detections?.length || 0;
-                                    console.log(`📂 Loaded from warehouse: ${fileInfo.title} (${count} glyphs)`);
-                                    
-                                    // If file has detections, switch to reading view
-                                    if (count > 0) {
-                                        setViewMode('reading');
-                                    }
-                                }, 50);  // Small delay to ensure React processes the clear
-                                }, []);
+                applyHkiToState(hkiData);
+                // Archive file tracking (editable so contributors can publish their own version)
+                setCurrentFileId(fileInfo?.id ?? null);
+                setFileOwner(fileInfo?.owner ?? null);
+                setIsReadOnly(false);
+                const count = (hkiData && (hkiData.recognitionResults?.length || hkiData.detections?.length)) || 0;
+                if (count > 0) setViewMode('reading');
+                // Recalculate glyph-box overlay positions after the image settles
+                [100, 300, 600, 1000].forEach(delay => setTimeout(() => setBoxLayoutKey(k => k + 1), delay));
+            }, []);
 
             // "Edit in recognizer": the Viewer links here as index.html#edit=<blobUrl>&id=<id>.
             useEffect(() => {
@@ -4764,60 +4706,7 @@
                                                     try {
                                                         const data = JSON.parse(event.target.result);
                                                         
-                                                        // Clear ALL state first (fresh start)
-                                                        setRecognitionResults([]);
-                                                        setValidations({});
-                                                        setReadingOrder([]);
-                                                        setReadingDirection('rtl');
-                                                        setWordBoundaries(new Set());
-                                                        setLineBreaks(new Set());
-                                                        setColumnBreaks(new Set());
-                                                        setSelectedRegions(new Set());
-                                                        setRecognitionSourceDims(null);
-                                                        setChangeLog([]);
-                                                        setUndoStack([]);
-                                                        setRedoStack([]);
-                                                        setCurrentInscriptionId(null);
-                                                        setInscriptionTitle('');
-                                                        setInscriptionNotes('');
-                                                        setInscriptionSource('');
-                                                        setInscriptionComplete(false);
-                                                        setTranslationEnglish('');
-                                                        setTranslationArabic('');
-                                                        setReadingLabel('');
-                                                        setInterpretations([]);
-                                                        setCurrentFileId(null);
-                                                        setFileOwner(null);
-                                                        setIsReadOnly(false);
-                                                        setPreprocessing({ rotation: 0, gaussianBlur: 0, useAdaptiveThreshold: false, blockSize: 11, constantOffset: 2, morphologyOperation: 'none', invertColors: false, colorIsolation: false, colorStrength: 50 });
-                                                        setLocalSaveTime(null);
-                                                        setCanvasZoom(1);
-                                                        
-                                                        // Now restore state from HKI file
-                                                        if (data.image) setOriginalImage(data.image);
-                                                        pristineImageRef.current = data.images?.original || data.image;
-                                                        if (data.displayImage) setDisplayImage(data.displayImage);
-                                                        if (data.preprocessing) setPreprocessing(data.preprocessing);
-                                                        if (data.recognitionResults) setRecognitionResults(data.recognitionResults);
-                                                        if (data.recognitionSourceDims) setRecognitionSourceDims(data.recognitionSourceDims);
-                                                        if (data.validations) setValidations(data.validations);
-                                                        if (data.changeLog) setChangeLog(data.changeLog);
-                                                        if (data.readingOrder) setReadingOrder(data.readingOrder);
-                                                        if (data.readingDirection) setReadingDirection(data.readingDirection);
-                                                        if (data.wordBoundaries) setWordBoundaries(new Set(data.wordBoundaries));
-                                                        if (data.lineBreaks) setLineBreaks(new Set(data.lineBreaks));
-                                                        if (data.columnBreaks) setColumnBreaks(new Set(data.columnBreaks));
-                                                        setTranslationEnglish(data.translationEnglish || data.translations?.english || '');
-                                                        setTranslationArabic(data.translationArabic || data.translations?.arabic || '');
-                                                        setReadingLabel(data.readingLabel || '');
-                                                        setInterpretations(Array.isArray(data.interpretations) ? data.interpretations : []);
-                                                        setInscriptionTitle(data.inscriptionTitle || data.title || '');
-                                                        setInscriptionNotes(data.inscriptionNotes || data.notes || '');
-                                                        setInscriptionSource(data.inscriptionSource || data.source || '');
-                                                        setInscriptionComplete(!!(data.inscriptionComplete || data.complete));
-                                                        if (data.inscriptionId || data.currentInscriptionId) setCurrentInscriptionId(data.inscriptionId || data.currentInscriptionId);
-                                                        if (data.visibility) setVisibility(data.visibility);
-                                                        if (data.audioData) setAudioData(data.audioData); // Load audio recording
+                                                        applyHkiToState(data);
                                                         
                                                         console.log('📂 Loaded HKI:', data.inscriptionTitle || file.name);
                                                         
@@ -6320,46 +6209,7 @@
                                             try {
                                                 const data = JSON.parse(ev.target.result);
                                                 
-                                                // Load all data into state
-                                                if (data.image) setOriginalImage(data.image);
-                                                pristineImageRef.current = data.images?.original || data.image;
-                                                if (data.displayImage) setDisplayImage(data.displayImage);
-                                                if (data.images?.original) setOriginalImage(data.images.original);
-                                                if (data.images?.preprocessed) setDisplayImage(data.images.preprocessed);
-                                                if (data.preprocessing || data.images?.preprocessingSettings) 
-                                                    setPreprocessing(data.preprocessing || data.images.preprocessingSettings);
-                                                if (data.recognitionResults) setRecognitionResults(data.recognitionResults);
-                                                if (data.detections) setRecognitionResults(data.detections.map(d => ({
-                                                    glyph: d.glyph, confidence: d.confidence, position: d.position,
-                                                    thumbnail: d.thumbnail, matchType: d.matchType,
-                                                    corrected: d.corrected, originalGlyph: d.originalGlyph
-                                                })));
-                                                if (data.validations) setValidations(data.validations);
-                                                if (data.changeLog) setChangeLog(data.changeLog);
-                                                // Reading — accept the flat dialect and the nested readingData dialect (order vs readingOrder)
-                                                const _rd = data.readingData || {};
-                                                setReadingOrder(data.readingOrder || _rd.order || _rd.readingOrder || []);
-                                                if (data.readingDirection || _rd.direction) setReadingDirection(data.readingDirection || _rd.direction);
-                                                setWordBoundaries(new Set(data.wordBoundaries || _rd.wordBoundaries || []));
-                                                setLineBreaks(new Set(data.lineBreaks || _rd.lineBreaks || []));
-                                                setColumnBreaks(new Set(data.columnBreaks || _rd.columnBreaks || []));
-                                                // Translations + interpretations — clear-or-set so switching files resets
-                                                setTranslationEnglish(data.translationEnglish || data.translations?.english || '');
-                                                setTranslationArabic(data.translationArabic || data.translations?.arabic || '');
-                                                setReadingLabel(data.readingLabel || '');
-                                                setInterpretations(Array.isArray(data.interpretations) ? data.interpretations : []);
-                                                // Metadata — accept both "title/notes/source" and "inscription*" dialects
-                                                setInscriptionTitle(data.inscriptionTitle || data.title || '');
-                                                setInscriptionNotes(data.inscriptionNotes || data.notes || '');
-                                                setInscriptionSource(data.inscriptionSource || data.source || '');
-                                                setInscriptionComplete(!!(data.inscriptionComplete || data.complete));
-                                                if (data.inscriptionId) setCurrentInscriptionId(data.inscriptionId);
-                                                setVisibility(data.visibility || 'draft');
-                                                
-                                                // Clear file tracking for local files
-                                                setCurrentFileId(null);
-                                                setFileOwner(null);
-                                                setIsReadOnly(false);
+                                                applyHkiToState(data);
                                                 
                                                 const detectionCount = data.recognitionResults?.length || data.detections?.length || 0;
                                                 
@@ -7221,40 +7071,9 @@
                                                 
                                                 // Load the data
                                                 const data = pendingHkiData;
-                                                if (data.image) setOriginalImage(data.image);
-                                                pristineImageRef.current = data.images?.original || data.image;
-                                                if (data.displayImage) setDisplayImage(data.displayImage);
-                                                if (data.images?.original) setOriginalImage(data.images.original);
-                                                if (data.images?.preprocessed) setDisplayImage(data.images.preprocessed);
-                                                if (data.preprocessing || data.images?.preprocessingSettings) 
-                                                    setPreprocessing(data.preprocessing || data.images.preprocessingSettings);
-                                                if (data.recognitionResults) setRecognitionResults(data.recognitionResults);
-                                                if (data.detections) setRecognitionResults(data.detections.map(d => ({
-                                                    glyph: d.glyph, confidence: d.confidence, position: d.position,
-                                                    thumbnail: d.thumbnail, matchType: d.matchType,
-                                                    corrected: d.corrected, originalGlyph: d.originalGlyph
-                                                })));
-                                                if (data.validations) setValidations(data.validations);
-                                                if (data.changeLog) setChangeLog(data.changeLog);
-                                                if (data.readingOrder) setReadingOrder(data.readingOrder);
-                                                if (data.readingData && (data.readingData.order || data.readingData.readingOrder)) setReadingOrder(data.readingData.order || data.readingData.readingOrder);
-                                                if (data.wordBoundaries) setWordBoundaries(new Set(data.wordBoundaries));
-                                                if (data.readingData?.wordBoundaries) setWordBoundaries(new Set(data.readingData.wordBoundaries));
-                                                if (data.lineBreaks) setLineBreaks(new Set(data.lineBreaks));
-                                                if (data.readingData?.lineBreaks) setLineBreaks(new Set(data.readingData.lineBreaks));
-                                                if (data.translationEnglish || data.translations?.english)
-                                                    setTranslationEnglish(data.translationEnglish || data.translations?.english || '');
-                                                if (data.translationArabic || data.translations?.arabic)
-                                                    setTranslationArabic(data.translationArabic || data.translations?.arabic || '');
-                                                    setReadingLabel(data.readingLabel || '');
-                                                    setInterpretations(Array.isArray(data.interpretations) ? data.interpretations : []);
-                                                setInscriptionTitle(data.inscriptionTitle || data.title || '');
-                                                setInscriptionNotes(data.inscriptionNotes || data.notes || '');
-                                                setInscriptionSource(data.inscriptionSource || data.source || '');
-                                                if (data.inscriptionComplete || data.complete) setInscriptionComplete(data.inscriptionComplete || data.complete);
-                                                if (data.inscriptionId) setCurrentInscriptionId(data.inscriptionId);
+                                                applyHkiToState(data);
                                                 if (data.accessControl) setAccessControl(data.accessControl);
-                                                if (data.visibility) setVisibility(data.visibility);
+                                                setIsReadOnly(!user.permissions.includes('edit'));
                                                 
                                                 setShowUnlockModal(false);
                                                 setPendingHkiData(null);
@@ -7288,39 +7107,8 @@
                                                 onClick={() => {
                                                     // Load in read-only mode
                                                     const data = pendingHkiData;
-                                                    if (data.image) setOriginalImage(data.image);
-                                                    pristineImageRef.current = data.images?.original || data.image;
-                                                    if (data.displayImage) setDisplayImage(data.displayImage);
-                                                    if (data.images?.original) setOriginalImage(data.images.original);
-                                                    if (data.images?.preprocessed) setDisplayImage(data.images.preprocessed);
-                                                    if (data.preprocessing || data.images?.preprocessingSettings) 
-                                                        setPreprocessing(data.preprocessing || data.images.preprocessingSettings);
-                                                    if (data.recognitionResults) setRecognitionResults(data.recognitionResults);
-                                                    if (data.detections) setRecognitionResults(data.detections.map(d => ({
-                                                        glyph: d.glyph, confidence: d.confidence, position: d.position,
-                                                        thumbnail: d.thumbnail, matchType: d.matchType
-                                                    })));
-                                                    if (data.validations) setValidations(data.validations);
-                                                    if (data.changeLog) setChangeLog(data.changeLog);
-                                                    if (data.readingOrder) setReadingOrder(data.readingOrder);
-                                                    if (data.readingData && (data.readingData.order || data.readingData.readingOrder)) setReadingOrder(data.readingData.order || data.readingData.readingOrder);
-                                                    if (data.wordBoundaries) setWordBoundaries(new Set(data.wordBoundaries));
-                                                    if (data.readingData?.wordBoundaries) setWordBoundaries(new Set(data.readingData.wordBoundaries));
-                                                    if (data.lineBreaks) setLineBreaks(new Set(data.lineBreaks));
-                                                    if (data.readingData?.lineBreaks) setLineBreaks(new Set(data.readingData.lineBreaks));
-                                                    if (data.translationEnglish || data.translations?.english)
-                                                        setTranslationEnglish(data.translationEnglish || data.translations?.english || '');
-                                                    if (data.translationArabic || data.translations?.arabic)
-                                                        setTranslationArabic(data.translationArabic || data.translations?.arabic || '');
-                                                        setReadingLabel(data.readingLabel || '');
-                                                        setInterpretations(Array.isArray(data.interpretations) ? data.interpretations : []);
-                                                    setInscriptionTitle(data.inscriptionTitle || data.title || '');
-                                                    setInscriptionNotes(data.inscriptionNotes || data.notes || '');
-                                                    setInscriptionSource(data.inscriptionSource || data.source || '');
-                                                    if (data.inscriptionComplete || data.complete) setInscriptionComplete(data.inscriptionComplete || data.complete);
-                                                    if (data.inscriptionId) setCurrentInscriptionId(data.inscriptionId);
+                                                    applyHkiToState(data);
                                                     if (data.accessControl) setAccessControl(data.accessControl);
-                                                    if (data.visibility) setVisibility(data.visibility);
                                                     
                                                     setIsReadOnly(true);
                                                     setShowUnlockModal(false);
