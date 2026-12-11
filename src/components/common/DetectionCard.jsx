@@ -36,6 +36,7 @@ const DetectionCard = ({
     setSelectedRegions,
     lastSelectedIdx,
     setLastSelectedIdx,
+    flashBox,                // flash this detection's box on the image when the card is clicked
 
     // Menu / popover state
     isMoreOpen = false,      // is this card's More menu open (bulk or individual)
@@ -223,6 +224,7 @@ const DetectionCard = ({
     const handleRowClick = (e) => {
         onCloseMore();
         setBreaksMenuCardIdx(null);
+        if (flashBox) flashBox(idx);
         if (e.shiftKey && lastSelectedIdx !== null) {
             const start = Math.min(lastSelectedIdx, idx);
             const end = Math.max(lastSelectedIdx, idx);

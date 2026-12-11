@@ -102,6 +102,12 @@
         .detection-box.unvalidated { border-color: #8b7d6b; background: rgba(59, 130, 246, 0.25); }
         .detection-box.selected { border-color: #b8956a; background: rgba(245, 158, 11, 0.3); border-width: 4px; }
         .detection-box.uncertain { border-style: dashed; }
+        .detection-box.flash { z-index: 20; animation: boxflash 0.9s ease-out; }
+        @keyframes boxflash {
+            0%   { box-shadow: 0 0 0 0 rgba(184,149,106,0.9); outline: 3px solid #b8956a; outline-offset: 2px; }
+            70%  { box-shadow: 0 0 0 16px rgba(184,149,106,0); outline: 3px solid #b8956a; outline-offset: 2px; }
+            100% { box-shadow: 0 0 0 0 rgba(184,149,106,0); outline: 3px solid rgba(184,149,106,0); outline-offset: 2px; }
+        }
         .detection-label {
             position: absolute;
             top: 2px;
@@ -178,14 +184,14 @@
     <script src="src/storage/cache.js"></script>
     <script src="src/storage/corrections.js"></script>
     <script src="src/storage/change-tracker.js"></script>
-    <script src="src/storage/archive-sync.js?v=261211d"></script>
+    <script src="src/storage/archive-sync.js?v=261211e"></script>
     <script src="src/storage/access-control.js"></script>
     <script src="src/storage/sync-manager.js"></script>
     <script src="src/storage/local-autosave.js"></script>
     
     <!-- ============================================ -->
     <!-- CACHE-BUSTING: When updating, change v=XXXXXX in ALL script tags below to match APP_VERSION -->
-    <!-- Current version: v261211d --> 
+    <!-- Current version: v261211e --> 
     <!-- ============================================ -->
     
     <!-- Recognition modules -->
@@ -202,16 +208,16 @@
     <script src="src/reading/dhofari-unicode.js"></script>
     
     <!-- UI Components (loaded as Babel) -->
-    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261211d"></script>
-    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261211d"></script>
-    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261211d"></script>
-    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261211d"></script>
-    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261211d"></script>
-    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261211d"></script>
+    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261211e"></script>
+    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261211e"></script>
+    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261211e"></script>
+    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261211e"></script>
+    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261211e"></script>
+    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261211e"></script>
 
     <!-- Main Application -->
     <script type="text/babel">
-        const APP_VERSION = 'v261211d';
+        const APP_VERSION = 'v261211e';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
@@ -399,6 +405,15 @@
             
             // Force re-render of detection boxes when layout changes
             const [boxLayoutKey, setBoxLayoutKey] = useState(0);
+            // Flash a detection's box on the image when its card is clicked (card<->image link)
+            const [flashBoxIdx, setFlashBoxIdx] = useState(null);
+            const flashBox = useCallback((i) => {
+                setFlashBoxIdx(null);
+                requestAnimationFrame(() => {
+                    setFlashBoxIdx(i);
+                    setTimeout(() => setFlashBoxIdx(c => (c === i ? null : c)), 900);
+                });
+            }, []);
             const [imageDimensions, setImageDimensions] = useState({ width: 0, height: 0 });
             const [canvasZoom, setCanvasZoom] = useState(1); // 0.5 to 3x zoom
             
@@ -4616,7 +4631,7 @@
                                                         glyphThumbnails={glyphThumbnails}
                                                         setSelectedRegions={setSelectedRegions}
                                                         lastSelectedIdx={lastSelectedIdx}
-                                                        setLastSelectedIdx={setLastSelectedIdx}
+                                                        setLastSelectedIdx={setLastSelectedIdx} flashBox={flashBox}
                                                         isMoreOpen={openMoreCards.has(idx)}
                                                         onToggleMore={() => toggleMoreCard(idx)}
                                                         onCloseMore={() => closeMoreCard(idx)}
@@ -5104,7 +5119,8 @@
                                                 else if (validation?.isCorrect) { boxClass = 'detection-box validated-correct'; labelBg = 'bg-patina'; }
                                                 else if (validation && !validation.isCorrect) { boxClass = 'detection-box validated-incorrect'; labelBg = 'bg-rust'; }
                                                 if (result.confidence < 0.5) boxClass += ' uncertain';
-                                                
+                                                if (flashBoxIdx === index) boxClass += ' flash';
+
                                                 const img = imageRef.current;
                                                 const container = imageContainerRef.current;
                                                 if (!img || !container) return null;
@@ -5463,7 +5479,7 @@
                                                             glyphThumbnails={glyphThumbnails}
                                                             setSelectedRegions={setSelectedRegions}
                                                             lastSelectedIdx={lastSelectedIdx}
-                                                            setLastSelectedIdx={setLastSelectedIdx}
+                                                            setLastSelectedIdx={setLastSelectedIdx} flashBox={flashBox}
                                                             isMoreOpen={openMoreCards.has(idx)}
                                                         onToggleMore={() => toggleMoreCard(idx)}
                                                             onCloseMore={() => closeMoreCard(idx)}
@@ -5654,6 +5670,7 @@
                                             else if (validation?.isCorrect) { boxClass = 'detection-box validated-correct'; labelBg = 'bg-patina'; }
                                             else if (validation && !validation.isCorrect) { boxClass = 'detection-box validated-incorrect'; labelBg = 'bg-rust'; }
                                             if (result.confidence < 0.5) boxClass += ' uncertain';
+                                            if (flashBoxIdx === index) boxClass += ' flash';
                                             if (isExcluded) boxClass += ' opacity-50';
                                             
                                             const container = imageContainerRef.current;
