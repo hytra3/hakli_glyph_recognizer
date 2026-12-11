@@ -272,7 +272,6 @@ const DetectionCard = ({
                         {reorderCtrl}
                         {thumbs}
                         <div className="flex-1 min-w-0 flex items-center flex-wrap gap-x-2 gap-y-0.5">
-                            {viewMode !== 'reading' && <span className="text-xs text-gray-400 flex-shrink-0">#{idx + 1}</span>}
                             <span className="text-sm text-ancient-purple leading-tight" dir={_featuredIsArabic ? 'rtl' : 'ltr'}>{featured}</span>
                             {complement && complement !== featured && <span className="text-xs text-gray-500">{complement}</span>}
                             <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${confBand.cls}`} title={`${t('matchConfidence')}: ${conf}%`}>{t(confBand.key)}</span>
