@@ -178,14 +178,14 @@
     <script src="src/storage/cache.js"></script>
     <script src="src/storage/corrections.js"></script>
     <script src="src/storage/change-tracker.js"></script>
-    <script src="src/storage/archive-sync.js?v=261210f"></script>
+    <script src="src/storage/archive-sync.js?v=261211a"></script>
     <script src="src/storage/access-control.js"></script>
     <script src="src/storage/sync-manager.js"></script>
     <script src="src/storage/local-autosave.js"></script>
     
     <!-- ============================================ -->
     <!-- CACHE-BUSTING: When updating, change v=XXXXXX in ALL script tags below to match APP_VERSION -->
-    <!-- Current version: v261210f --> 
+    <!-- Current version: v261211a --> 
     <!-- ============================================ -->
     
     <!-- Recognition modules -->
@@ -202,16 +202,16 @@
     <script src="src/reading/dhofari-unicode.js"></script>
     
     <!-- UI Components (loaded as Babel) -->
-    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261210f"></script>
-    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261210f"></script>
-    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261210f"></script>
-    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261210f"></script>
-    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261210f"></script>
-    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261210f"></script>
+    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261211a"></script>
+    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261211a"></script>
+    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261211a"></script>
+    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261211a"></script>
+    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261211a"></script>
+    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261211a"></script>
 
     <!-- Main Application -->
     <script type="text/babel">
-        const APP_VERSION = 'v261210f';
+        const APP_VERSION = 'v261211a';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
@@ -4266,13 +4266,13 @@
                                             <h3 className="font-bold text-gray-700 text-sm">🎨 Adjustments</h3>
                                             <div>
                                                 <label className="text-xs text-gray-600">Rotation: {preprocessing.rotation}°</label>
-                                                <input type="range" min="-180" max="180" value={preprocessing.rotation} 
+                                                <input type="range" name="rotation" min="-180" max="180" value={preprocessing.rotation} 
                                                     onChange={e => setPreprocessing(p => ({ ...p, rotation: Number(e.target.value) }))}
                                                     className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer" />
                                             </div>
                                             <div>
                                                 <label className="text-xs text-gray-600">Blur: {preprocessing.gaussianBlur}</label>
-                                                <input type="range" min="0" max="10" value={preprocessing.gaussianBlur} 
+                                                <input type="range" name="gaussianBlur" min="0" max="10" value={preprocessing.gaussianBlur} 
                                                     onChange={e => setPreprocessing(p => ({ ...p, gaussianBlur: Number(e.target.value) }))}
                                                     className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer" />
                                             </div>
@@ -4288,7 +4288,7 @@
                                                     <div className="flex justify-between text-xs text-gray-500 mb-1">
                                                         <span>Strength</span><span>{preprocessing.colorStrength}</span>
                                                     </div>
-                                                    <input type="range" min="0" max="100" value={preprocessing.colorStrength}
+                                                    <input type="range" name="colorStrength" min="0" max="100" value={preprocessing.colorStrength}
                                                         onChange={(e) => setPreprocessing(p => ({ ...p, colorStrength: parseInt(e.target.value) }))}
                                                         className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer" />
                                                     <p className="text-xs text-gray-400 mt-0.5">Separates red glyphs from rock. Then add Morphology → Open (leave Adaptive off).</p>
@@ -4307,7 +4307,7 @@
                                                         <div className="flex justify-between text-xs text-gray-500 mb-1">
                                                             <span>Block Size</span><span>{preprocessing.blockSize}</span>
                                                         </div>
-                                                        <input type="range" min="3" max="51" step="2" value={preprocessing.blockSize}
+                                                        <input type="range" name="blockSize" min="3" max="51" step="2" value={preprocessing.blockSize}
                                                             onChange={(e) => setPreprocessing(p => ({ ...p, blockSize: parseInt(e.target.value) }))}
                                                             className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer" />
                                                     </div>
@@ -4315,7 +4315,7 @@
                                                         <div className="flex justify-between text-xs text-gray-500 mb-1">
                                                             <span>Offset</span><span>{preprocessing.constantOffset}</span>
                                                         </div>
-                                                        <input type="range" min="-20" max="20" value={preprocessing.constantOffset}
+                                                        <input type="range" name="constantOffset" min="-20" max="20" value={preprocessing.constantOffset}
                                                             onChange={(e) => setPreprocessing(p => ({ ...p, constantOffset: parseInt(e.target.value) }))}
                                                             className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer" />
                                                     </div>
@@ -4323,7 +4323,7 @@
                                             )}
                                             <div>
                                                 <span className="text-xs text-gray-600 block mb-1">Morphology</span>
-                                                <select value={preprocessing.morphologyOperation}
+                                                <select name="morphologyOperation" value={preprocessing.morphologyOperation}
                                                     onChange={(e) => setPreprocessing(p => ({ ...p, morphologyOperation: e.target.value }))}
                                                     className="w-full px-2 py-1.5 border border-gray-300 rounded text-sm">
                                                     <option value="none">None</option>
@@ -4387,7 +4387,7 @@
                                                         <div className="flex justify-between text-xs text-gray-500 mb-1">
                                                             <span>Brush Size</span><span>{eraserSize}px</span>
                                                         </div>
-                                                        <input type="range" min="5" max="50" value={eraserSize}
+                                                        <input type="range" name="eraserSize" min="5" max="50" value={eraserSize}
                                                             onChange={(e) => setEraserSize(parseInt(e.target.value))}
                                                             className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer" />
                                                     </div>
@@ -4569,7 +4569,7 @@
                                                     </span>
                                                 </div>
                                                 <input 
-                                                    type="range" 
+                                                    type="range" name="confidenceThreshold" 
                                                     min="0" 
                                                     max="99" 
                                                     value={confidenceThreshold}
@@ -4601,7 +4601,7 @@
                                     {/* Reading mode sort controls - mobile */}
                                     {viewMode === 'reading' && recognitionResults.length > 0 && (
                                         <div className="flex gap-1 flex-wrap">
-                                            <select 
+                                            <select name="readingDirection" 
                                                 value={readingDirection}
                                                 onChange={(e) => setReadingDirection(e.target.value)}
                                                 className="text-xs px-2 py-1 rounded border border-gray-300 bg-white flex-1"
@@ -4750,7 +4750,7 @@
                                 {/* Image Upload */}
                                 <div className="bg-white rounded-lg shadow p-3">
                                     <h3 className="font-bold text-gray-700 mb-2 text-sm">📷 {t('image')}</h3>
-                                    <input ref={fileInputRef} type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
+                                    <input ref={fileInputRef} type="file" name="imageUpload" accept="image/*" onChange={handleImageUpload} className="hidden" />
                                     <input 
                                         id="hkiFileInput" 
                                         type="file" 
@@ -4889,14 +4889,14 @@
                                                 {/* Rotation */}
                                                 <div>
                                                     <div className="flex justify-between text-gray-600 mb-1"><span>🔄 Rotation</span><span>{preprocessing.rotation}°</span></div>
-                                                    <input type="range" min="-180" max="180" value={preprocessing.rotation}
+                                                    <input type="range" name="rotation" min="-180" max="180" value={preprocessing.rotation}
                                                         onChange={(e) => setPreprocessing(p => ({ ...p, rotation: parseInt(e.target.value) }))} className="w-full" />
                                                 </div>
                                                 
                                                 {/* Blur */}
                                                 <div>
                                                     <div className="flex justify-between text-gray-600 mb-1"><span>🌫️ Blur</span><span>{preprocessing.gaussianBlur}</span></div>
-                                                    <input type="range" min="0" max="15" step="2" value={preprocessing.gaussianBlur}
+                                                    <input type="range" name="gaussianBlur" min="0" max="15" step="2" value={preprocessing.gaussianBlur}
                                                         onChange={(e) => setPreprocessing(p => ({ ...p, gaussianBlur: parseInt(e.target.value) }))} className="w-full" />
                                                 </div>
                                                 
@@ -4912,7 +4912,7 @@
                                                     {preprocessing.colorIsolation && (
                                                         <div>
                                                             <div className="flex justify-between text-xs text-gray-500 mb-1"><span>Strength</span><span>{preprocessing.colorStrength}</span></div>
-                                                            <input type="range" min="0" max="100" value={preprocessing.colorStrength}
+                                                            <input type="range" name="colorStrength" min="0" max="100" value={preprocessing.colorStrength}
                                                                 onChange={(e) => setPreprocessing(p => ({ ...p, colorStrength: parseInt(e.target.value) }))} className="w-full" />
                                                             <p className="text-xs text-gray-400 mt-0.5">Separates red glyphs from rock. Then add Morphology → Open to clean speckle (leave Adaptive off).</p>
                                                         </div>
@@ -4932,12 +4932,12 @@
                                                         <>
                                                             <div>
                                                                 <div className="flex justify-between text-xs text-gray-500 mb-1"><span>Block Size</span><span>{preprocessing.blockSize}</span></div>
-                                                                <input type="range" min="3" max="51" step="2" value={preprocessing.blockSize}
+                                                                <input type="range" name="blockSize" min="3" max="51" step="2" value={preprocessing.blockSize}
                                                                     onChange={(e) => setPreprocessing(p => ({ ...p, blockSize: parseInt(e.target.value) }))} className="w-full" />
                                                             </div>
                                                             <div>
                                                                 <div className="flex justify-between text-xs text-gray-500 mb-1"><span>Offset</span><span>{preprocessing.constantOffset}</span></div>
-                                                                <input type="range" min="-20" max="20" value={preprocessing.constantOffset}
+                                                                <input type="range" name="constantOffset" min="-20" max="20" value={preprocessing.constantOffset}
                                                                     onChange={(e) => setPreprocessing(p => ({ ...p, constantOffset: parseInt(e.target.value) }))} className="w-full" />
                                                             </div>
                                                         </>
@@ -4947,7 +4947,7 @@
                                                 {/* Morphology */}
                                                 <div>
                                                     <span className="text-gray-600 block mb-1">🔲 Morphology</span>
-                                                    <select value={preprocessing.morphologyOperation}
+                                                    <select name="morphologyOperation" value={preprocessing.morphologyOperation}
                                                         onChange={(e) => setPreprocessing(p => ({ ...p, morphologyOperation: e.target.value }))}
                                                         className="w-full px-2 py-1 border border-gray-300 rounded text-sm">
                                                         <option value="none">None</option>
@@ -5004,7 +5004,7 @@
                                                                 <div className="flex justify-between text-xs text-gray-500 mb-1">
                                                                     <span>Brush Size</span><span>{eraserSize}px</span>
                                                                 </div>
-                                                                <input type="range" min="5" max="50" value={eraserSize}
+                                                                <input type="range" name="eraserSize" min="5" max="50" value={eraserSize}
                                                                     onChange={(e) => setEraserSize(parseInt(e.target.value))} className="w-full" />
                                                             </div>
                                                             <div className="flex gap-2">
@@ -5044,7 +5044,7 @@
                                                         </span>
                                                     </div>
                                                     <input 
-                                                        type="range" 
+                                                        type="range" name="confidenceThreshold" 
                                                         min="0" 
                                                         max="99" 
                                                         value={confidenceThreshold}
@@ -5380,11 +5380,12 @@
                                                 ? `🔍 ${recognitionResults.filter(r => Math.round(r.confidence * 100) >= confidenceThreshold).length}${confidenceThreshold > 0 ? '/' + recognitionResults.length : ''} Detections` 
                                                 : ('🔍 ' + t('noDetections'))}
                                         </h3>
-                                        <div className="flex items-center gap-1">
+                                        <div className="flex items-center gap-1 relative">
                                             {/* Keyboard shortcuts help */}
-                                            <div className="relative group">
+                                            <div className="group">
                                                 <button className="w-5 h-5 rounded-full bg-gray-100 text-gray-500 text-xs hover:bg-gray-200" title="Keyboard shortcuts">?</button>
-                                                <div className="absolute right-0 top-full mt-1 bg-gray-900 text-white text-xs rounded-lg p-3 w-56 z-30 opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity shadow-lg">
+                                                {/* Anchored to the header's right edge (not the button) so the panel's overflow clip can't cut it off */}
+                                                <div className="absolute right-0 top-full mt-1 bg-gray-900 text-white text-xs rounded-lg p-3 w-56 max-w-[90vw] z-30 opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity shadow-lg">
                                                     <div className="font-bold mb-2">⌨️ Shortcuts & Selection</div>
                                                     <div className="space-y-1">
                                                         <div><span className="bg-gray-700 px-1.5 py-0.5 rounded font-mono">1-9</span> Select detection</div>
@@ -5437,7 +5438,7 @@
                                             {/* Reading mode sorting controls - compact collapsible */}
                                             {viewMode === 'reading' && recognitionResults.length > 0 && (
                                                 <div className="mb-2 flex items-center gap-1 text-xs">
-                                                    <select 
+                                                    <select name="readingDirection" 
                                                         value={readingDirection}
                                                         onChange={(e) => setReadingDirection(e.target.value)}
                                                         className="px-1 py-1 rounded border border-gray-300 bg-white text-xs max-w-[90px]"
@@ -6007,7 +6008,7 @@
                                                         📎 Upload
                                                     </button>
                                                     <input
-                                                        ref={audioInputRef}
+                                                        ref={audioInputRef} name="audioUpload"
                                                         type="file"
                                                         accept="audio/*"
                                                         onChange={uploadAudioFile}
@@ -6051,7 +6052,7 @@
                                                     🗑 Delete
                                                 </button>
                                                 <input
-                                                    ref={audioInputRef}
+                                                    ref={audioInputRef} name="audioUpload"
                                                     type="file"
                                                     accept="audio/*"
                                                     onChange={uploadAudioFile}
@@ -6452,7 +6453,7 @@
                                 <div className="p-4 border-b">
                                     <input
                                         type="text"
-                                        value={glyphSelectorSearch}
+                                        name="glyphSearch" value={glyphSelectorSearch}
                                         placeholder="Search glyphs by name or transliteration..."
                                         className="w-full px-3 py-2 border rounded-lg"
                                         onChange={(e) => setGlyphSelectorSearch(e.target.value.toLowerCase())}
@@ -7146,7 +7147,7 @@
                                             <span>🖌️ Eraser Size</span>
                                             <span>{regionEditorSize}px</span>
                                         </div>
-                                        <input type="range" min="3" max="30" value={regionEditorSize}
+                                        <input type="range" name="regionEditorSize" min="3" max="30" value={regionEditorSize}
                                             onChange={(e) => setRegionEditorSize(parseInt(e.target.value))}
                                             className="w-full" />
                                     </div>
@@ -7475,7 +7476,7 @@
                                 <div className="border-t p-4 flex justify-between items-center bg-gray-50">
                                     <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
                                         <input 
-                                            type="checkbox" 
+                                            type="checkbox" name="bulkSelect" 
                                             onChange={(e) => {
                                                 if (e.target.checked) {
                                                     localStorage.setItem('hakli_seen_quickstart', 'true');
@@ -7642,22 +7643,22 @@
                 <>
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">Name *</label>
-                        <input type="text" value={formData.name} onChange={(e) => setFormData(p => ({ ...p, name: e.target.value }))}
+                        <input name="glyph_name" type="text" value={formData.name} onChange={(e) => setFormData(p => ({ ...p, name: e.target.value }))}
                             className="w-full px-3 py-2 border border-gray-300 rounded-lg" placeholder="e.g., aleph" />
                     </div>
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">Arabic</label>
-                        <input type="text" value={formData.arabic} onChange={(e) => setFormData(p => ({ ...p, arabic: e.target.value }))}
+                        <input name="glyph_arabic" type="text" value={formData.arabic} onChange={(e) => setFormData(p => ({ ...p, arabic: e.target.value }))}
                             className="w-full px-3 py-2 border border-gray-300 rounded-lg text-2xl text-center" dir="rtl" placeholder="ا" />
                     </div>
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">Transliteration</label>
-                        <input type="text" value={formData.transliteration} onChange={(e) => setFormData(p => ({ ...p, transliteration: e.target.value }))}
+                        <input name="glyph_transliteration" type="text" value={formData.transliteration} onChange={(e) => setFormData(p => ({ ...p, transliteration: e.target.value }))}
                             className="w-full px-3 py-2 border border-gray-300 rounded-lg" placeholder="ʾ" />
                     </div>
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
-                        <textarea value={formData.description} onChange={(e) => setFormData(p => ({ ...p, description: e.target.value }))}
+                        <textarea name="glyph_description" value={formData.description} onChange={(e) => setFormData(p => ({ ...p, description: e.target.value }))}
                             className="w-full px-3 py-2 border border-gray-300 rounded-lg" rows={2} />
                     </div>
                     <div>
@@ -7705,7 +7706,7 @@
                                 </div>
                             )}
                             <div>
-                                <input ref={fileInputRef} type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
+                                <input ref={fileInputRef} type="file" name="imageUpload" accept="image/*" onChange={handleImageUpload} className="hidden" />
                                 <button onClick={() => fileInputRef.current?.click()} className="px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm">
                                     📷 {uploadedImagePreview ? 'Change' : 'Upload'}
                                 </button>
