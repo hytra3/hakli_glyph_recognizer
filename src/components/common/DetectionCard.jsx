@@ -172,6 +172,68 @@ const DetectionCard = ({
         </>
     );
 
+    // --- Compact (A) + collapse-on-decide (C) card pieces ---
+    const _latin = result.glyph.transliteration || result.glyph.name;
+    const _arabic = result.glyph.arabic;
+    const _featuredIsArabic = showArabicLabels && !!_arabic;
+    const featured = _featuredIsArabic ? _arabic : _latin;
+    const complement = (showArabicLabels ? _latin : _arabic) || '';
+    const breakIcons = (wordBoundaries.has(idx) || columnBreaks.has(idx) || lineBreaks.has(idx)) ? (
+        <span className="flex items-center gap-0.5 flex-shrink-0">
+            {wordBoundaries.has(idx) && <span title={t('breakWord')} className="text-xs font-bold text-stone bg-stone/20 px-1 rounded">|</span>}
+            {columnBreaks.has(idx) && <span title={t('breakColumn')} className="text-xs font-bold text-amber-700 bg-amber-100 px-1 rounded">‖</span>}
+            {lineBreaks.has(idx) && <span title={t('breakLine')} className="text-xs font-bold text-ancient-purple bg-ancient-purple/20 px-1 rounded">⏎</span>}
+        </span>
+    ) : null;
+    const thumbs = (
+        <div className="flex gap-1 flex-shrink-0">
+            {result.thumbnail && (
+                <div className="relative cursor-pointer group" onClick={(e) => { e.stopPropagation(); openRegionEditor(idx); }} title={t('clickEditRegion')}>
+                    {viewMode === 'reading' && <span className="absolute -top-1.5 -left-1.5 w-4 h-4 rounded-full bg-ancient-purple text-white text-[10px] flex items-center justify-center z-10">{displayIdx + 1}</span>}
+                    <div className={`${isMobile ? 'w-11 h-11' : 'w-9 h-9'} bg-gray-100 rounded overflow-hidden border-2 ${result.thumbnailEdited ? 'border-patina' : 'border-gray-300'} group-hover:border-blue-400`}>
+                        <img src={result.thumbnail} alt="Detected" className="w-full h-full object-contain" />
+                    </div>
+                    {result.thumbnailEdited && <span className="absolute -bottom-1 left-1 right-1 h-0.5 rounded-full bg-patina" title="Edited crop"></span>}
+                </div>
+            )}
+            {glyphThumbnails[result.glyph.id] && (
+                <div className="relative cursor-pointer group" onClick={(e) => { e.stopPropagation(); openChartSelector(idx); }} onTouchEnd={(e) => { e.stopPropagation(); e.preventDefault(); openChartSelector(idx); }} title={t('tapChangeGlyph')}>
+                    <div className={`${isMobile ? 'w-11 h-11' : 'w-9 h-9'} bg-white rounded overflow-hidden border-2 border-ancient-purple/50 group-hover:border-ochre`}>
+                        <img src={glyphThumbnails[result.glyph.id]} alt="Chart" className="w-full h-full object-contain" />
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+    const reorderCtrl = viewMode === 'reading' ? (
+        !isMobile ? (
+            <div className="px-1.5 py-1 bg-ochre/20 text-ochre text-xs rounded cursor-grab hover:bg-ochre/30 select-none flex-shrink-0" title={t('dragReorder')}>⋮⋮</div>
+        ) : (onMoveCard ? (
+            <div className="flex flex-col flex-shrink-0">
+                <button onClick={(e) => { e.stopPropagation(); if (displayIdx > 0) onMoveCard(displayIdx, displayIdx - 1); }} disabled={displayIdx === 0} className="w-7 h-5 bg-ochre/20 text-ochre text-xs rounded-t disabled:opacity-30" title={t('moveUp')} aria-label={t('moveUp')}>▲</button>
+                <button onClick={(e) => { e.stopPropagation(); if (displayIdx < totalCards - 1) onMoveCard(displayIdx, displayIdx + 1); }} disabled={displayIdx === totalCards - 1} className="w-7 h-5 bg-ochre/20 text-ochre text-xs rounded-b disabled:opacity-30" title={t('moveDown')} aria-label={t('moveDown')}>▼</button>
+            </div>
+        ) : null)
+    ) : null;
+    const moreBtn = (
+        <button onClick={(e) => { e.stopPropagation(); onToggleMore(); setBreaksMenuCardIdx(null); setNoteCardIdx(null); }}
+            className={`${isMobile ? 'w-9 h-9' : 'w-7 h-7'} rounded text-sm font-medium flex items-center justify-center flex-shrink-0 ${editOpen ? 'bg-stone text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
+            title={t('moreTitle')} aria-label={t('moreTitle')}>⋯</button>
+    );
+    const handleRowClick = (e) => {
+        onCloseMore();
+        setBreaksMenuCardIdx(null);
+        if (e.shiftKey && lastSelectedIdx !== null) {
+            const start = Math.min(lastSelectedIdx, idx);
+            const end = Math.max(lastSelectedIdx, idx);
+            setSelectedRegions(prev => { const next = new Set(prev); for (let i = start; i <= end; i++) next.add(i); return next; });
+        } else {
+            setSelectedRegions(prev => { const n = new Set(prev); n.has(idx) ? n.delete(idx) : n.add(idx); return n; });
+            setLastSelectedIdx(idx);
+        }
+    };
+
+
     return (
         <div key={`${isMobile ? 'm' : 'd'}-card-${idx}-${result.position.x}-${result.position.y}`}
             dir={isRTL ? 'rtl' : 'ltr'}
@@ -183,145 +245,54 @@ const DetectionCard = ({
             onDrop={dragEnabled ? (e) => handleDrop(e, displayIdx) : undefined}
             onDragEnd={dragEnabled ? handleDragEnd : undefined}
         >
-            {/* Main card header */}
-            <div className="p-1.5 cursor-pointer hover:bg-gray-50"
-                onClick={(e) => {
-                    onCloseMore();
-                    setBreaksMenuCardIdx(null);
-                    if (e.shiftKey && lastSelectedIdx !== null) {
-                        const start = Math.min(lastSelectedIdx, idx);
-                        const end = Math.max(lastSelectedIdx, idx);
-                        setSelectedRegions(prev => {
-                            const next = new Set(prev);
-                            for (let i = start; i <= end; i++) next.add(i);
-                            return next;
-                        });
-                    } else {
-                        setSelectedRegions(prev => {
-                            const n = new Set(prev);
-                            n.has(idx) ? n.delete(idx) : n.add(idx);
-                            return n;
-                        });
-                        setLastSelectedIdx(idx);
-                    }
-                }}>
-                <div className="flex gap-2 items-center">
-                    {/* Thumbnails: Detected vs Chart */}
-                    <div className="flex gap-1 flex-shrink-0">
-                        {result.thumbnail && (
-                            <div className="relative cursor-pointer group"
-                                onClick={(e) => { e.stopPropagation(); openRegionEditor(idx); }}
-                                title={t('clickEditRegion')}>
-                                <div className={`${isMobile ? 'w-12 h-12' : 'w-10 h-10'} bg-gray-100 rounded overflow-hidden border-2 transition-colors ${result.thumbnailEdited ? 'border-patina' : 'border-gray-300'} group-hover:border-blue-400`}>
-                                    <img src={result.thumbnail} alt="Detected" className="w-full h-full object-contain" />
-                                </div>
-                                <span className={`absolute -bottom-1 left-1 right-1 h-0.5 rounded-full ${result.thumbnailEdited ? 'bg-patina' : 'bg-blue-400/70 group-hover:bg-blue-500'}`}></span>
-                            </div>
-                        )}
-                        {glyphThumbnails[result.glyph.id] && (
-                            <div className="relative cursor-pointer group"
-                                onClick={(e) => { e.stopPropagation(); openChartSelector(idx); }}
-                                onTouchEnd={(e) => { e.stopPropagation(); e.preventDefault(); openChartSelector(idx); }}
-                                title={t('tapChangeGlyph')}>
-                                <div className={`${isMobile ? 'w-12 h-12' : 'w-10 h-10'} bg-white rounded overflow-hidden border-2 border-ancient-purple transition-colors group-hover:border-ochre`}>
-                                    <img src={glyphThumbnails[result.glyph.id]} alt="Chart" className="w-full h-full object-contain" />
-                                </div>
-                                <span className="absolute -bottom-1 left-1 right-1 h-0.5 rounded-full bg-ancient-purple/60 group-hover:bg-ochre"></span>
-                            </div>
-                        )}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-1 flex-wrap">
-                            <span className="font-bold text-xs text-gray-500">#{viewMode === 'reading' ? displayIdx + 1 : idx + 1}</span>
+            {/* Card header — compact single row (A); collapses once reviewed (C) */}
+            {validation ? (
+                <div className="px-2 py-1 flex items-center gap-2 cursor-pointer hover:bg-gray-50" onClick={handleRowClick}>
+                    {viewMode === 'reading' && <span className="text-xs text-gray-500 w-4 text-center flex-shrink-0">{displayIdx + 1}</span>}
+                    {result.thumbnail && (
+                        <div className="w-7 h-7 bg-gray-100 rounded overflow-hidden border border-gray-200 flex-shrink-0 cursor-pointer" onClick={(e) => { e.stopPropagation(); openRegionEditor(idx); }} title={t('clickEditRegion')}>
+                            <img src={result.thumbnail} alt="Detected" className="w-full h-full object-contain" />
+                        </div>
+                    )}
+                    <span className="text-sm text-ancient-purple leading-tight" dir={_featuredIsArabic ? 'rtl' : 'ltr'}>{featured}</span>
+                    {complement && complement !== featured && <span className="text-xs text-gray-400">{complement}</span>}
+                    {breakIcons}
+                    {result.note && <span title={t('hasNoteTitle')} className="text-xs text-ochre">📝</span>}
+                    <span className="flex-1"></span>
+                    <span className={`text-[11px] font-medium flex items-center gap-1 flex-shrink-0 ${validation.isCorrect ? 'text-patina' : 'text-rust'}`}>
+                        {validation.isCorrect ? ('✓ ' + t('confirmed')) : ('✗ ' + t('flagged'))}
+                    </span>
+                    <button onClick={(e) => { e.stopPropagation(); setValidations(prev => { const n = { ...prev }; delete n[idx]; return n; }); }}
+                        className={`${isMobile ? 'w-9 h-9' : 'w-7 h-7'} bg-gray-200 text-gray-600 rounded text-xs hover:bg-gray-300 flex items-center justify-center flex-shrink-0`} title={t('clearReview')} aria-label={t('clearReview')}>↩</button>
+                    {moreBtn}
+                </div>
+            ) : (
+                <div className="p-1.5 cursor-pointer hover:bg-gray-50" onClick={handleRowClick}>
+                    <div className="flex items-center gap-2">
+                        {reorderCtrl}
+                        {thumbs}
+                        <div className="flex-1 min-w-0 flex items-center flex-wrap gap-x-2 gap-y-0.5">
+                            {viewMode !== 'reading' && <span className="text-xs text-gray-400 flex-shrink-0">#{idx + 1}</span>}
+                            <span className="text-sm text-ancient-purple leading-tight" dir={_featuredIsArabic ? 'rtl' : 'ltr'}>{featured}</span>
+                            {complement && complement !== featured && <span className="text-xs text-gray-500">{complement}</span>}
                             <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${confBand.cls}`} title={`${t('matchConfidence')}: ${conf}%`}>{t(confBand.key)}</span>
                             {isOverlapping && <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-rust/15 text-rust" title={t('overlapTitle')}>{t('overlap')}</span>}
-                            {/* Icon+text review state so it isn't signalled by the border colour alone */}
-                            {validation && <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${validation.isCorrect ? 'bg-patina/15 text-patina' : 'bg-rust/15 text-rust'}`}>{validation.isCorrect ? t('confirmed') : t('flagged')}</span>}
-                            {result.matchedTemplateLabel && (
-                                <span className="text-[10px] bg-gray-100 px-1 rounded" title={`Matched ${result.matchedTemplate}${result.matchedTemplateIndex !== undefined ? ' #' + (result.matchedTemplateIndex + 1) : ''}`}>
-                                    {result.matchedTemplateLabel}
-                                </span>
-                            )}
+                            {breakIcons}
+                            {result.note && <span title={t('hasNoteTitle')} className="text-xs text-ochre">📝</span>}
+                            {hasHistory && <span className="w-2 h-2 rounded-full bg-blue-400" title={t('hasHistoryTitle')}></span>}
                             {isExcluded && <span className="text-xs text-gray-400">({t('excluded')})</span>}
                             {result.isMerged && <span className="text-xs text-blue-500">🔗</span>}
-                            {hasHistory && <span className="w-2 h-2 rounded-full bg-blue-400" title={t('hasHistoryTitle')}></span>}
-                            {result.note && <span className="text-xs text-ochre" title={t('hasNoteTitle')}>📝</span>}
-                            {wordBoundaries.has(idx) && <span className="text-xs font-bold text-stone px-1 bg-stone/20 rounded">|</span>}
-                            {columnBreaks.has(idx) && <span className="text-xs font-bold text-amber-700 px-1 bg-stone/20 rounded">‖</span>}
-                            {lineBreaks.has(idx) && <span className="text-xs font-bold text-ancient-purple px-1 bg-ancient-purple/20 rounded">⏎</span>}
                         </div>
-                        {(() => {
-                            const latin = result.glyph.transliteration || result.glyph.name;
-                            const arabic = result.glyph.arabic;
-                            const featuredIsArabic = showArabicLabels && !!arabic;
-                            const featured = featuredIsArabic ? arabic : latin;
-                            const complement = showArabicLabels ? latin : arabic;
-                            return (
-                                <>
-                                    {complement && complement !== featured && (
-                                        <div className="text-xs text-gray-500 leading-tight" dir={featuredIsArabic ? 'ltr' : 'rtl'}>{complement}</div>
-                                    )}
-                                    <div className="text-lg text-ancient-purple leading-tight truncate" dir={featuredIsArabic ? 'rtl' : 'ltr'}>{featured}</div>
-                                </>
-                            );
-                        })()}
-                    </div>
-                    <div className="flex flex-col gap-1">
-                        {!validation ? (
-                            <>
-                                <button onClick={(e) => { e.stopPropagation(); validateDetection(idx, true); }}
-                                    className={`${isMobile ? 'w-10 h-10 text-base' : 'w-7 h-7'} bg-patina text-white rounded text-xs hover:bg-[#5a7d6e]`} title={t('confirmTitle')} aria-label={t('confirmTitle')}>✓</button>
-                                <button onClick={(e) => { e.stopPropagation(); validateDetection(idx, false); }}
-                                    className={`${isMobile ? 'w-10 h-10 text-base' : 'w-7 h-7'} bg-rust text-white rounded text-xs hover:bg-[#8a574a]`} title={t('flagTitle')} aria-label={t('flagTitle')}>✗</button>
-                            </>
-                        ) : (
-                            <button onClick={(e) => { e.stopPropagation(); setValidations(prev => { const n = { ...prev }; delete n[idx]; return n; }); }}
-                                className={`${isMobile ? 'w-10 h-10 text-base' : 'w-7 h-7'} bg-gray-400 text-white rounded text-xs hover:bg-gray-500`} title={t('clearReview')} aria-label={t('clearReview')}>↩</button>
-                        )}
+                        <button onClick={(e) => { e.stopPropagation(); validateDetection(idx, true); }}
+                            className={`${isMobile ? 'w-9 h-9 text-base' : 'w-7 h-7'} bg-patina text-white rounded text-xs hover:bg-[#5a7d6e] flex items-center justify-center flex-shrink-0`} title={t('confirmTitle')} aria-label={t('confirmTitle')}>✓</button>
+                        <button onClick={(e) => { e.stopPropagation(); validateDetection(idx, false); }}
+                            className={`${isMobile ? 'w-9 h-9 text-base' : 'w-7 h-7'} bg-rust text-white rounded text-xs hover:bg-[#8a574a] flex items-center justify-center flex-shrink-0`} title={t('flagTitle')} aria-label={t('flagTitle')}>✗</button>
+                        {moreBtn}
                     </div>
                 </div>
-            </div>
+            )}
 
-            {/* Secondary row: break badges + reorder + a single "More" menu.
-                ✓/✗ and the reading stay in the header; alternatives, note, breaks
-                and edit all live behind the one ⋯ More menu below. */}
-            <div className="px-2 pb-1.5 flex items-center gap-1 border-t border-gray-100 pt-1">
-                {hasBreaks && (
-                    <div className="flex gap-0.5">
-                        {wordBoundaries.has(idx) && <span className="text-xs font-bold text-stone bg-stone/20 px-1 rounded">|</span>}
-                        {columnBreaks.has(idx) && <span className="text-xs font-bold text-amber-700 bg-amber-100 px-1 rounded">‖</span>}
-                        {lineBreaks.has(idx) && <span className="text-xs font-bold text-ancient-purple bg-ancient-purple/20 px-1 rounded">⏎</span>}
-                    </div>
-                )}
-                {isExcluded && <span className="text-xs text-gray-400">{t('excluded')}</span>}
-
-                <div className="ml-auto flex items-center gap-1">
-                    {/* Reorder stays visible in reading mode — that's when reordering is the task */}
-                    {viewMode === 'reading' && !isMobile && (
-                        <div className="px-2 py-1.5 bg-ochre/20 text-ochre text-xs rounded cursor-grab hover:bg-ochre/30 font-medium select-none"
-                            title={t('dragReorder')}>⋮⋮</div>
-                    )}
-                    {viewMode === 'reading' && isMobile && onMoveCard && (
-                        <>
-                            <button onClick={(e) => { e.stopPropagation(); if (displayIdx > 0) onMoveCard(displayIdx, displayIdx - 1); }}
-                                disabled={displayIdx === 0}
-                                className="w-9 h-9 bg-ochre/20 text-ochre text-sm rounded font-bold disabled:opacity-30"
-                                title={t('moveUp')} aria-label={t('moveUp')}>▲</button>
-                            <button onClick={(e) => { e.stopPropagation(); if (displayIdx < totalCards - 1) onMoveCard(displayIdx, displayIdx + 1); }}
-                                disabled={displayIdx === totalCards - 1}
-                                className="w-9 h-9 bg-ochre/20 text-ochre text-sm rounded font-bold disabled:opacity-30"
-                                title={t('moveDown')} aria-label={t('moveDown')}>▼</button>
-                        </>
-                    )}
-                    <button onClick={(e) => { e.stopPropagation(); onToggleMore(); setBreaksMenuCardIdx(null); setNoteCardIdx(null); }}
-                        className={`px-3 py-2 rounded text-xs font-medium ${editOpen ? 'bg-stone text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
-                        title={t('moreTitle')}
-                        aria-label={t('moreTitle')}>
-                        {t('more')}
-                    </button>
-                </div>
-            </div>
-
+            
             {/* Consolidated "More" menu — alternatives, note, breaks and edit in one place */}
             {editOpen && (
                 <div className="px-2 pb-2 border-t border-gray-100 bg-gray-50">
