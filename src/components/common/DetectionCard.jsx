@@ -14,6 +14,7 @@ const DetectionCard = ({
     displayIdx,
     totalCards,
     isOverlapping = false,   // overlaps another detection box (computed in parent)
+    onDismissOverlap,        // tap the overlap badge to acknowledge/hide it
     t = (k) => k,            // bilingual string getter (from parent)
     isRTL = false,
 
@@ -279,7 +280,7 @@ const DetectionCard = ({
                             <span className="text-sm text-ancient-purple leading-tight" dir={_featuredIsArabic ? 'rtl' : 'ltr'}>{featured}</span>
                             {complement && complement !== featured && <span className="text-xs text-gray-500">{complement}</span>}
                             <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${confBand.cls}`} title={`${t('matchConfidence')}: ${conf}%`}>{t(confBand.key)}</span>
-                            {isOverlapping && <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-rust/15 text-rust" title={t('overlapTitle')}>{t('overlap')}</span>}
+                            {isOverlapping && <button type="button" onClick={(e) => { e.stopPropagation(); if (onDismissOverlap) onDismissOverlap(idx); }} className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-rust/15 text-rust hover:bg-rust/25 inline-flex items-center gap-0.5" title={t('overlapTitle') + ' — tap to dismiss'}>{t('overlap')}<span aria-hidden="true">×</span></button>}
                             {breakIcons}
                             {result.note && <span title={t('hasNoteTitle')} className="text-xs text-ochre">📝</span>}
                             {hasHistory && <span className="w-2 h-2 rounded-full bg-blue-400" title={t('hasHistoryTitle')}></span>}

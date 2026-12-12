@@ -190,14 +190,14 @@
     <script src="src/storage/cache.js"></script>
     <script src="src/storage/corrections.js"></script>
     <script src="src/storage/change-tracker.js"></script>
-    <script src="src/storage/archive-sync.js?v=261211f"></script>
+    <script src="src/storage/archive-sync.js?v=261211g"></script>
     <script src="src/storage/access-control.js"></script>
     <script src="src/storage/sync-manager.js"></script>
     <script src="src/storage/local-autosave.js"></script>
     
     <!-- ============================================ -->
     <!-- CACHE-BUSTING: When updating, change v=XXXXXX in ALL script tags below to match APP_VERSION -->
-    <!-- Current version: v261211f --> 
+    <!-- Current version: v261211g --> 
     <!-- ============================================ -->
     
     <!-- Recognition modules -->
@@ -214,16 +214,16 @@
     <script src="src/reading/dhofari-unicode.js"></script>
     
     <!-- UI Components (loaded as Babel) -->
-    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261211f"></script>
-    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261211f"></script>
-    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261211f"></script>
-    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261211f"></script>
-    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261211f"></script>
-    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261211f"></script>
+    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261211g"></script>
+    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261211g"></script>
+    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261211g"></script>
+    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261211g"></script>
+    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261211g"></script>
+    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261211g"></script>
 
     <!-- Main Application -->
     <script type="text/babel">
-        const APP_VERSION = 'v261211f';
+        const APP_VERSION = 'v261211g';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
@@ -430,6 +430,11 @@
                     if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
                     setTimeout(() => setFlashCardIdx(c => (c === i ? null : c)), 900);
                 });
+            }, []);
+            // Overlap warnings the user has acknowledged (tap to dismiss; resets on re-recognize)
+            const [dismissedOverlaps, setDismissedOverlaps] = useState(new Set());
+            const dismissOverlap = useCallback((i) => {
+                setDismissedOverlaps(prev => { const n = new Set(prev); n.add(i); return n; });
             }, []);
             const [imageDimensions, setImageDimensions] = useState({ width: 0, height: 0 });
             const [canvasZoom, setCanvasZoom] = useState(1); // 0.5 to 3x zoom
@@ -4632,7 +4637,7 @@
                                                         idx={idx}
                                                         displayIdx={displayIdx}
                                                         totalCards={cards.length}
-                                                        isOverlapping={overlappingDetections.has(idx)}
+                                                        isOverlapping={overlappingDetections.has(idx) && !dismissedOverlaps.has(idx)} onDismissOverlap={dismissOverlap}
                                                         t={t}
                                                         isRTL={isRTL}
                                                         viewMode={viewMode}
@@ -5480,7 +5485,7 @@
                                                             idx={idx}
                                                             displayIdx={displayIdx}
                                                             totalCards={cards.length}
-                                                        isOverlapping={overlappingDetections.has(idx)}
+                                                        isOverlapping={overlappingDetections.has(idx) && !dismissedOverlaps.has(idx)} onDismissOverlap={dismissOverlap}
                                                         t={t}
                                                         isRTL={isRTL}
                                                             viewMode={viewMode}
