@@ -37,6 +37,7 @@ const DetectionCard = ({
     lastSelectedIdx,
     setLastSelectedIdx,
     flashBox,                // flash this detection's box on the image when the card is clicked
+    flashCardIdx,            // when it equals idx, this card pulses (clicked from the image)
 
     // Menu / popover state
     isMoreOpen = false,      // is this card's More menu open (bulk or individual)
@@ -238,8 +239,9 @@ const DetectionCard = ({
 
     return (
         <div key={`${isMobile ? 'm' : 'd'}-card-${idx}-${result.position.x}-${result.position.y}`}
+            id={`det-card-${idx}`}
             dir={isRTL ? 'rtl' : 'ltr'}
-            className={`border-2 ${borderColor} rounded-lg ${isSelected ? 'bg-yellow-50' : ''} ${isExcluded ? 'opacity-50' : ''} ${dragEnabled ? 'cursor-grab' : ''} ${!isMobile && draggedCardIdx === displayIdx ? 'opacity-50' : ''} ${!isMobile && dragOverCardIdx === displayIdx ? 'border-ochre border-dashed' : ''}`}
+            className={`border-2 ${borderColor} rounded-lg ${flashCardIdx === idx ? 'card-flash' : ''} ${isSelected ? 'bg-yellow-50' : ''} ${isExcluded ? 'opacity-50' : ''} ${dragEnabled ? 'cursor-grab' : ''} ${!isMobile && draggedCardIdx === displayIdx ? 'opacity-50' : ''} ${!isMobile && dragOverCardIdx === displayIdx ? 'border-ochre border-dashed' : ''}`}
             draggable={dragEnabled}
             onDragStart={dragEnabled ? (e) => handleDragStart(e, displayIdx) : undefined}
             onDragOver={dragEnabled ? (e) => handleDragOver(e, displayIdx) : undefined}

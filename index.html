@@ -108,6 +108,12 @@
             70%  { box-shadow: 0 0 0 16px rgba(184,149,106,0); outline: 3px solid #b8956a; outline-offset: 2px; }
             100% { box-shadow: 0 0 0 0 rgba(184,149,106,0); outline: 3px solid rgba(184,149,106,0); outline-offset: 2px; }
         }
+        .card-flash { animation: cardflash 0.9s ease-out; }
+        @keyframes cardflash {
+            0%   { box-shadow: 0 0 0 0 rgba(184,149,106,0.85); }
+            70%  { box-shadow: 0 0 0 10px rgba(184,149,106,0); }
+            100% { box-shadow: 0 0 0 0 rgba(184,149,106,0); }
+        }
         .detection-label {
             position: absolute;
             top: 2px;
@@ -184,14 +190,14 @@
     <script src="src/storage/cache.js"></script>
     <script src="src/storage/corrections.js"></script>
     <script src="src/storage/change-tracker.js"></script>
-    <script src="src/storage/archive-sync.js?v=261211e"></script>
+    <script src="src/storage/archive-sync.js?v=261211f"></script>
     <script src="src/storage/access-control.js"></script>
     <script src="src/storage/sync-manager.js"></script>
     <script src="src/storage/local-autosave.js"></script>
     
     <!-- ============================================ -->
     <!-- CACHE-BUSTING: When updating, change v=XXXXXX in ALL script tags below to match APP_VERSION -->
-    <!-- Current version: v261211e --> 
+    <!-- Current version: v261211f --> 
     <!-- ============================================ -->
     
     <!-- Recognition modules -->
@@ -208,16 +214,16 @@
     <script src="src/reading/dhofari-unicode.js"></script>
     
     <!-- UI Components (loaded as Babel) -->
-    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261211e"></script>
-    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261211e"></script>
-    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261211e"></script>
-    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261211e"></script>
-    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261211e"></script>
-    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261211e"></script>
+    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261211f"></script>
+    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261211f"></script>
+    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261211f"></script>
+    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261211f"></script>
+    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261211f"></script>
+    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261211f"></script>
 
     <!-- Main Application -->
     <script type="text/babel">
-        const APP_VERSION = 'v261211e';
+        const APP_VERSION = 'v261211f';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
@@ -412,6 +418,17 @@
                 requestAnimationFrame(() => {
                     setFlashBoxIdx(i);
                     setTimeout(() => setFlashBoxIdx(c => (c === i ? null : c)), 900);
+                });
+            }, []);
+            // Reverse link: clicking a box on the image pulses + scrolls to its card
+            const [flashCardIdx, setFlashCardIdx] = useState(null);
+            const flashCard = useCallback((i) => {
+                setFlashCardIdx(null);
+                requestAnimationFrame(() => {
+                    setFlashCardIdx(i);
+                    const el = document.getElementById('det-card-' + i);
+                    if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                    setTimeout(() => setFlashCardIdx(c => (c === i ? null : c)), 900);
                 });
             }, []);
             const [imageDimensions, setImageDimensions] = useState({ width: 0, height: 0 });
@@ -4631,7 +4648,7 @@
                                                         glyphThumbnails={glyphThumbnails}
                                                         setSelectedRegions={setSelectedRegions}
                                                         lastSelectedIdx={lastSelectedIdx}
-                                                        setLastSelectedIdx={setLastSelectedIdx} flashBox={flashBox}
+                                                        setLastSelectedIdx={setLastSelectedIdx} flashBox={flashBox} flashCardIdx={flashCardIdx}
                                                         isMoreOpen={openMoreCards.has(idx)}
                                                         onToggleMore={() => toggleMoreCard(idx)}
                                                         onCloseMore={() => closeMoreCard(idx)}
@@ -5157,11 +5174,11 @@
                                                             height: result.position.height * scaleY,
                                                             pointerEvents: (cropMode || manualBoxMode) ? 'none' : undefined
                                                         }}
-                                                        onClick={() => setSelectedRegions(prev => {
+                                                        onClick={() => { flashCard(index); setSelectedRegions(prev => {
                                                             const next = new Set(prev);
                                                             next.has(index) ? next.delete(index) : next.add(index);
                                                             return next;
-                                                        })}
+                                                        }); }}
                                                         title={`${result.glyph.name} (${Math.round(result.confidence * 100)}%)`}>
                                                         <div className={`detection-label ${labelBg}`}>
                                                             {/* icon marker so validated/rejected isn't signalled by colour alone */}
@@ -5479,7 +5496,7 @@
                                                             glyphThumbnails={glyphThumbnails}
                                                             setSelectedRegions={setSelectedRegions}
                                                             lastSelectedIdx={lastSelectedIdx}
-                                                            setLastSelectedIdx={setLastSelectedIdx} flashBox={flashBox}
+                                                            setLastSelectedIdx={setLastSelectedIdx} flashBox={flashBox} flashCardIdx={flashCardIdx}
                                                             isMoreOpen={openMoreCards.has(idx)}
                                                         onToggleMore={() => toggleMoreCard(idx)}
                                                             onCloseMore={() => closeMoreCard(idx)}
@@ -5709,11 +5726,11 @@
                                                         height: result.position.height * scaleY,
                                                         pointerEvents: (cropMode || manualBoxMode) ? 'none' : undefined
                                                     }}
-                                                    onClick={() => setSelectedRegions(prev => {
+                                                    onClick={() => { flashCard(index); setSelectedRegions(prev => {
                                                         const next = new Set(prev);
                                                         next.has(index) ? next.delete(index) : next.add(index);
                                                         return next;
-                                                    })}
+                                                    }); }}
                                                     title={`${result.glyph.name} (${Math.round(result.confidence * 100)}%)`}>
                                                     {/* Don't show labels on mobile - too cluttered */}
                                                 </div>
