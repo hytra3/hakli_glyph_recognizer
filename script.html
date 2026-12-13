@@ -8,13 +8,24 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <style>
 @font-face{font-family:"Dhofari Hakli";src:url("fonts/DhofariHakli-Regular.woff2") format("woff2"),url("fonts/DhofariHakli-Regular.otf") format("opentype");font-display:swap;}
-:root{--ink:#1d1b18;--paper:#f6f1e7;--ochre:#9a4a1c;--muted:#7a7166;--line:#e0d6c4;--card:#fffdf8}
+:root{
+  --purple:#5d4e6d; --patina:#6b8e7f; --ochre:#b8956a; --rust:#a0674f;
+  --sand:#f7f3ed; --sand-deep:#efe8dc; --ink:#3a332e; --muted:#8a7f73;
+  --card:#fff; --shadow:0 2px 10px rgba(58,51,46,.08); --radius:14px;
+  --paper:var(--sand); --line:var(--sand-deep);
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Georgia,"Times New Roman",serif}
+body{margin:0;background:var(--sand);color:var(--ink);font-family:"Noto Naskh Arabic","Segoe UI",system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.55}
+.ar{font-family:"Traditional Arabic","Scheherazade New","Noto Naskh Arabic",serif}
+.en{font-family:"Segoe UI",system-ui,sans-serif;direction:ltr;unicode-bidi:isolate}
+header{background:linear-gradient(135deg,var(--purple),var(--patina) 140%);color:#fff;padding:16px;box-shadow:var(--shadow);position:sticky;top:0;z-index:20}
+.hwrap{max-width:980px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:1.4rem;font-weight:500}
+header .sub-en{font-size:.9rem;color:rgba(255,255,255,.85)}
 main{max-width:980px;margin:0 auto;padding:28px 18px 60px}
 h1{font-size:28px;margin:0 0 4px;font-weight:normal;letter-spacing:.01em}
 .sub{color:var(--muted);margin:0 0 22px;font-size:14px}
-h2{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--ochre);font-weight:normal;margin:34px 0 10px;font-family:system-ui,sans-serif}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--rust);font-weight:500;margin:34px 0 10px;font-family:system-ui,sans-serif}
 .dh{font-family:"Dhofari Hakli";font-feature-settings:normal}
 .kmd{font-feature-settings:"ss01" 1}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
@@ -31,6 +42,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,.cell:focus-visible{
 .cell .g .alt{color:#3b6ea5}
 .cell .t{font-size:17px;margin-top:2px}
 .cell .c{font:11px ui-monospace,Menlo,monospace;color:var(--muted)}
+.cell .ar{font-family:"Traditional Arabic","Scheherazade New","Noto Naskh Arabic",serif;font-size:18px;line-height:1;color:var(--ink);margin-top:3px}
 .legend{font-family:system-ui,sans-serif;font-size:12px;color:var(--muted);margin:6px 0 0}
 .legend b{color:#3b6ea5;font-weight:600}
 table{border-collapse:collapse;width:100%;font-size:13px;font-family:system-ui,sans-serif}
@@ -40,33 +52,40 @@ td.dh{font-size:30px}
 td code{font-size:12px}
 .note{font-size:14px;color:#3d3832}
 .note li{margin:4px 0}
-#copied{color:var(--ochre);visibility:hidden}
+#copied{color:var(--rust);visibility:hidden}
 </style>
 </head>
 <body>
 <style>
-    /* Primary nav (Viewer / Recognizer) in the banner; Script / Sounds in the footer.
-       Dark styling for this light (cream) page. dir=ltr so order never flips. */
+    /* Primary nav (Viewer / Recognizer) in the gradient banner; Script / Sounds in the
+       footer. Shared styling with the other pages. dir=ltr so order never flips. */
     .pnav { display:inline-flex; gap:4px; }
-    .pnav a { color:#6b5e52; text-decoration:none; font-size:14px; padding:5px 12px; border-radius:999px; white-space:nowrap; font-family:system-ui,-apple-system,sans-serif; }
-    .pnav a:hover, .pnav a:focus-visible { background:rgba(0,0,0,.06); outline:none; }
-    .pnav a[aria-current="page"] { background:rgba(0,0,0,.08); color:#3a332e; font-weight:700; }
-    .pnav .pen { opacity:.6; font-size:13px; margin-left:4px; }
-    .pnav-row { max-width:900px; margin:0 auto 14px; display:flex; justify-content:flex-end; }
+    .pnav a { color:rgba(255,255,255,.85); text-decoration:none; font-size:14px; padding:5px 12px; border-radius:999px; white-space:nowrap; font-family:system-ui,-apple-system,sans-serif; }
+    .pnav a:hover, .pnav a:focus-visible { background:rgba(255,255,255,.14); outline:none; }
+    .pnav a[aria-current="page"] { background:rgba(255,255,255,.22); color:#fff; font-weight:700; }
+    .pnav .pen { opacity:.7; font-size:13px; margin-left:4px; }
+    .pnav-row { max-width:980px; margin:0 auto 10px; display:flex; justify-content:flex-end; }
     .fnav { text-align:center; font-size:14px; margin:28px 0 10px; font-family:system-ui,-apple-system,sans-serif; }
-    .fnav a { color:#a0674f; text-decoration:none; font-weight:600; }
+    .fnav a { color:var(--patina); text-decoration:none; font-weight:600; }
     .fnav a:hover { text-decoration:underline; }
-    .fnav a[aria-current="page"] { color:#3a332e; }
-    .fnav .pen { color:#8a7f73; font-size:13px; margin-left:3px; font-weight:400; }
+    .fnav a[aria-current="page"] { color:var(--ink); }
+    .fnav .pen { color:var(--muted); font-size:13px; margin-left:3px; font-weight:400; }
 </style>
+<header>
+    <div class="pnav-row">
+        <nav class="pnav" aria-label="Main" dir="ltr">
+            <a href="hakli-viewer.html">نقوش<span class="pen">Viewer</span></a>
+            <a href="index.html">التعرّف<span class="pen">Recognizer</span></a>
+        </nav>
+    </div>
+    <div class="hwrap">
+        <div>
+            <h1 class="ar">الخط الحكلي</h1>
+            <div class="sub-en">Hakli script — letters, keyboard &amp; font <span class="dh" style="font-size:22px;vertical-align:-3px">&#x10A80;&#x10A81;&#x10A82;&#x10A83;</span></div>
+        </div>
+    </div>
+</header>
 <main>
-<div class="pnav-row">
-    <nav class="pnav" aria-label="Main" dir="ltr">
-        <a href="hakli-viewer.html">نقوش<span class="pen">Viewer</span></a>
-        <a href="index.html">التعرّف<span class="pen">Recognizer</span></a>
-    </nav>
-</div>
-<h1>Dhofari Hakli <span class="dh" style="font-size:30px;vertical-align:-4px">&#x10A80;&#x10A81;&#x10A82;&#x10A83;</span></h1>
 <p class="sub">Dhofari Script 1a, v0.1. Letter forms are traced from the KMG 120-126 and KMD 28-31 abecedaries in Al-Jallad (2025), JEOL 49, Chart 1. Letters are encoded on the Old North Arabian block by sound value.</p>
 
 <h2>Type in transliteration</h2>
@@ -114,7 +133,7 @@ td code{font-size:12px}
 </main>
 <script>
 const L=[{"translit": "h", "glyph": "heh", "ona": "U+10A80", "also": [], "pua": "U+E000", "pua_kmd": "U+E020", "ch": "𐪀", "kmd": ""}, {"translit": "l", "glyph": "lam", "ona": "U+10A81", "also": [], "pua": "U+E001", "pua_kmd": "U+E021", "ch": "𐪁", "kmd": ""}, {"translit": "ḥ", "glyph": "hah", "ona": "U+10A82", "also": [], "pua": "U+E002", "pua_kmd": "U+E022", "ch": "𐪂", "kmd": ""}, {"translit": "m", "glyph": "meem", "ona": "U+10A83", "also": [], "pua": "U+E003", "pua_kmd": "U+E023", "ch": "𐪃", "kmd": ""}, {"translit": "q", "glyph": "qaf", "ona": "U+10A84", "also": [], "pua": "U+E004", "pua_kmd": "U+E024", "ch": "𐪄", "kmd": ""}, {"translit": "w", "glyph": "waw", "ona": "U+10A85", "also": [], "pua": "U+E005", "pua_kmd": "U+E025", "ch": "𐪅", "kmd": ""}, {"translit": "s²", "glyph": "es2", "ona": "U+10A86", "also": [], "pua": "U+E006", "pua_kmd": "U+E026", "ch": "𐪆", "kmd": ""}, {"translit": "r", "glyph": "reh", "ona": "U+10A87", "also": [], "pua": "U+E007", "pua_kmd": "U+E027", "ch": "𐪇", "kmd": ""}, {"translit": "b", "glyph": "beh", "ona": "U+10A88", "also": [], "pua": "U+E008", "pua_kmd": "U+E028", "ch": "𐪈", "kmd": ""}, {"translit": "t", "glyph": "teh", "ona": "U+10A89", "also": [], "pua": "U+E009", "pua_kmd": "U+E029", "ch": "𐪉", "kmd": ""}, {"translit": "s¹", "glyph": "es1", "ona": "U+10A8A", "also": [], "pua": "U+E00A", "pua_kmd": "U+E02A", "ch": "𐪊", "kmd": ""}, {"translit": "k", "glyph": "kaf", "ona": "U+10A8B", "also": [], "pua": "U+E00B", "pua_kmd": "U+E02B", "ch": "𐪋", "kmd": ""}, {"translit": "n", "glyph": "noon", "ona": "U+10A8C", "also": [], "pua": "U+E00C", "pua_kmd": "U+E02C", "ch": "𐪌", "kmd": ""}, {"translit": "ḫ", "glyph": "khah", "ona": "U+10A8D", "also": [], "pua": "U+E00D", "pua_kmd": null, "ch": "𐪍", "kmd": null}, {"translit": "f", "glyph": "feh", "ona": "U+10A90", "also": [], "pua": "U+E00E", "pua_kmd": null, "ch": "𐪐", "kmd": null}, {"translit": "ʾ", "glyph": "alef", "ona": "U+10A91", "also": [], "pua": "U+E00F", "pua_kmd": null, "ch": "𐪑", "kmd": null}, {"translit": "ʿ", "glyph": "ain", "ona": "U+10A92", "also": [], "pua": "U+E010", "pua_kmd": "U+E030", "ch": "𐪒", "kmd": ""}, {"translit": "ḍ", "glyph": "dad", "ona": "U+10A93", "also": [], "pua": "U+E011", "pua_kmd": "U+E031", "ch": "𐪓", "kmd": ""}, {"translit": "g", "glyph": "geem", "ona": "U+10A94", "also": [], "pua": "U+E012", "pua_kmd": "U+E032", "ch": "𐪔", "kmd": ""}, {"translit": "d", "glyph": "dal", "ona": "U+10A95", "also": [], "pua": "U+E013", "pua_kmd": "U+E033", "ch": "𐪕", "kmd": ""}, {"translit": "ġ", "glyph": "ghain", "ona": "U+10A96", "also": [], "pua": "U+E014", "pua_kmd": "U+E034", "ch": "𐪖", "kmd": ""}, {"translit": "ṭ", "glyph": "tah", "ona": "U+10A97", "also": [], "pua": "U+E015", "pua_kmd": "U+E035", "ch": "𐪗", "kmd": ""}, {"translit": "ḏ", "glyph": "thal", "ona": "U+10A99", "also": ["U+10A98"], "pua": "U+E016", "pua_kmd": "U+E036", "ch": "𐪙", "kmd": ""}, {"translit": "y", "glyph": "yeh", "ona": "U+10A9A", "also": [], "pua": "U+E017", "pua_kmd": "U+E037", "ch": "𐪚", "kmd": ""}, {"translit": "ṯ", "glyph": "theh", "ona": "U+10A9B", "also": ["U+10A8F"], "pua": "U+E018", "pua_kmd": "U+E038", "ch": "𐪛", "kmd": ""}, {"translit": "ẓ", "glyph": "zah", "ona": "U+10A9C", "also": ["U+10A8E"], "pua": "U+E019", "pua_kmd": "U+E039", "ch": "𐪜", "kmd": ""}], K={"h": "h", "l": "l", "ḥ": "ḥ", "H": "ḥ", "m": "m", "q": "q", "w": "w", "s²": "s²", "s2": "s²", "š": "s²", "r": "r", "b": "b", "t": "t", "s¹": "s¹", "s1": "s¹", "s": "s¹", "k": "k", "n": "n", "ḫ": "ḫ", "x": "ḫ", "kh": "ḫ", "f": "f", "ʾ": "ʾ", "'": "ʾ", "ʿ": "ʿ", "`": "ʿ", "c": "ʿ", "ḍ": "ḍ", "D": "ḍ", "g": "g", "d": "d", "ġ": "ġ", "G": "ġ", "gh": "ġ", "ṭ": "ṭ", "T": "ṭ", "ḏ": "ḏ", "z": "ḏ", "dh": "ḏ", "y": "y", "ṯ": "ṯ", "th": "ṯ", "s3": "ṯ", "s³": "ṯ", "ẓ": "ẓ", "Z": "ẓ", "ṣ": "ẓ", "S": "ẓ"};
-const byT=Object.fromEntries(L.map(l=>[l.translit,l]));
+let byT=Object.fromEntries(L.map(l=>[l.translit,l]));
 const keys=Object.keys(K).sort((a,b)=>b.length-a.length);
 const $=id=>document.getElementById(id);
 let kmd=false, rtl=true;
@@ -132,7 +151,7 @@ $("bCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("out").te
 // --- PNG export: draws the current text with the Dhofari font, so it looks right
 // in apps that don't have the font (Gmail, WhatsApp...). Canvas ignores ss01,
 // so KMD forms are drawn from their PUA codepoints (U+E020+) instead.
-const toKmd=Object.fromEntries(L.filter(l=>l.kmd).map(l=>[l.ch,l.kmd]));
+let toKmd=Object.fromEntries(L.filter(l=>l.kmd).map(l=>[l.ch,l.kmd]));
 async function makePng(){
  await document.fonts.load('64px "Dhofari Hakli"');
  let text=$("out").textContent;
@@ -175,17 +194,33 @@ $("bPng").onclick=async()=>{
  setTimeout(()=>URL.revokeObjectURL(a.href),4000);flash("Saved");
 };
 const g=$("grid"),t=$("tbl");
-L.forEach(l=>{
- const d=document.createElement("div");d.className="cell";
- d.setAttribute("role","button");d.setAttribute("tabindex","0");d.setAttribute("aria-label","Type "+l.translit);
- d.innerHTML=`<div class="g dh"><span>${l.ch}</span>${l.kmd?`<span class="alt">${l.kmd}</span>`:""}</div><div class="t">${l.translit}</div><div class="c">${l.ona}</div>`;
- d.onclick=()=>{const i=$("in");i.value+=l.translit;render()};
- d.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "||e.key==="Spacebar"){e.preventDefault();d.click();}});
- g.appendChild(d);
- const r=document.createElement("tr");
- r.innerHTML=`<td style="font-size:17px">${l.translit}</td><td class="dh">${l.ch}</td><td><code>${l.ona}</code></td><td><code>${l.also.join(", ")||"—"}</code></td><td><code>${l.pua}</code></td><td><code>${l.pua_kmd||"—"}</code></td>`;
- t.appendChild(r)});
-render();
+// The glyph chart (Hakli_glyphs.JSON) is the source of truth for which letters
+// exist and their Arabic; L supplies the local typography (Hakli font char, KMD,
+// PUA, Old North Arabian) keyed by transliteration, which the chart doesn't store.
+function rebuild(list){
+ byT=Object.fromEntries(list.map(l=>[l.translit,l]));
+ toKmd=Object.fromEntries(list.filter(l=>l.kmd).map(l=>[l.ch,l.kmd]));
+ g.innerHTML="";t.innerHTML="";
+ list.forEach(l=>{
+  const d=document.createElement("div");d.className="cell";
+  d.setAttribute("role","button");d.setAttribute("tabindex","0");d.setAttribute("aria-label","Type "+l.translit);
+  d.innerHTML=`<div class="g dh"><span>${l.ch||""}</span>${l.kmd?`<span class="alt">${l.kmd}</span>`:""}</div><div class="t">${l.translit}</div><div class="ar" translate="no">${l.arabic||l.ona||""}</div>`;
+  d.onclick=()=>{const i=$("in");i.value+=l.translit;render()};
+  d.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "||e.key==="Spacebar"){e.preventDefault();d.click();}});
+  g.appendChild(d);
+  const r=document.createElement("tr");
+  r.innerHTML=`<td style="font-size:17px">${l.translit}${l.arabic?` <span style="color:var(--muted)" translate="no">${l.arabic}</span>`:""}</td><td class="dh">${l.ch||""}</td><td><code>${l.ona||"—"}</code></td><td><code>${(l.also||[]).join(", ")||"—"}</code></td><td><code>${l.pua||"—"}</code></td><td><code>${l.pua_kmd||"—"}</code></td>`;
+  t.appendChild(r);
+ });
+ render();
+}
+rebuild(L);  // instant render from embedded typography defaults
+// Upgrade from the chart: it drives the letter set + Arabic; typography merged by translit
+fetch("Hakli_glyphs.JSON",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
+ const arr=d.glyphs||d;const byName=Object.fromEntries(L.map(l=>[l.translit,l]));
+ const merged=arr.filter(x=>byName[x.name]).map(x=>({...byName[x.name],arabic:x.arabic,id:x.id}));
+ if(merged.length>=20) rebuild(merged);
+}).catch(()=>{});
 </script>
 </body>
 </html>
