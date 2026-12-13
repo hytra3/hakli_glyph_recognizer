@@ -478,3 +478,71 @@ functions.http('hideGlyphSound', async (req, res) => {
     return res.status(code).json({ error: (e && e.msg) || 'Server error' });
   }
 });
+
+// ============================================================================
+// auditLog (curator only) — the full provenance + moderation picture.
+// Unlike the public list endpoints, this returns EVERY entry (hidden included,
+// revisions NOT collapsed) with who-did-what: owner/contributor identity and
+// the moderation trail. Kept separate so the public endpoints never leak
+// emails / uids. Orders by createdAt only — no composite index needed.
+// ============================================================================
+functions.http('auditLog', async (req, res) => {
+  setCors(req, res);
+  if (req.method === 'OPTIONS') return res.status(204).send('');
+  try {
+    const user = await verifyUser(req);
+    if (!isCurator(user)) return res.status(403).json({ error: 'Not a curator' });
+
+    const [insRows] = await datastore.runQuery(
+      datastore.createQuery(KIND).order('createdAt', { descending: true }).limit(2000));
+    const inscriptions = insRows.map((r) => ({
+      id: r[datastore.KEY].name,
+      title: r.title || 'Untitled',
+      ownerName: r.ownerName || '',
+      ownerEmail: r.ownerEmail || '',
+      ownerProvider: r.ownerProvider || '',
+      status: r.status || (r.visibility === 'published' ? 'final' : (r.visibility || 'draft')),
+      hidden: r.hidden === true,
+      hasAudio: !!r.hasAudio,
+      glyphCount: (typeof r.glyphCount === 'number') ? r.glyphCount : undefined,
+      blobUrl: r.blobUrl || '',
+      createdAt: r.createdAt,
+      updatedAt: r.updatedAt || r.createdAt,
+      updatedByName: r.updatedByName || '',
+      updatedByUid: r.updatedByUid || ''
+    }));
+
+    const [sndRows] = await datastore.runQuery(
+      datastore.createQuery(SOUND_KIND).order('createdAt', { descending: true }).limit(5000));
+    const sounds = sndRows.map((r) => ({
+      id: r[datastore.KEY].name,
+      glyphId: r.glyphId || '',
+      glyphName: r.glyphName || '',
+      speaker: r.speaker || '',
+      voice: r.voice || '',
+      contributorName: r.contributorName || '',
+      contributorEmail: r.contributorEmail || '',
+      contributorProvider: r.contributorProvider || '',
+      hidden: r.hidden === true,
+      url: r.url || '',
+      createdAt: r.createdAt
+    }));
+
+    res.set('Cache-Control', 'no-store');
+    return res.status(200).json({
+      curator: user.name,
+      counts: {
+        inscriptions: inscriptions.length,
+        inscriptionsHidden: inscriptions.filter((x) => x.hidden).length,
+        sounds: sounds.length,
+        soundsHidden: sounds.filter((x) => x.hidden).length
+      },
+      inscriptions,
+      sounds
+    });
+  } catch (e) {
+    const code = Number.isInteger(e && e.code) ? e.code : 500;
+    if (code === 500) console.error('auditLog error:', e);
+    return res.status(code).json({ error: (e && e.msg) || 'Server error' });
+  }
+});

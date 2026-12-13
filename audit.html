@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>سجل الإشراف · Curator audit</title>
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <style>
+        :root {
+            --purple:#5d4e6d; --patina:#6b8e7f; --ochre:#b8956a; --rust:#a0674f;
+            --sand:#f7f3ed; --sand-deep:#efe8dc; --ink:#3a332e; --muted:#8a7f73;
+            --card:#fff; --shadow:0 2px 10px rgba(58,51,46,.08); --radius:14px;
+        }
+        * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+        html,body { margin:0; padding:0; }
+        body { font-family:"Noto Naskh Arabic","Segoe UI",system-ui,-apple-system,sans-serif;
+            background:var(--sand); color:var(--ink); font-size:16px; line-height:1.6; min-height:100vh; }
+        .ar { font-family:"Traditional Arabic","Scheherazade New","Noto Naskh Arabic",serif; }
+        .en { font-family:"Segoe UI",system-ui,sans-serif; direction:ltr; unicode-bidi:isolate; }
+        .en-muted { color:var(--muted); font-size:.82em; }
+        header { background:linear-gradient(135deg,var(--purple),var(--patina) 140%); color:#fff;
+            padding:16px; box-shadow:var(--shadow); position:sticky; top:0; z-index:20; }
+        .hwrap { max-width:1200px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+        header h1 { margin:0; font-size:1.35rem; }
+        header .sub { font-size:.85rem; color:rgba(255,255,255,.85); }
+        .pnav { display:flex; gap:14px; align-items:center; }
+        .pnav a { color:rgba(255,255,255,.85); text-decoration:none; font-size:14px; }
+        .pnav a:hover { color:#fff; text-decoration:underline; }
+        main { max-width:1200px; margin:0 auto; padding:18px 16px 60px; }
+        .btn { border:0; border-radius:30px; padding:9px 18px; font-size:.95rem; font-weight:600;
+            cursor:pointer; min-height:40px; display:inline-flex; align-items:center; gap:8px; }
+        .btn:focus-visible, a:focus-visible, input:focus-visible {
+            outline:3px solid var(--ochre); outline-offset:2px; }
+        .btn-light { background:#fff; color:var(--purple); }
+        .btn-rust { background:var(--rust); color:#fff; }
+        .btn-ghost { background:var(--sand-deep); color:var(--ink); }
+        .btn-sm { padding:4px 12px; min-height:30px; font-size:.8rem; }
+        .btn:disabled { opacity:.5; cursor:not-allowed; }
+        .panel { background:var(--card); border:1px solid var(--sand-deep); border-radius:var(--radius);
+            box-shadow:var(--shadow); padding:16px; margin-bottom:18px; }
+        h2 { color:var(--rust); font-size:1.1rem; margin:22px 0 10px; }
+        .controls { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+        .search { flex:1; min-width:200px; border:1px solid var(--sand-deep); border-radius:12px;
+            padding:10px 14px; font-size:1rem; color:var(--ink); }
+        .chk { display:flex; align-items:center; gap:6px; font-size:.9rem; color:var(--muted); cursor:pointer; }
+        .counts { display:flex; gap:16px; flex-wrap:wrap; font-size:.9rem; color:var(--muted); margin-bottom:6px; }
+        .counts b { color:var(--ink); }
+        .tscroll { overflow-x:auto; border:1px solid var(--sand-deep); border-radius:var(--radius); background:var(--card); }
+        table { border-collapse:collapse; width:100%; min-width:720px; direction:ltr; text-align:left; }
+        th, td { padding:9px 12px; border-bottom:1px solid var(--sand-deep); font-size:.85rem; vertical-align:top; }
+        th { background:var(--sand-deep); color:var(--ink); font-weight:700; position:sticky; top:0; white-space:nowrap; }
+        tr.hidden-row td { background:#fbece8; color:var(--muted); }
+        .who { font-size:.8rem; }
+        .who .em { color:var(--muted); display:block; font-size:.92em; }
+        .badge { display:inline-block; padding:2px 8px; border-radius:20px; font-size:.72rem; font-weight:700; }
+        .b-hidden { background:var(--rust); color:#fff; }
+        .b-final { background:var(--patina); color:#fff; }
+        .b-review { background:var(--ochre); color:#fff; }
+        .b-draft { background:var(--sand-deep); color:var(--muted); }
+        .b-prov { background:var(--sand-deep); color:var(--ink); }
+        .mono { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.8rem; }
+        .state { text-align:center; color:var(--muted); padding:28px 12px; }
+        .err { color:var(--rust); }
+        .hidden { display:none !important; }
+        a.link { color:var(--rust); }
+        footer { max-width:1200px; margin:0 auto; padding:18px 16px 40px; color:var(--muted); font-size:.85rem; }
+        .fnav { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:6px; }
+        .fnav a { color:var(--muted); text-decoration:none; }
+        .fnav a:hover { color:var(--rust); text-decoration:underline; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="hwrap">
+            <nav class="pnav" aria-label="Apps" dir="ltr">
+                <a href="hakli-viewer.html">Viewer</a>
+                <a href="index.html">Recognizer</a>
+            </nav>
+            <div id="auth"></div>
+        </div>
+        <div class="hwrap" style="margin-top:8px">
+            <div>
+                <h1 class="ar">سجل الإشراف <span class="en" style="font-weight:400;font-size:1rem;opacity:.9">Curator audit</span></h1>
+                <div class="sub en">Provenance &amp; moderation across the community archive</div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div id="signin-note" class="panel">
+            <span class="ar">سجّل الدخول كمشرف لعرض السجل.</span>
+            <span class="en-muted en">Sign in as a curator to view the audit log.</span>
+        </div>
+
+        <div id="not-curator" class="panel hidden">
+            <span class="ar">أنت مسجّل الدخول، لكن هذا الحساب ليس مشرفًا.</span>
+            <span class="en-muted en">You're signed in, but this account isn't a curator.</span>
+        </div>
+
+        <div id="content" class="hidden">
+            <div class="controls">
+                <input id="search" class="search en" type="search" placeholder="Filter by title, name, email, glyph…">
+                <label class="chk"><input id="hidden-only" type="checkbox"> <span class="en">Hidden only</span></label>
+                <button id="refresh" class="btn btn-ghost btn-sm">↻ <span class="en">Refresh</span></button>
+            </div>
+            <div id="counts" class="counts"></div>
+
+            <h2 class="en">Inscriptions</h2>
+            <div class="tscroll"><table id="ins-table"><thead><tr>
+                <th>Title</th><th>Owner</th><th>Provider</th><th>Status</th>
+                <th>Audio</th><th>Glyphs</th><th>Created</th><th>Last moderation</th><th></th>
+            </tr></thead><tbody id="ins-body"></tbody></table></div>
+
+            <h2 class="en">Glyph sounds</h2>
+            <div class="tscroll"><table id="snd-table"><thead><tr>
+                <th>Glyph</th><th>Speaker</th><th>Voice</th><th>Contributor</th>
+                <th>Provider</th><th>Created</th><th></th>
+            </tr></thead><tbody id="snd-body"></tbody></table></div>
+        </div>
+
+        <div id="loading" class="state hidden"><span class="ar">جارِ التحميل…</span> <span class="en">Loading…</span></div>
+        <div id="error" class="state err hidden"></div>
+    </main>
+
+    <footer>
+        <nav class="fnav" aria-label="Reference" dir="ltr">
+            <a href="index.html">Recognizer</a>
+            <a href="hakli-viewer.html">Viewer</a>
+            <a href="record.html">Record</a>
+            <a href="script.html">Script</a>
+        </nav>
+        <div class="en-muted en" id="ver"></div>
+    </footer>
+
+    <!-- Firebase Authentication (loads the Firebase SDK itself at runtime) -->
+    <script src="src/auth/firebase-auth.js?v=261212c"></script>
+    <script>
+    (function () {
+        'use strict';
+        var VERSION = 'v261212d';
+        var FN = 'https://us-central1-tawkin-blue.cloudfunctions.net';
+
+        var signedIn = false, userEmail = null, userName = null;
+        var data = null;             // { inscriptions, sounds, counts, curator }
+        var q = '', hiddenOnly = false;
+
+        var authEl = document.getElementById('auth');
+        var signinNote = document.getElementById('signin-note');
+        var notCurator = document.getElementById('not-curator');
+        var content = document.getElementById('content');
+        var loading = document.getElementById('loading');
+        var errorEl = document.getElementById('error');
+        document.getElementById('ver').textContent = 'audit ' + VERSION;
+
+        function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+        function show(el){ el.classList.remove('hidden'); }
+        function hide(el){ el.classList.add('hidden'); }
+
+        function prov(p){
+            var map = { 'google.com':'Google', google:'Google', phone:'Phone',
+                'apple.com':'Apple', apple:'Apple', password:'Email', 'google-legacy':'Google (legacy)' };
+            return map[p] || p || '—';
+        }
+        function dt(v){
+            if (!v) return '—';
+            try { var d = new Date(v);
+                return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+            } catch(e){ return String(v); }
+        }
+        function statusBadge(s){
+            var c = s==='final'?'b-final':(s==='review'?'b-review':'b-draft');
+            return '<span class="badge '+c+'">'+esc(s||'draft')+'</span>';
+        }
+        function who(name, email){
+            var h = '<span class="who">'+esc(name||'—');
+            if (email) h += '<span class="em">'+esc(email)+'</span>';
+            return h + '</span>';
+        }
+
+        // ---- auth ----
+        function renderAuth(){
+            if (signedIn){
+                authEl.innerHTML = '<span class="en" style="font-size:.9rem">'+esc(userEmail||userName||'')+'</span> '
+                    + '<button class="btn btn-light btn-sm" id="signout-btn">Sign out</button>';
+                document.getElementById('signout-btn').onclick = function(){ if (typeof HakliAuth!=='undefined') HakliAuth.signOut(); };
+            } else {
+                authEl.innerHTML = '<button class="btn btn-light btn-sm" id="signin-btn">🔑 <span class="ar">تسجيل الدخول</span> <span class="en-muted en">Sign in</span></button>';
+                document.getElementById('signin-btn').onclick = function(){ if (typeof HakliAuth!=='undefined') HakliAuth.openSignInModal(); };
+            }
+        }
+        function applyAuthState(){
+            renderAuth();
+            if (!signedIn){
+                show(signinNote); hide(notCurator); hide(content); hide(loading); hide(errorEl);
+                data = null;
+                return;
+            }
+            hide(signinNote);
+            load();
+        }
+
+        // ---- data ----
+        async function load(){
+            hide(notCurator); hide(content); hide(errorEl); show(loading);
+            try {
+                var idt = await HakliAuth.getIdToken();
+                var r = await fetch(FN+'/auditLog', { headers: { Authorization: 'Bearer ' + idt } });
+                if (r.status === 403){ hide(loading); show(notCurator); return; }
+                if (!r.ok){ throw new Error('HTTP ' + r.status); }
+                data = await r.json();
+                hide(loading); show(content);
+                render();
+            } catch(e){
+                hide(loading);
+                errorEl.textContent = 'Could not load the audit log: ' + e.message
+                    + ' — is the auditLog function deployed?';
+                show(errorEl);
+            }
+        }
+
+        function matches(hay){
+            if (!q) return true;
+            return hay.toLowerCase().indexOf(q) !== -1;
+        }
+
+        function render(){
+            if (!data) return;
+            var c = data.counts || {};
+            document.getElementById('counts').innerHTML =
+                'Inscriptions: <b>'+(c.inscriptions||0)+'</b> ('+(c.inscriptionsHidden||0)+' hidden) · ' +
+                'Sounds: <b>'+(c.sounds||0)+'</b> ('+(c.soundsHidden||0)+' hidden)' +
+                (data.curator ? ' · curator: <b>'+esc(data.curator)+'</b>' : '');
+
+            // Inscriptions
+            var ib = document.getElementById('ins-body'); ib.innerHTML = '';
+            (data.inscriptions||[]).forEach(function(it){
+                if (hiddenOnly && !it.hidden) return;
+                var hay = [it.title, it.ownerName, it.ownerEmail, it.ownerProvider, it.status, it.updatedByName].join(' ');
+                if (!matches(hay)) return;
+                var tr = document.createElement('tr');
+                if (it.hidden) tr.className = 'hidden-row';
+                var mod = it.updatedByName ? (esc(it.updatedByName)+'<span class="em">'+dt(it.updatedAt)+'</span>') : '<span class="en-muted">—</span>';
+                tr.innerHTML =
+                    '<td>'+esc(it.title)+(it.hidden?' <span class="badge b-hidden">hidden</span>':'')+'</td>'+
+                    '<td>'+who(it.ownerName, it.ownerEmail)+'</td>'+
+                    '<td><span class="badge b-prov">'+esc(prov(it.ownerProvider))+'</span></td>'+
+                    '<td>'+statusBadge(it.status)+'</td>'+
+                    '<td>'+(it.hasAudio?'🔊':'—')+'</td>'+
+                    '<td>'+(it.glyphCount==null?'—':it.glyphCount)+'</td>'+
+                    '<td class="en">'+dt(it.createdAt)+'</td>'+
+                    '<td class="who">'+mod+'</td>'+
+                    '<td></td>';
+                var actTd = tr.lastChild;
+                // Hide / unhide (setHidden supports both directions).
+                var hb = document.createElement('button');
+                hb.className = 'btn btn-sm ' + (it.hidden ? 'btn-ghost' : 'btn-rust');
+                hb.textContent = it.hidden ? 'Unhide' : 'Hide';
+                hb.onclick = function(){ toggleHidden(it, hb); };
+                actTd.appendChild(hb);
+                if (it.blobUrl){
+                    var a = document.createElement('a');
+                    a.className = 'link en'; a.href = it.blobUrl; a.target = '_blank'; a.rel = 'noopener';
+                    a.textContent = ' .hki'; a.style.marginInlineStart = '8px';
+                    actTd.appendChild(a);
+                }
+                ib.appendChild(tr);
+            });
+            if (!ib.children.length) ib.innerHTML = '<tr><td colspan="9" class="state en">No matching inscriptions.</td></tr>';
+
+            // Glyph sounds
+            var sb = document.getElementById('snd-body'); sb.innerHTML = '';
+            (data.sounds||[]).forEach(function(s){
+                if (hiddenOnly && !s.hidden) return;
+                var hay = [s.glyphName, s.glyphId, s.speaker, s.voice, s.contributorName, s.contributorEmail].join(' ');
+                if (!matches(hay)) return;
+                var tr = document.createElement('tr');
+                if (s.hidden) tr.className = 'hidden-row';
+                var glyph = (s.glyphName? esc(s.glyphName)+' ' : '') + '<span class="mono">'+esc(s.glyphId)+'</span>'
+                    + (s.hidden?' <span class="badge b-hidden">hidden</span>':'');
+                tr.innerHTML =
+                    '<td>'+glyph+'</td>'+
+                    '<td>'+esc(s.speaker||'—')+'</td>'+
+                    '<td>'+esc(s.voice||'—')+'</td>'+
+                    '<td>'+who(s.contributorName, s.contributorEmail)+'</td>'+
+                    '<td><span class="badge b-prov">'+esc(prov(s.contributorProvider))+'</span></td>'+
+                    '<td class="en">'+dt(s.createdAt)+'</td>'+
+                    '<td></td>';
+                if (s.url){
+                    var pa = document.createElement('button');
+                    pa.className = 'btn btn-sm btn-ghost'; pa.textContent = '▶';
+                    pa.title = 'Play'; pa.onclick = function(){ try{ new Audio(s.url).play(); }catch(e){} };
+                    tr.lastChild.appendChild(pa);
+                }
+                sb.appendChild(tr);
+            });
+            if (!sb.children.length) sb.innerHTML = '<tr><td colspan="7" class="state en">No matching recordings.</td></tr>';
+        }
+
+        async function toggleHidden(it, btn){
+            btn.disabled = true;
+            try {
+                var idt = await HakliAuth.getIdToken();
+                var r = await fetch(FN+'/setHidden', {
+                    method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+idt},
+                    body: JSON.stringify({ id: it.id, hidden: !it.hidden })
+                });
+                if (!r.ok){ var t = await r.text(); throw new Error(r.status + ' ' + t.slice(0,80)); }
+                var resp = await r.json();
+                it.hidden = resp.hidden;
+                // reflect the moderation we just performed
+                it.updatedByName = (data && data.curator) || userName || 'You';
+                it.updatedAt = new Date().toISOString();
+                if (data.counts) data.counts.inscriptionsHidden = (data.inscriptions||[]).filter(function(x){return x.hidden;}).length;
+                render();
+            } catch(e){
+                btn.disabled = false;
+                errorEl.textContent = 'Action failed: ' + e.message; show(errorEl);
+            }
+        }
+
+        // ---- wire controls ----
+        document.getElementById('search').addEventListener('input', function(e){ q = (e.target.value||'').trim().toLowerCase(); render(); });
+        document.getElementById('hidden-only').addEventListener('change', function(e){ hiddenOnly = !!e.target.checked; render(); });
+        document.getElementById('refresh').addEventListener('click', function(){ if (signedIn) load(); });
+
+        // ---- auth state ----
+        if (typeof HakliAuth !== 'undefined') {
+            HakliAuth.onChange(function(user){
+                signedIn  = !!user;
+                userEmail = user ? (user.email || null) : null;
+                userName  = user ? (user.displayName || user.email || user.phoneNumber || 'Contributor') : null;
+                applyAuthState();
+            });
+        }
+
+        (async function init(){
+            renderAuth();
+            if (typeof HakliAuth !== 'undefined') await HakliAuth.init();
+            else { signinNote.textContent = 'Sign-in unavailable.'; }
+        })();
+    })();
+    </script>
+</body>
+</html>
