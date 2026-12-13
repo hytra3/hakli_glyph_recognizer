@@ -23,6 +23,8 @@
 const functions = require('@google-cloud/functions-framework');
 const { Datastore } = require('@google-cloud/datastore');
 const { Storage } = require('@google-cloud/storage');
+const admin = require('firebase-admin');
+admin.initializeApp();
 
 // ---- Config (overridable via deploy-time env vars) -------------------------
 const BUCKET = process.env.BUCKET || 'hakli-archive-tawkin-blue';
@@ -31,6 +33,13 @@ const CLIENT_ID = process.env.CLIENT_ID ||
   '533670139668-51vdk21n97p2e9lgubfvmdsnqu3ie2jr.apps.googleusercontent.com';
 const CURATORS = (process.env.CURATOR_EMAILS || 'marty@heaton.biz')
   .split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+// Curators can also be identified by Firebase uid (for phone-only accounts with no email).
+const CURATOR_UIDS = (process.env.CURATOR_UIDS || '')
+  .split(',').map((s) => s.trim()).filter(Boolean);
+function isCurator(user) {
+  return !!((user.email && CURATORS.includes(user.email)) ||
+            (user.uid && CURATOR_UIDS.includes(user.uid)));
+}
 const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS ||
   'https://hudhud.dev,https://hytra3.github.io,http://localhost,http://localhost:8080')
   .split(',').map((s) => s.trim()).filter(Boolean);
@@ -60,17 +69,37 @@ function setCors(req, res) {
   res.set('Access-Control-Max-Age', '3600');
 }
 
-// Verify the caller's Google OAuth access token by asking Google who it belongs
-// to. Identity-only (openid/email/profile) — no Drive scope, so no "unsafe"
-// consent screen. Returns { email, name }. Throws { code, msg }.
+// Verify the caller. Preferred path: a Firebase ID token (Google / Apple / Phone,
+// all unified by Firebase Auth), verified with firebase-admin. Fallback path (for
+// pre-migration clients): a legacy Google OAuth access token checked against
+// Google's userinfo endpoint. Returns { uid, email, name, phone, provider } so
+// every write can be attributed to a stable id regardless of sign-in method.
+// Throws { code, msg }.
 async function verifyUser(req) {
   const auth = req.headers.authorization || '';
   const m = auth.match(/^Bearer\s+(.+)$/i);
   if (!m) throw { code: 401, msg: 'Missing bearer token' };
+  const token = m[1].trim();
+
+  // 1) Firebase ID token — the path all providers use going forward.
+  try {
+    const dec = await admin.auth().verifyIdToken(token);
+    const provider = (dec.firebase && dec.firebase.sign_in_provider) || 'firebase';
+    const email = dec.email ? String(dec.email).toLowerCase() : '';
+    return {
+      uid: dec.uid,
+      email,
+      name: dec.name || email || dec.phone_number || 'Contributor',
+      phone: dec.phone_number || '',
+      provider
+    };
+  } catch (e) { /* not a Firebase token — try the legacy Google path */ }
+
+  // 2) Legacy Google OAuth access token (pre-Firebase clients).
   let info;
   try {
     const resp = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-      headers: { Authorization: `Bearer ${m[1].trim()}` }
+      headers: { Authorization: `Bearer ${token}` }
     });
     if (!resp.ok) throw new Error('userinfo ' + resp.status);
     info = await resp.json();
@@ -80,7 +109,13 @@ async function verifyUser(req) {
   if (!info || !info.email || info.email_verified === false) {
     throw { code: 401, msg: 'Unverified identity' };
   }
-  return { email: String(info.email).toLowerCase(), name: info.name || info.email };
+  return {
+    uid: 'google:' + (info.sub || info.email),
+    email: String(info.email).toLowerCase(),
+    name: info.name || info.email,
+    phone: '',
+    provider: 'google-legacy'
+  };
 }
 
 function newId() {
@@ -139,6 +174,8 @@ functions.http('submitInscription', async (req, res) => {
       key: datastore.key([KIND, id]),
       data: [
         { name: 'title', value: str(body.title || hki.inscriptionTitle || 'Untitled', 200) },
+        { name: 'ownerUid', value: user.uid },
+        { name: 'ownerProvider', value: user.provider },
         { name: 'ownerEmail', value: user.email },
         { name: 'ownerName', value: str(user.name, 120) },
         { name: 'anchorProvenance', value: str(body.provenance || hki.inscriptionSource || '', 500), excludeFromIndexes: true },
@@ -210,7 +247,7 @@ functions.http('setHidden', async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   try {
     const user = await verifyUser(req);
-    if (!CURATORS.includes(user.email)) {
+    if (!isCurator(user)) {
       return res.status(403).json({ error: 'Not a curator' });
     }
     const body = req.body || {};
@@ -224,6 +261,8 @@ functions.http('setHidden', async (req, res) => {
     delete data[datastore.KEY];
     data.hidden = body.hidden !== false; // default: hide
     data.updatedAt = new Date();
+    data.updatedByUid = user.uid;
+    data.updatedByName = str(user.name, 120);
     await datastore.save({ key, data });
 
     return res.status(200).json({ id: String(body.id), hidden: data.hidden });
@@ -251,8 +290,8 @@ functions.http('setStatus', async (req, res) => {
     const [entity] = await datastore.get(key);
     if (!entity) return res.status(404).json({ error: 'Not found' });
 
-    const isOwner = entity.ownerEmail && String(entity.ownerEmail).toLowerCase() === user.email;
-    if (!isOwner && !CURATORS.includes(user.email)) {
+    const isOwner = (entity.ownerUid && entity.ownerUid === user.uid) || (!!user.email && entity.ownerEmail && String(entity.ownerEmail).toLowerCase() === user.email);
+    if (!isOwner && !isCurator(user)) {
       return res.status(403).json({ error: 'Only the owner or a curator can change status' });
     }
 
@@ -260,6 +299,8 @@ functions.http('setStatus', async (req, res) => {
     delete data[datastore.KEY];
     data.status = body.status;
     data.updatedAt = new Date();
+    data.updatedByUid = user.uid;
+    data.updatedByName = str(user.name, 120);
     await datastore.save({ key, data });
 
     return res.status(200).json({ id: String(body.id), status: body.status });
@@ -287,8 +328,8 @@ functions.http('restrictAudio', async (req, res) => {
     const key = datastore.key([KIND, String(body.id)]);
     const [entity] = await datastore.get(key);
     if (!entity) return res.status(404).json({ error: 'Not found' });
-    const isOwner = entity.ownerEmail && String(entity.ownerEmail).toLowerCase() === user.email;
-    if (!isOwner && !CURATORS.includes(user.email)) {
+    const isOwner = (entity.ownerUid && entity.ownerUid === user.uid) || (!!user.email && entity.ownerEmail && String(entity.ownerEmail).toLowerCase() === user.email);
+    if (!isOwner && !isCurator(user)) {
       return res.status(403).json({ error: 'Only the owner or a curator can restrict audio' });
     }
 
@@ -310,6 +351,8 @@ functions.http('restrictAudio', async (req, res) => {
     delete data[datastore.KEY];
     data.hasAudio = false;
     data.updatedAt = new Date();
+    data.updatedByUid = user.uid;
+    data.updatedByName = str(user.name, 120);
     await datastore.save({ key, data });
 
     return res.status(200).json({ id: String(body.id), audioRemoved: had });
@@ -363,6 +406,8 @@ functions.http('submitGlyphSound', async (req, res) => {
         { name: 'glyphName', value: str(body.glyphName || '', 80) },
         { name: 'speaker', value: str(body.speaker || '', 80) },
         { name: 'voice', value: str(body.voice || '', 24) },
+        { name: 'contributorUid', value: user.uid },
+        { name: 'contributorProvider', value: user.provider },
         { name: 'contributorEmail', value: user.email },
         { name: 'contributorName', value: str(user.name, 120) },
         { name: 'url', value: url, excludeFromIndexes: true },
@@ -417,7 +462,7 @@ functions.http('hideGlyphSound', async (req, res) => {
     if (!entity) return res.status(404).json({ error: 'Not found' });
 
     const isOwner = entity.contributorEmail && String(entity.contributorEmail).toLowerCase() === user.email;
-    if (!isOwner && !CURATORS.includes(user.email)) {
+    if (!isOwner && !isCurator(user)) {
       return res.status(403).json({ error: 'Only the contributor or a curator can remove a recording' });
     }
 
