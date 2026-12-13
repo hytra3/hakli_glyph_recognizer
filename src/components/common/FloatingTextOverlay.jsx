@@ -17,6 +17,7 @@ const FloatingTextOverlay = ({
     translationArabic = '',
     transcriptionScript,
     onTranscriptionScriptChange,
+    tabRequest = null,          // { tab, n } — parent asks to show a tab (n changes per request)
     onClose,
 }) => {
     const { useState, useEffect, useRef, useCallback } = React;
@@ -38,6 +39,11 @@ const FloatingTextOverlay = ({
     const [tab, setTab] = useState(saved.tab || 'transcription');      // transcription | english | arabic
     const [bgOpacity, setBgOpacity] = useState(saved.bgOpacity ?? 0.75); // panel background alpha
     const [scale, setScale] = useState(saved.scale ?? 1);
+
+    // Switch tab when a pop-out button asks for one (also when already open).
+    useEffect(() => {
+        if (tabRequest?.tab) setTab(tabRequest.tab);
+    }, [tabRequest?.n]);
 
     // Keep the panel on-screen (also after window resizes).
     const clamp = useCallback((b) => {

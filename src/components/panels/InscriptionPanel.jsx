@@ -22,6 +22,7 @@ const InscriptionPanel = ({
     onInterpretationsChange = () => {},
     isCollapsed,
     onToggleCollapse,
+    onPopOut = null,          // (tab: 'english' | 'arabic') => void — opens floating overlay (desktop)
     className = ''
 }) => {
     const { useState } = React;
@@ -42,6 +43,16 @@ const InscriptionPanel = ({
             badge={inscriptionComplete ? '✅' : null}
             className={`bg-[#f0f5f3] border-2 border-patina ${className}`}
             headerClassName="bg-[#e5ede9]"
+            actions={onPopOut && (
+                <button
+                    type="button"
+                    onClick={() => onPopOut(activeTab)}
+                    className="hidden lg:inline-block px-2 py-1 text-xs rounded bg-white text-patina border border-patina hover:bg-[#e5ede9]"
+                    title="Pop out a draggable copy of the translation to lay over the inscription"
+                >
+                    ⧉ Pop out
+                </button>
+            )}
         >
             <div className="space-y-4">
                 {/* Inscription Title */}
