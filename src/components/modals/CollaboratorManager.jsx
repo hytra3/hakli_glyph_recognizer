@@ -26,7 +26,7 @@ const CollaboratorManager = ({
         if (thumbnails[fileId]) return;
         
         try {
-            const hkiData = await DriveSync.loadHki(fileId);
+            const hkiData = await ArchiveSync.loadHki(fileId);
             const thumbSrc = hkiData.displayImage || hkiData.image || 
                             hkiData.images?.preprocessed || hkiData.images?.original;
             if (thumbSrc) {
@@ -41,8 +41,8 @@ const CollaboratorManager = ({
     const loadProfile = useCallback(async () => {
         setLoading(true);
         try {
-            if (typeof DriveSync !== 'undefined') {
-                const profile = await DriveSync.loadProfile(currentUserEmail);
+            if (typeof ArchiveSync !== 'undefined') {
+                const profile = await ArchiveSync.loadProfile(currentUserEmail);
                 setCollaborators(profile?.collaborators || []);
                 setPendingRequests(profile?.pendingRequests || []);
                 
@@ -95,7 +95,7 @@ const CollaboratorManager = ({
         
         // Save to profile
         try {
-            await DriveSync.saveProfile(currentUserEmail, {
+            await ArchiveSync.saveProfile(currentUserEmail, {
                 collaborators: updated,
                 pendingRequests
             });
@@ -119,7 +119,7 @@ const CollaboratorManager = ({
         setItemSharing(updatedSharing);
         
         try {
-            await DriveSync.saveProfile(currentUserEmail, {
+            await ArchiveSync.saveProfile(currentUserEmail, {
                 collaborators: updated,
                 pendingRequests
             });
@@ -174,7 +174,7 @@ const CollaboratorManager = ({
             for (const item of myItems) {
                 const newCollaborators = itemSharing[item.id] || [];
                 if (JSON.stringify(newCollaborators.sort()) !== JSON.stringify((item.collaborators || []).sort())) {
-                    await DriveSync.updateHkiCollaborators(item.id, newCollaborators);
+                    await ArchiveSync.updateHkiCollaborators(item.id, newCollaborators);
                 }
             }
             

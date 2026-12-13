@@ -190,7 +190,9 @@
     <script src="src/storage/cache.js"></script>
     <script src="src/storage/corrections.js"></script>
     <script src="src/storage/change-tracker.js"></script>
-    <script src="src/storage/archive-sync.js?v=261212b"></script>
+    <!-- Firebase Authentication (loads the Firebase SDK itself at runtime). Must precede archive-sync. -->
+    <script src="src/auth/firebase-auth.js?v=261212c"></script>
+    <script src="src/storage/archive-sync.js?v=261212c"></script>
     <script src="src/storage/access-control.js"></script>
     <script src="src/storage/sync-manager.js"></script>
     <script src="src/storage/local-autosave.js"></script>
@@ -873,7 +875,22 @@
                     return unsubscribe;
                 }
             }, []);
-            
+
+            // ========== FIREBASE AUTH-STATE -> UI ==========
+            // Reflect sign-in, sign-out and restored sessions (the Firebase ID
+            // token resolves asynchronously after load) in the header UI.
+            useEffect(() => {
+                const sync = () => {
+                    if (typeof ArchiveSync !== 'undefined') {
+                        setArchiveSignedIn(ArchiveSync.isSignedIn());
+                        setArchiveUserEmail(ArchiveSync.getUserEmail());
+                    }
+                };
+                window.addEventListener('hakli-auth-change', sync);
+                sync();
+                return () => window.removeEventListener('hakli-auth-change', sync);
+            }, []);
+
             // ========== LOCAL AUTO-SAVE SETUP ==========
             useEffect(() => {
                 if (typeof LocalAutoSave !== 'undefined') {

@@ -1,116 +1,67 @@
 // ============================================
-// COMMUNITY ARCHIVE SYNC  (identity-only; replaces Drive full-scope)
-// v261022a
+// COMMUNITY ARCHIVE SYNC
+// v261212c
 //
-// Signs in with Google identity only (openid email profile) — NO Drive scope,
-// so contributors never see the "unverified app / unsafe" consent screen.
-// Reads the public catalog + inscription blobs, and publishes / curates through
-// the archive Cloud Functions (project tawkin-blue).
+// Sign-in now runs through Firebase Authentication (window.HakliAuth):
+// Google and Phone today, Apple-ready. Every save carries a fresh Firebase
+// ID token, verified server-side by firebase-admin (functions/index.js ->
+// verifyUser), which records uid + provider for provenance.
 //
-// Exposes window.ArchiveSync. window.DriveSync is kept only as a DEPRECATED
-// back-compat alias for any cached/external references (the app uses ArchiveSync).
+// Reads the public catalog + inscription blobs, and publishes / curates
+// through the archive Cloud Functions (project tawkin-blue).
+//
+// Exposes window.ArchiveSync. (The old window.DriveSync alias has been
+// retired — the app has not used Google Drive since the Cloud Functions
+// migration, and all internal callers now use ArchiveSync directly.)
 // ============================================
 
 const ArchiveSync = {
     CONFIG: {
-        CLIENT_ID: '533670139668-51vdk21n97p2e9lgubfvmdsnqu3ie2jr.apps.googleusercontent.com',
-        SCOPES: 'openid email profile',
         FN_BASE: 'https://us-central1-tawkin-blue.cloudfunctions.net',
         BUCKET_BASE: 'https://storage.googleapis.com/hakli-archive-tawkin-blue'
     },
 
     _isInitialized: false,
-    _isSignedIn: false,
-    _accessToken: null,
-    _userEmail: null,
-    _userName: null,
-    _tokenClient: null,
 
+    // fnBase / bucketBase overrides for the archive endpoints; firebaseConfig
+    // is forwarded to HakliAuth (normally unneeded — the default ships in
+    // firebase-auth.js).
     configure: (config = {}) => {
-        if (config.clientId) ArchiveSync.CONFIG.CLIENT_ID = config.clientId;
         if (config.fnBase) ArchiveSync.CONFIG.FN_BASE = config.fnBase;
         if (config.bucketBase) ArchiveSync.CONFIG.BUCKET_BASE = config.bucketBase;
+        if (config.firebaseConfig && typeof HakliAuth !== 'undefined') HakliAuth.configure(config.firebaseConfig);
     },
 
     initialize: async () => {
         if (ArchiveSync._isInitialized) return true;
-        if (!ArchiveSync.CONFIG.CLIENT_ID) return false;
-        return new Promise((resolve) => {
-            const s = document.createElement('script');
-            s.src = 'https://accounts.google.com/gsi/client';
-            s.async = true; s.defer = true;
-            s.onload = () => {
-                try {
-                    ArchiveSync._tokenClient = google.accounts.oauth2.initTokenClient({
-                        client_id: ArchiveSync.CONFIG.CLIENT_ID,
-                        scope: ArchiveSync.CONFIG.SCOPES,
-                        callback: () => {},        // replaced per sign-in
-                        error_callback: () => {}
-                    });
-                    ArchiveSync._isInitialized = true;
-                    console.log('☁️ ArchiveSync initialized (identity-only, no Drive scope)');
-                    resolve(true);
-                } catch (e) { console.error('GIS init error:', e); resolve(false); }
-            };
-            s.onerror = () => { console.error('Failed to load Google Identity Services'); resolve(false); };
-            document.head.appendChild(s);
-        });
+        if (typeof HakliAuth === 'undefined') { console.error('HakliAuth not loaded'); return false; }
+        const ok = await HakliAuth.init();
+        ArchiveSync._isInitialized = true;
+        console.log('☁️ ArchiveSync initialized (Firebase Auth)');
+        return ok;
     },
 
-    _fetchUserInfo: async (token) => {
-        try {
-            const r = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-                headers: { Authorization: `Bearer ${token}` }
-            });
-            if (!r.ok) return;
-            const u = await r.json();
-            ArchiveSync._userEmail = u.email || null;
-            ArchiveSync._userName = u.name || u.email || null;
-        } catch (e) { /* non-fatal */ }
-    },
-
-    // Identity-only sign-in. No privacy-notice confirm: we request no Drive access.
+    // Opens the shared sign-in modal (Google / Phone). Resolves true on success.
     signIn: async () => {
-        if (!ArchiveSync._isInitialized) await ArchiveSync.initialize();
-        if (!ArchiveSync._tokenClient) return false;
-        return new Promise((resolve) => {
-            ArchiveSync._tokenClient.callback = async (resp) => {
-                if (resp && resp.access_token) {
-                    ArchiveSync._accessToken = resp.access_token;
-                    ArchiveSync._isSignedIn = true;
-                    await ArchiveSync._fetchUserInfo(resp.access_token);
-                    console.log('☁️ Signed in as:', ArchiveSync._userEmail);
-                    resolve(true);
-                } else {
-                    resolve(false);
-                }
-            };
-            ArchiveSync._tokenClient.error_callback = () => {
-                ArchiveSync._isSignedIn = false;
-                resolve(false);
-            };
-            try { ArchiveSync._tokenClient.requestAccessToken({ prompt: '' }); }
-            catch (e) { console.error('Sign-in error:', e); resolve(false); }
-        });
+        if (typeof HakliAuth === 'undefined') return false;
+        const user = await HakliAuth.openSignInModal();
+        if (user) console.log('☁️ Signed in as:', HakliAuth.displayName());
+        return !!user;
     },
 
     signOut: () => {
-        try {
-            if (ArchiveSync._accessToken && window.google && google.accounts && google.accounts.oauth2) {
-                google.accounts.oauth2.revoke(ArchiveSync._accessToken, () => {});
-            }
-        } catch (e) { /* ignore */ }
-        ArchiveSync._accessToken = null;
-        ArchiveSync._isSignedIn = false;
-        ArchiveSync._userEmail = null;
-        ArchiveSync._userName = null;
+        if (typeof HakliAuth !== 'undefined') HakliAuth.signOut();
     },
 
-    isSignedIn: () => ArchiveSync._isSignedIn && ArchiveSync._accessToken !== null,
-    getUserEmail: () => ArchiveSync._userEmail,
-    getUserName: () => ArchiveSync._userName,
+    isSignedIn: () => (typeof HakliAuth !== 'undefined') && HakliAuth.isSignedIn(),
+    getUserEmail: () => (typeof HakliAuth !== 'undefined') ? HakliAuth.email() : null,
+    getUserName: () => (typeof HakliAuth !== 'undefined') ? HakliAuth.displayName() : null,
 
-    _authHeader: () => ({ Authorization: `Bearer ${ArchiveSync._accessToken}` }),
+    // Fresh Firebase ID token per request (auto-refreshed by the SDK).
+    _authHeader: async () => {
+        const t = (typeof HakliAuth !== 'undefined') ? await HakliAuth.getIdToken() : null;
+        return t ? { Authorization: `Bearer ${t}` } : {};
+    },
 
     // Drop circular refs (topMatches) AND the large, viewer-unused displayImage
     // to keep published blobs small. The source `image`, per-glyph thumbnails,
@@ -183,7 +134,7 @@ const ArchiveSync = {
         };
         const r = await fetch(`${ArchiveSync.CONFIG.FN_BASE}/submitInscription`, {
             method: 'POST',
-            headers: Object.assign({ 'Content-Type': 'application/json' }, ArchiveSync._authHeader()),
+            headers: Object.assign({ 'Content-Type': 'application/json' }, await ArchiveSync._authHeader()),
             body: ArchiveSync._stringifyForUpload(body, shareAudio === false)
         });
         if (!r.ok) {
@@ -200,7 +151,7 @@ const ArchiveSync = {
         if (!ArchiveSync.isSignedIn()) throw new Error('Must be signed in (401)');
         const r = await fetch(`${ArchiveSync.CONFIG.FN_BASE}/setHidden`, {
             method: 'POST',
-            headers: Object.assign({ 'Content-Type': 'application/json' }, ArchiveSync._authHeader()),
+            headers: Object.assign({ 'Content-Type': 'application/json' }, await ArchiveSync._authHeader()),
             body: JSON.stringify({ id: id, hidden: hidden !== false })
         });
         if (!r.ok) {
@@ -217,7 +168,7 @@ const ArchiveSync = {
         if (!ArchiveSync.isSignedIn()) throw new Error('Must be signed in (401)');
         const r = await fetch(`${ArchiveSync.CONFIG.FN_BASE}/setStatus`, {
             method: 'POST',
-            headers: Object.assign({ 'Content-Type': 'application/json' }, ArchiveSync._authHeader()),
+            headers: Object.assign({ 'Content-Type': 'application/json' }, await ArchiveSync._authHeader()),
             body: JSON.stringify({ id: id, status: status })
         });
         if (!r.ok) {
@@ -248,6 +199,5 @@ const ArchiveSync = {
 
 if (typeof window !== 'undefined') {
     window.ArchiveSync = ArchiveSync;
-    window.DriveSync = ArchiveSync;   // DEPRECATED alias - app uses ArchiveSync; kept for any cached/external refs
     ArchiveSync.initialize().then(() => console.log('✅ ArchiveSync (community archive) loaded'));
 }

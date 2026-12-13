@@ -192,16 +192,17 @@
         <div class="en-muted en" id="rec-ver"></div>
     </footer>
 
+    <!-- Firebase Authentication (loads the Firebase SDK itself at runtime) -->
+    <script src="src/auth/firebase-auth.js?v=261212c"></script>
     <script>
     (function () {
         'use strict';
-        var REC_VERSION = 'v261210a';
-        var CLIENT_ID = '533670139668-51vdk21n97p2e9lgubfvmdsnqu3ie2jr.apps.googleusercontent.com';
+        var REC_VERSION = 'v261212c';
         var FN = 'https://us-central1-tawkin-blue.cloudfunctions.net';
         var CHART_URL = 'Hakli_glyphs.JSON';
         var _preview = null; // shared playback element for existing takes
 
-        var token = null, userName = null, userEmail = null, tokenClient = null;
+        var signedIn = false, userName = null, userEmail = null;
         var sounds = {};        // glyphId -> [ {url,...} ]
         var glyphs = [];
         var mediaRec = null, recChunks = [], recGlyph = null;
@@ -227,16 +228,10 @@
             return n + (n>1?' تسجيلات':' تسجيل') + ' · ' + n + ' recording' + (n>1?'s':'');
         }
 
-        // ---- Google identity sign-in (access token, identity-only) ----
-        function loadGIS(){
-            return new Promise(function(resolve){
-                var s=document.createElement('script'); s.src='https://accounts.google.com/gsi/client';
-                s.async=true; s.defer=true; s.onload=resolve; s.onerror=resolve; document.head.appendChild(s);
-            });
-        }
+        // ---- Sign-in via Firebase Auth (Google / Phone) through HakliAuth ----
         function renderAuth(){
-            if (userEmail){
-                authEl.innerHTML = '<span class="en" style="font-size:.9rem">'+esc(userEmail)+'</span> '
+            if (signedIn){
+                authEl.innerHTML = '<span class="en" style="font-size:.9rem">'+esc(userEmail || userName || '')+'</span> '
                     + '<button class="btn btn-light" id="signout-btn" style="padding:6px 14px;font-size:.85rem">Sign out</button>';
                 document.getElementById('signout-btn').onclick = signOut;
                 setupEl.classList.remove('hidden');
@@ -252,7 +247,7 @@
         // Recording/upload require sign-in (the server verifies every save),
         // so disable the controls until signed in — no more confusing dead-end saves.
         function applyAuthGate(){
-            var on = !!token;
+            var on = signedIn;
             var lockTitle = on ? '' : 'سجّل الدخول أولاً · Sign in first';
             gridEl.querySelectorAll('.rec-btn').forEach(function(b){ b.disabled = !on; b.title = lockTitle; });
             gridEl.querySelectorAll('.up-label').forEach(function(l){
@@ -263,28 +258,21 @@
             });
         }
         async function signIn(){
-            if (!window.google || !google.accounts){ alert('Sign-in unavailable. Check your connection.'); return; }
-            if (!tokenClient){
-                tokenClient = google.accounts.oauth2.initTokenClient({
-                    client_id: CLIENT_ID, scope: 'openid email profile', callback: function(){}
-                });
-            }
-            tokenClient.callback = async function(resp){
-                if (resp && resp.access_token){
-                    token = resp.access_token;
-                    try {
-                        var u = await (await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+token}})).json();
-                        userEmail = u.email; userName = u.name || u.email;
-                        var sp = document.getElementById('speaker'); if (sp && !sp.value) sp.value = userName || '';
-                    } catch(e){}
-                    renderAuth();
-                }
-            };
-            tokenClient.requestAccessToken({ prompt: '' });
+            if (typeof HakliAuth === 'undefined'){ alert('Sign-in unavailable. Check your connection.'); return; }
+            await HakliAuth.openSignInModal();   // the auth-state listener below updates the UI
         }
         function signOut(){
-            try { if (token && google.accounts && google.accounts.oauth2) google.accounts.oauth2.revoke(token, function(){}); } catch(e){}
-            token=null; userEmail=null; userName=null; renderAuth();
+            if (typeof HakliAuth !== 'undefined') HakliAuth.signOut();
+        }
+        // React to sign-in / sign-out / restored session.
+        if (typeof HakliAuth !== 'undefined') {
+            HakliAuth.onChange(function(user){
+                signedIn  = !!user;
+                userEmail = user ? (user.email || null) : null;
+                userName  = user ? (user.displayName || user.email || user.phoneNumber || 'Contributor') : null;
+                if (signedIn){ var sp = document.getElementById('speaker'); if (sp && !sp.value) sp.value = userName || ''; }
+                renderAuth();
+            });
         }
 
         // ---- Data ----
@@ -435,12 +423,13 @@
                 };
                 var rm = row.querySelector('.take-rm');
                 rm.onclick = async function(){
-                    if (!token){ setStatus(card, 'سجّل الدخول للحذف · Sign in to remove', 'err'); return; }
+                    if (!signedIn){ setStatus(card, 'سجّل الدخول للحذف · Sign in to remove', 'err'); return; }
                     if (!s.id){ setStatus(card, 'أعد تحميل الصفحة للحذف · Reload the page to remove this take', 'err'); return; }
                     rm.disabled = true;
                     try {
+                        var idt = await HakliAuth.getIdToken();
                         var r = await fetch(FN+'/hideGlyphSound', {
-                            method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+                            method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+idt},
                             body: JSON.stringify({ id: s.id })
                         });
                         var t = await r.text();
@@ -504,14 +493,15 @@
 
             saveBtn.onclick = async function(){
                 if (!pendingDataUrl) return;
-                if (!token){ setStatus(card,'سجّل الدخول أولاً · Sign in first','err'); return; }
+                if (!signedIn){ setStatus(card,'سجّل الدخول أولاً · Sign in first','err'); return; }
                 var speaker = (document.getElementById('speaker').value||'').trim();
                 var voice = document.getElementById('voice').value;
                 var wasEmpty = countFor(g.id) === 0;
                 saveBtn.disabled = true; setStatus(card,'جارِ الحفظ… · Saving…');
                 try {
+                    var idt = await HakliAuth.getIdToken();
                     var r = await fetch(FN+'/submitGlyphSound', {
-                        method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+                        method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+idt},
                         body: JSON.stringify({ glyphId: g.id, glyphName: g.name, speaker: speaker, voice: voice, audio: pendingDataUrl })
                     });
                     var t = await r.text();
@@ -558,8 +548,7 @@
         // ---- init ----
         (async function init(){
             renderAuth();
-            await loadGIS();
-            renderAuth();
+            if (typeof HakliAuth !== 'undefined') await HakliAuth.init();  // restores any existing session; onChange updates the UI
             gridState.classList.remove('hidden');
             try {
                 await Promise.all([ loadChart(), loadManifest() ]);

@@ -90,14 +90,7 @@ const CONFIG = {
         IMAGE_QUALITY: 0.92,
         JSON_INDENT: 2
     },
-    
-    // Google Drive settings
-    DRIVE: {
-        CLIENT_ID: '533670139668-51vdk21n97p2e9lgubfvmdsnqu3ie2jr.apps.googleusercontent.com',
-        SCOPES: 'https://www.googleapis.com/auth/drive.file',
-        FOLDER_NAME: 'Hakli_Inscriptions'
-    },
-    
+
     // Debug settings
     DEBUG: {
         ENABLED: true,
@@ -117,7 +110,6 @@ Object.freeze(CONFIG.STORAGE);
 Object.freeze(CONFIG.ID_FORMAT);
 Object.freeze(CONFIG.UI);
 Object.freeze(CONFIG.EXPORT);
-Object.freeze(CONFIG.DRIVE);
 Object.freeze(CONFIG.DEBUG);
 
 // Make globally available

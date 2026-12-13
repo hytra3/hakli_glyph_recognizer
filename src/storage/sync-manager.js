@@ -219,7 +219,7 @@ const SyncManager = {
         // 4. Attempt cloud sync if requested and online
         let cloudResult = null;
         if (syncToCloud) {
-            if (SyncManager._isOnline && typeof DriveSync !== 'undefined' && DriveSync.isSignedIn()) {
+            if (SyncManager._isOnline && typeof ArchiveSync !== 'undefined' && ArchiveSync.isSignedIn()) {
                 cloudResult = await SyncManager._syncSingleFile(inscriptionId, hkiData);
             } else {
                 // Add to pending queue and start polling
@@ -255,8 +255,8 @@ const SyncManager = {
      * @private
      */
     _syncSingleFile: async (inscriptionId, hkiData) => {
-        if (typeof DriveSync === 'undefined') {
-            return { success: false, error: 'DriveSync not available' };
+        if (typeof ArchiveSync === 'undefined') {
+            return { success: false, error: 'ArchiveSync not available' };
         }
         
         try {
@@ -268,7 +268,7 @@ const SyncManager = {
             SyncManager._notifyListeners({ type: 'syncing', inscriptionId });
             
             // Attempt upload
-            const result = await DriveSync.saveToCloud(hkiData, `${inscriptionId}.hki`);
+            const result = await ArchiveSync.saveToCloud(hkiData, `${inscriptionId}.hki`);
             
             if (result.success || result.id) {
                 // Update sync metadata
@@ -332,7 +332,7 @@ const SyncManager = {
             return { skipped: true, reason: 'Offline' };
         }
         
-        if (typeof DriveSync === 'undefined' || !DriveSync.isSignedIn()) {
+        if (typeof ArchiveSync === 'undefined' || !ArchiveSync.isSignedIn()) {
             return { skipped: true, reason: 'Not signed in' };
         }
         
@@ -442,7 +442,7 @@ const SyncManager = {
             retryCount: syncStatus.retryCount || 0,
             lastError: syncStatus.lastError,
             isOnline: SyncManager._isOnline,
-            isSignedIn: typeof DriveSync !== 'undefined' && DriveSync.isSignedIn()
+            isSignedIn: typeof ArchiveSync !== 'undefined' && ArchiveSync.isSignedIn()
         };
     },
 
@@ -470,7 +470,7 @@ const SyncManager = {
             pending: pending.length,
             errors,
             isOnline: SyncManager._isOnline,
-            isSignedIn: typeof DriveSync !== 'undefined' && DriveSync.isSignedIn(),
+            isSignedIn: typeof ArchiveSync !== 'undefined' && ArchiveSync.isSignedIn(),
             isSyncing: SyncManager._isSyncing,
             isPolling: SyncManager._syncInterval !== null,
             isTabVisible: SyncManager._isTabVisible,
