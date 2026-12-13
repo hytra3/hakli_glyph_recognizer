@@ -4,7 +4,7 @@
   "description": "Community archive backend for the Hakli Glyph Recognizer: submit / list / curate inscriptions.",
   "main": "index.js",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "dependencies": {
     "@google-cloud/functions-framework": "^3.4.0",
