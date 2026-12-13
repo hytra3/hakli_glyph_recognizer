@@ -191,15 +191,15 @@
     <script src="src/storage/corrections.js"></script>
     <script src="src/storage/change-tracker.js"></script>
     <!-- Firebase Authentication (loads the Firebase SDK itself at runtime). Must precede archive-sync. -->
-    <script src="src/auth/firebase-auth.js?v=261213a"></script>
-    <script src="src/storage/archive-sync.js?v=261213a"></script>
+    <script src="src/auth/firebase-auth.js?v=261213b"></script>
+    <script src="src/storage/archive-sync.js?v=261213b"></script>
     <script src="src/storage/access-control.js"></script>
     <script src="src/storage/sync-manager.js"></script>
     <script src="src/storage/local-autosave.js"></script>
     
     <!-- ============================================ -->
     <!-- CACHE-BUSTING: When updating, change v=XXXXXX in ALL script tags below to match APP_VERSION -->
-    <!-- Current version: v261213a --> 
+    <!-- Current version: v261213b --> 
     <!-- ============================================ -->
     
     <!-- Recognition modules -->
@@ -216,17 +216,17 @@
     <script src="src/reading/dhofari-unicode.js"></script>
     
     <!-- UI Components (loaded as Babel) -->
-    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261213a"></script>
-    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261213a"></script>
-    <script type="text/babel" src="src/components/common/FloatingTextOverlay.jsx?v=261213a"></script>
-    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261213a"></script>
-    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261213a"></script>
-    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261213a"></script>
-    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261213a"></script>
+    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261213b"></script>
+    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261213b"></script>
+    <script type="text/babel" src="src/components/common/FloatingTextOverlay.jsx?v=261213b"></script>
+    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261213b"></script>
+    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261213b"></script>
+    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261213b"></script>
+    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261213b"></script>
 
     <!-- Main Application -->
     <script type="text/babel">
-        const APP_VERSION = 'v261213a';
+        const APP_VERSION = 'v261213b';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
@@ -517,6 +517,11 @@
             // Transcription display state
             const [showTranscription, setShowTranscription] = useState(true);
             const [showFloatingOverlay, setShowFloatingOverlay] = useState(false); // desktop pop-out copy over the canvas
+            const [overlayTabRequest, setOverlayTabRequest] = useState(null);     // { tab, n } — which tab a pop-out button asked for
+            const openFloatingOverlay = (tab) => {
+                setOverlayTabRequest(prev => ({ tab, n: (prev?.n || 0) + 1 }));
+                setShowFloatingOverlay(true);
+            };
             const [showEnhancedTranscription, setShowEnhancedTranscription] = useState(false);
             const [transcriptionFormat, setTranscriptionFormat] = useState('horizontal-ltr');
             
@@ -3991,6 +3996,7 @@
                             translationArabic={translationArabic}
                             transcriptionScript={transcriptionScript}
                             onTranscriptionScriptChange={setTranscriptionScript}
+                            tabRequest={overlayTabRequest}
                             onClose={() => setShowFloatingOverlay(false)}
                         />
                     )}
@@ -5886,7 +5892,7 @@
                                         {showTranscription && (
                                             <div className="flex gap-2" onClick={e => e.stopPropagation()}>
                                                 <button
-                                                    onClick={() => setShowFloatingOverlay(v => !v)}
+                                                    onClick={() => showFloatingOverlay ? setShowFloatingOverlay(false) : openFloatingOverlay('transcription')}
                                                     className={`hidden lg:inline-block px-2 py-1 text-xs rounded ${showFloatingOverlay ? 'bg-ancient-purple text-white hover:bg-[#4a3d5a]' : 'bg-white text-ancient-purple border border-ancient-purple hover:bg-purple-50'}`}
                                                     title="Pop out a draggable copy of the transcription / translation to lay over the inscription"
                                                 >
@@ -6151,6 +6157,7 @@
                                     onInterpretationsChange={setInterpretations}
                                     isCollapsed={!showTranslationSection}
                                     onToggleCollapse={() => setShowTranslationSection(!showTranslationSection)}
+                                    onPopOut={openFloatingOverlay}
                                 />
                             </div>
                         )}
