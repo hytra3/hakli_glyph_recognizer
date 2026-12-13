@@ -191,15 +191,15 @@
     <script src="src/storage/corrections.js"></script>
     <script src="src/storage/change-tracker.js"></script>
     <!-- Firebase Authentication (loads the Firebase SDK itself at runtime). Must precede archive-sync. -->
-    <script src="src/auth/firebase-auth.js?v=261212c"></script>
-    <script src="src/storage/archive-sync.js?v=261212c"></script>
+    <script src="src/auth/firebase-auth.js?v=261213a"></script>
+    <script src="src/storage/archive-sync.js?v=261213a"></script>
     <script src="src/storage/access-control.js"></script>
     <script src="src/storage/sync-manager.js"></script>
     <script src="src/storage/local-autosave.js"></script>
     
     <!-- ============================================ -->
     <!-- CACHE-BUSTING: When updating, change v=XXXXXX in ALL script tags below to match APP_VERSION -->
-    <!-- Current version: v261212c --> 
+    <!-- Current version: v261213a --> 
     <!-- ============================================ -->
     
     <!-- Recognition modules -->
@@ -216,16 +216,17 @@
     <script src="src/reading/dhofari-unicode.js"></script>
     
     <!-- UI Components (loaded as Babel) -->
-    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261212c"></script>
-    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261212c"></script>
-    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261212c"></script>
-    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261212c"></script>
-    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261212c"></script>
-    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261212c"></script>
+    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261213a"></script>
+    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261213a"></script>
+    <script type="text/babel" src="src/components/common/FloatingTextOverlay.jsx?v=261213a"></script>
+    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261213a"></script>
+    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261213a"></script>
+    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261213a"></script>
+    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261213a"></script>
 
     <!-- Main Application -->
     <script type="text/babel">
-        const APP_VERSION = 'v261212c';
+        const APP_VERSION = 'v261213a';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
@@ -515,6 +516,7 @@
             
             // Transcription display state
             const [showTranscription, setShowTranscription] = useState(true);
+            const [showFloatingOverlay, setShowFloatingOverlay] = useState(false); // desktop pop-out copy over the canvas
             const [showEnhancedTranscription, setShowEnhancedTranscription] = useState(false);
             const [transcriptionFormat, setTranscriptionFormat] = useState('horizontal-ltr');
             
@@ -3894,11 +3896,104 @@
                 });
             }, []);
 
+            // Transcription body (glyph labels + break markers), shared by the
+            // Transcription section and the floating pop-out overlay.
+            // `scale` multiplies the font size (overlay has A−/A+).
+            const renderTranscriptionContent = (scale = 1) => (
+                transcriptionFormat.startsWith('vertical') ? (
+                                        /* Vertical layout - columns */
+                                        <div 
+                                            className="flex gap-6"
+                                            style={{
+                                                direction: transcriptionFormat === 'vertical-rtl' ? 'rtl' : 'ltr',
+                                                justifyContent: 'flex-start'
+                                            }}
+                                        >
+                                            {(() => {
+                                                // Split into columns based on line breaks OR column breaks
+                                                const columns = [];
+                                                let currentColumn = [];
+                                                const results = getReadingOrderedPairs();
+                                                results.forEach(({ result, idx: actualIdx }, index) => {
+                                                    const hasWordBoundary = wordBoundaries.has(actualIdx);
+                                                    currentColumn.push({ result, index, actualIdx, hasWordBoundary });
+                                                    // Split column on LINE break or COLUMN break
+                                                    if (lineBreaks.has(actualIdx) || columnBreaks.has(actualIdx)) {
+                                                        columns.push(currentColumn);
+                                                        currentColumn = [];
+                                                    }
+                                                });
+                                                if (currentColumn.length > 0) columns.push(currentColumn);
+                                                
+                                                return columns.map((column, colIdx) => (
+                                                    <div 
+                                                        key={colIdx}
+                                                        className={`flex flex-col items-center pl-4 first:pl-0 ${
+                                                            transcriptionFormat === 'vertical-rtl' 
+                                                                ? 'border-r-2 border-stone/20 pr-4 first:border-r-0 first:pr-0' 
+                                                                : 'border-l-2 border-stone/20 first:border-l-0'
+                                                        }`}
+                                                        style={{
+                                                            fontFamily: transcriptionFontFamily,
+                                                            fontSize: `${(transcriptionScript === 'dhofari' ? 30 : 20) * scale}px`,
+                                                            lineHeight: '2',
+                                                            direction: 'ltr' // Keep text direction LTR within columns
+                                                        }}
+                                                    >
+                                                        {column.map(({ result, index, actualIdx, hasWordBoundary }) => (
+                                                            <span 
+                                                                key={`vert-${index}-${actualIdx}`} 
+                                                                className={`text-gray-900 ${hasWordBoundary ? 'pb-2 mb-2 border-b-2 border-amber-600/50' : ''}`}
+                                                            >
+                                                                {glyphTranscriptionLabel(result.glyph)}
+                                                            </span>
+                                                        ))}
+                                                    </div>
+                                                ));
+                                            })()}
+                                        </div>
+                                    ) : (
+                                        /* Horizontal layout */
+                                        <div 
+                                            className="font-mono text-lg leading-relaxed"
+                                            style={{
+                                                fontFamily: transcriptionFontFamily,
+                                                fontSize: `${(transcriptionScript === 'dhofari' ? 30 : 18) * scale}px`,
+                                                direction: transcriptionFormat === 'horizontal-rtl' ? 'rtl' : 'ltr',
+                                                textAlign: transcriptionFormat === 'horizontal-rtl' ? 'right' : 'left'
+                                            }}
+                                        >
+                                            {getReadingOrderedPairs().map(({ result, idx }, index, arr) => (
+                                                <span key={`horiz-${index}`}>
+                                                    <bdi className="text-gray-900">
+                                                        {glyphTranscriptionLabel(result.glyph)}
+                                                    </bdi>
+                                                    {lineBreaks.has(idx) && <span className="text-ancient-purple font-bold mx-2">⏎<br/></span>}
+                                                    {!lineBreaks.has(idx) && columnBreaks.has(idx) && <span className="text-amber-700 font-bold mx-1">‖</span>}
+                                                    {!lineBreaks.has(idx) && !columnBreaks.has(idx) && wordBoundaries.has(idx) && <span className="text-amber-700 font-bold mx-1">|</span>}
+                                                    {!lineBreaks.has(idx) && !columnBreaks.has(idx) && !wordBoundaries.has(idx) && index < arr.length - 1 && <span className="text-gray-400">·</span>}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    )
+            );
+
             // ============================================
             // RENDER
             // ============================================
             return (
                 <div className="min-h-screen bg-gray-100 flex flex-col overflow-x-hidden">
+                    {/* Floating pop-out copy of transcription/translation (desktop only) */}
+                    {showFloatingOverlay && recognitionResults.length > 0 && (
+                        <FloatingTextOverlay
+                            renderTranscription={renderTranscriptionContent}
+                            translationEnglish={translationEnglish}
+                            translationArabic={translationArabic}
+                            transcriptionScript={transcriptionScript}
+                            onTranscriptionScriptChange={setTranscriptionScript}
+                            onClose={() => setShowFloatingOverlay(false)}
+                        />
+                    )}
                     {/* Toast — self-dismissing status messages (success / error / warning / info), optional Undo */}
                     {toast && (
                         <div className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] flex items-center gap-3 text-white text-sm rounded-lg shadow-lg px-4 py-2.5 max-w-[92vw] ${
@@ -5790,6 +5885,13 @@
                                     <div className="flex items-center gap-2">
                                         {showTranscription && (
                                             <div className="flex gap-2" onClick={e => e.stopPropagation()}>
+                                                <button
+                                                    onClick={() => setShowFloatingOverlay(v => !v)}
+                                                    className={`hidden lg:inline-block px-2 py-1 text-xs rounded ${showFloatingOverlay ? 'bg-ancient-purple text-white hover:bg-[#4a3d5a]' : 'bg-white text-ancient-purple border border-ancient-purple hover:bg-purple-50'}`}
+                                                    title="Pop out a draggable copy of the transcription / translation to lay over the inscription"
+                                                >
+                                                    ⧉ {showFloatingOverlay ? 'Close pop-out' : 'Pop out'}
+                                                </button>
                                                 <button 
                                                     onClick={copyTranscriptionToClipboard}
                                                     className="px-2 py-1 bg-stone text-white text-xs rounded hover:bg-[#6d6355]"
@@ -6010,82 +6112,7 @@
                                 
                                 {/* Transcription Content */}
                                 <div className="p-4 bg-white rounded border-2 border-stone shadow-inner overflow-x-auto">
-                                    {transcriptionFormat.startsWith('vertical') ? (
-                                        /* Vertical layout - columns */
-                                        <div 
-                                            className="flex gap-6"
-                                            style={{
-                                                direction: transcriptionFormat === 'vertical-rtl' ? 'rtl' : 'ltr',
-                                                justifyContent: 'flex-start'
-                                            }}
-                                        >
-                                            {(() => {
-                                                // Split into columns based on line breaks OR column breaks
-                                                const columns = [];
-                                                let currentColumn = [];
-                                                const results = getReadingOrderedPairs();
-                                                results.forEach(({ result, idx: actualIdx }, index) => {
-                                                    const hasWordBoundary = wordBoundaries.has(actualIdx);
-                                                    currentColumn.push({ result, index, actualIdx, hasWordBoundary });
-                                                    // Split column on LINE break or COLUMN break
-                                                    if (lineBreaks.has(actualIdx) || columnBreaks.has(actualIdx)) {
-                                                        columns.push(currentColumn);
-                                                        currentColumn = [];
-                                                    }
-                                                });
-                                                if (currentColumn.length > 0) columns.push(currentColumn);
-                                                
-                                                return columns.map((column, colIdx) => (
-                                                    <div 
-                                                        key={colIdx}
-                                                        className={`flex flex-col items-center pl-4 first:pl-0 ${
-                                                            transcriptionFormat === 'vertical-rtl' 
-                                                                ? 'border-r-2 border-stone/20 pr-4 first:border-r-0 first:pr-0' 
-                                                                : 'border-l-2 border-stone/20 first:border-l-0'
-                                                        }`}
-                                                        style={{
-                                                            fontFamily: transcriptionFontFamily,
-                                                            fontSize: transcriptionScript === 'dhofari' ? '30px' : '20px',
-                                                            lineHeight: '2',
-                                                            direction: 'ltr' // Keep text direction LTR within columns
-                                                        }}
-                                                    >
-                                                        {column.map(({ result, index, actualIdx, hasWordBoundary }) => (
-                                                            <span 
-                                                                key={`vert-${index}-${actualIdx}`} 
-                                                                className={`text-gray-900 ${hasWordBoundary ? 'pb-2 mb-2 border-b-2 border-amber-600/50' : ''}`}
-                                                            >
-                                                                {glyphTranscriptionLabel(result.glyph)}
-                                                            </span>
-                                                        ))}
-                                                    </div>
-                                                ));
-                                            })()}
-                                        </div>
-                                    ) : (
-                                        /* Horizontal layout */
-                                        <div 
-                                            className="font-mono text-lg leading-relaxed"
-                                            style={{
-                                                fontFamily: transcriptionFontFamily,
-                                                ...(transcriptionScript === 'dhofari' ? { fontSize: '30px' } : {}),
-                                                direction: transcriptionFormat === 'horizontal-rtl' ? 'rtl' : 'ltr',
-                                                textAlign: transcriptionFormat === 'horizontal-rtl' ? 'right' : 'left'
-                                            }}
-                                        >
-                                            {getReadingOrderedPairs().map(({ result, idx }, index, arr) => (
-                                                <span key={`horiz-${index}`}>
-                                                    <bdi className="text-gray-900">
-                                                        {glyphTranscriptionLabel(result.glyph)}
-                                                    </bdi>
-                                                    {lineBreaks.has(idx) && <span className="text-ancient-purple font-bold mx-2">⏎<br/></span>}
-                                                    {!lineBreaks.has(idx) && columnBreaks.has(idx) && <span className="text-amber-700 font-bold mx-1">‖</span>}
-                                                    {!lineBreaks.has(idx) && !columnBreaks.has(idx) && wordBoundaries.has(idx) && <span className="text-amber-700 font-bold mx-1">|</span>}
-                                                    {!lineBreaks.has(idx) && !columnBreaks.has(idx) && !wordBoundaries.has(idx) && index < arr.length - 1 && <span className="text-gray-400">·</span>}
-                                                </span>
-                                            ))}
-                                        </div>
-                                    )}
+                                    {renderTranscriptionContent()}
                                 </div>
 
                                 <div className="mt-3 text-xs text-gray-600">
