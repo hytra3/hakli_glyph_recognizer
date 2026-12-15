@@ -464,7 +464,9 @@ functions.http('hideGlyphSound', async (req, res) => {
     if (!entity) return res.status(404).json({ error: 'Not found' });
 
     const hide = body.hidden !== false; // default: hide
-    const isOwner = entity.contributorEmail && String(entity.contributorEmail).toLowerCase() === user.email;
+    // Match on uid first so phone-only accounts (no email) can remove their own takes.
+    const isOwner = (entity.contributorUid && entity.contributorUid === user.uid) ||
+      (!!user.email && entity.contributorEmail && String(entity.contributorEmail).toLowerCase() === user.email);
     if (hide && !isOwner && !isCurator(user)) {
       return res.status(403).json({ error: 'Only the contributor or a curator can remove a recording' });
     }
