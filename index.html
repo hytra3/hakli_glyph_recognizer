@@ -80,6 +80,16 @@
     </script>
 
     <style>
+        /* Shared site banner + primary nav — same look as the Viewer, Record, Script and
+           Sounds pages (purple→patina gradient, white pill nav). Keep these in step. */
+        .site-header { background: linear-gradient(135deg, #5d4e6d 0%, #6b8e7f 140%); color: #fff;
+            box-shadow: 0 2px 10px rgba(60,40,20,.12); }
+        .site-header .ar-title { font-family: "Traditional Arabic", "Arabic Typesetting", "Scheherazade New", "Scheherazade", "Noto Naskh Arabic", serif; }
+        .pnav { display: inline-flex; gap: 4px; }
+        .pnav a { color: rgba(255,255,255,.85); text-decoration: none; font-size: 14px; padding: 5px 12px; border-radius: 999px; white-space: nowrap; font-family: system-ui, -apple-system, sans-serif; }
+        .pnav a:hover, .pnav a:focus-visible { background: rgba(255,255,255,.14); outline: none; }
+        .pnav a[aria-current="page"] { background: rgba(255,255,255,.22); color: #fff; font-weight: 700; }
+        .pnav .pen { opacity: .7; font-size: 13px; margin-left: 4px; }
         /* Arabic font for RTL interface surfaces (applied when the UI language is عربي) */
         [dir="rtl"] { font-family: "Traditional Arabic", "Arabic Typesetting", "Scheherazade New", "Scheherazade", "Noto Naskh Arabic", "Segoe UI", system-ui, sans-serif; }
         /* Dhofari Script 1a font (Old North Arabian codepoints) — see fonts/mapping.json */
@@ -191,15 +201,15 @@
     <script src="src/storage/corrections.js"></script>
     <script src="src/storage/change-tracker.js"></script>
     <!-- Firebase Authentication (loads the Firebase SDK itself at runtime). Must precede archive-sync. -->
-    <script src="src/auth/firebase-auth.js?v=261215a"></script>
-    <script src="src/storage/archive-sync.js?v=261215a"></script>
+    <script src="src/auth/firebase-auth.js?v=261215b"></script>
+    <script src="src/storage/archive-sync.js?v=261215b"></script>
     <script src="src/storage/access-control.js"></script>
     <script src="src/storage/sync-manager.js"></script>
     <script src="src/storage/local-autosave.js"></script>
     
     <!-- ============================================ -->
     <!-- CACHE-BUSTING: When updating, change v=XXXXXX in ALL script tags below to match APP_VERSION -->
-    <!-- Current version: v261215a --> 
+    <!-- Current version: v261215b --> 
     <!-- ============================================ -->
     
     <!-- Recognition modules -->
@@ -216,17 +226,17 @@
     <script src="src/reading/dhofari-unicode.js"></script>
     
     <!-- UI Components (loaded as Babel) -->
-    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261215a"></script>
-    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261215a"></script>
-    <script type="text/babel" src="src/components/common/FloatingTextOverlay.jsx?v=261215a"></script>
-    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261215a"></script>
-    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261215a"></script>
-    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261215a"></script>
-    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261215a"></script>
+    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261215b"></script>
+    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261215b"></script>
+    <script type="text/babel" src="src/components/common/FloatingTextOverlay.jsx?v=261215b"></script>
+    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261215b"></script>
+    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261215b"></script>
+    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261215b"></script>
+    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261215b"></script>
 
     <!-- Main Application -->
     <script type="text/babel">
-        const APP_VERSION = 'v261215a';
+        const APP_VERSION = 'v261215b';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
@@ -4039,23 +4049,37 @@
                         </div>
                     )}
                     {/* Header */}
-                    <header className="bg-ancient-purple text-white shadow-lg flex-shrink-0">
-                        <div className="max-w-7xl mx-auto px-4 py-2">
-                            <div className="flex items-center justify-between gap-2">
+                    <header className="site-header flex-shrink-0">
+                        <div className="max-w-7xl mx-auto px-4 pt-2 pb-3">
+                            {/* Primary nav row — matches the other pages (right-aligned pills) */}
+                            <div className="flex items-center justify-end gap-2 mb-1.5" dir="ltr">
+                                <nav className="pnav" aria-label="Main" dir="ltr">
+                                    <a href="hakli-viewer.html">نقوش<span className="pen">Viewer</span></a>
+                                    <a href="index.html" aria-current="page">التعرّف<span className="pen">Recognizer</span></a>
+                                </nav>
+                                {/* Interface language toggle (EN / عربي) */}
+                                <button onClick={toggleUiLang} title={t('langToggleTitle')} aria-label={t('langToggleTitle')}
+                                    className="px-2.5 py-1 rounded-full text-xs font-bold bg-white/20 hover:bg-white/30">
+                                    {isRTL ? 'EN' : 'ع'}
+                                </button>
+                            </div>
+                            <div className="flex items-center justify-between gap-x-2 gap-y-1.5 flex-wrap">
                                 <div
-                                    className="flex items-center gap-3 flex-shrink min-w-0 cursor-pointer lg:cursor-default"
+                                    className="flex items-center gap-3 flex-1 min-w-[11rem] cursor-pointer lg:cursor-default"
                                     onClick={() => setHeaderCollapsed(!headerCollapsed)}
                                 >
-                                    <img src="hh-logo.png" alt="hudhud.dev" className="w-10 h-10 rounded-full object-cover flex-shrink-0" />
+                                    <img src="hh-logo.png" alt="hudhud.dev" className={`rounded-full object-cover flex-shrink-0 bg-white/15 ${headerCollapsed ? 'w-8 h-8 lg:w-12 lg:h-12' : 'w-10 h-10 lg:w-12 lg:h-12'}`} />
                                     <div className="flex-1 min-w-0">
-                                        {/* Short name on phones; full name on desktop. Citation lives in the footer. */}
-                                        <h1 className={`font-bold leading-tight truncate ${headerCollapsed ? 'text-sm' : 'text-base'}`}>
-                                            <span className="lg:hidden">Hakli Recognizer</span>
-                                            <span className="hidden lg:inline">Hakli Glyph Recognizer</span>
+                                        {/* Arabic-led title with English subtitle, like the other pages.
+                                            Short name on phones; full name on desktop. Citation lives in the footer. */}
+                                        <h1 className={`ar-title font-bold leading-tight truncate ${headerCollapsed ? 'text-base' : 'text-xl'} lg:text-2xl`}>
+                                            <span className="lg:hidden" dir="rtl">{UI_STRINGS.appNameShort.ar}</span>
+                                            <span className="hidden lg:inline" dir="rtl">{UI_STRINGS.appName.ar}</span>
                                         </h1>
                                         {!headerCollapsed && (
-                                            <p className="hidden lg:block text-xs text-purple-200 leading-tight truncate">
-                                                Based on Ahmad Al-Jallad (2025), <em>The Decipherment of the Dhofari Script</em>
+                                            <p className="text-sm text-white/85 leading-tight truncate" dir="ltr">
+                                                <span className="lg:hidden">{UI_STRINGS.appNameShort.en}</span>
+                                                <span className="hidden lg:inline">{UI_STRINGS.appName.en}</span>
                                             </p>
                                         )}
                                     </div>
@@ -4065,17 +4089,7 @@
                                     </div>
                                 </div>
 
-                                <div className="flex items-center gap-2 flex-wrap justify-end">
-                                    {/* Primary nav — jump to the Viewer (this page is the Recognizer) */}
-                                    <nav className="flex items-center gap-1" aria-label="Main" dir="ltr">
-                                        <a href="hakli-viewer.html" className="px-2.5 py-1 rounded-full text-xs text-white/85 hover:bg-white/15 no-underline">نقوش<span className="opacity-70 ml-1">Viewer</span></a>
-                                        <a href="index.html" aria-current="page" className="px-2.5 py-1 rounded-full text-xs bg-white/25 text-white font-bold no-underline">التعرّف<span className="opacity-80 ml-1">Recognizer</span></a>
-                                    </nav>
-                                    {/* Interface language toggle (EN / عربي) */}
-                                    <button onClick={toggleUiLang} title={t('langToggleTitle')} aria-label={t('langToggleTitle')}
-                                        className="px-2.5 py-1 rounded-full text-xs font-bold bg-white/20 hover:bg-white/30">
-                                        {isRTL ? 'EN' : 'ع'}
-                                    </button>
+                                <div className="flex items-center gap-2 flex-wrap justify-end ml-auto">
                                     {/* Manage Chart Button */}
                                     <button
                                         onClick={() => setShowChartManager(true)}
@@ -4203,7 +4217,7 @@
                                                         showToast('❌ Sync not available');
                                                     }
                                                 }}
-                                                className="px-2 py-1 bg-blue-500 hover:bg-blue-600 rounded-full text-xs font-medium"
+                                                className="px-3 py-1 bg-white text-ancient-purple hover:bg-white/90 rounded-full text-xs font-semibold"
                                                 title={t('signInTitle')}
                                             >
                                                 ☁️ {t('signIn')}
