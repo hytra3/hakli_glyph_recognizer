@@ -24,9 +24,12 @@
         .hwrap { max-width:1200px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
         header h1 { margin:0; font-size:1.35rem; }
         header .sub { font-size:.85rem; color:rgba(255,255,255,.85); }
-        .pnav { display:flex; gap:14px; align-items:center; }
-        .pnav a { color:rgba(255,255,255,.85); text-decoration:none; font-size:14px; }
-        .pnav a:hover { color:#fff; text-decoration:underline; }
+        .pnav { display:inline-flex; gap:4px; }
+        .pnav a { color:rgba(255,255,255,.85); text-decoration:none; font-size:14px; padding:5px 12px; border-radius:999px; white-space:nowrap; font-family:system-ui,-apple-system,sans-serif; }
+        .pnav a:hover, .pnav a:focus-visible { background:rgba(255,255,255,.14); outline:none; }
+        .pnav a[aria-current="page"] { background:rgba(255,255,255,.22); color:#fff; font-weight:700; }
+        .pnav .pen { opacity:.7; font-size:13px; margin-left:4px; }
+        .pnav-row { max-width:1200px; margin:0 auto 10px; display:flex; justify-content:flex-end; }
         main { max-width:1200px; margin:0 auto; padding:18px 16px 60px; }
         .btn { border:0; border-radius:30px; padding:9px 18px; font-size:.95rem; font-weight:600;
             cursor:pointer; min-height:40px; display:inline-flex; align-items:center; gap:8px; }
@@ -72,18 +75,18 @@
 </head>
 <body>
     <header>
-        <div class="hwrap">
-            <nav class="pnav" aria-label="Apps" dir="ltr">
-                <a href="hakli-viewer.html">Viewer</a>
-                <a href="index.html">Recognizer</a>
+        <div class="pnav-row">
+            <nav class="pnav" aria-label="Main" dir="ltr">
+                <a href="hakli-viewer.html">نقوش<span class="pen">Viewer</span></a>
+                <a href="index.html">التعرّف<span class="pen">Recognizer</span></a>
             </nav>
-            <div id="auth"></div>
         </div>
-        <div class="hwrap" style="margin-top:8px">
+        <div class="hwrap">
             <div>
                 <h1 class="ar">سجل الإشراف <span class="en" style="font-weight:400;font-size:1rem;opacity:.9">Curator audit</span></h1>
                 <div class="sub en">Provenance &amp; moderation across the community archive</div>
             </div>
+            <div id="auth"></div>
         </div>
     </header>
 
