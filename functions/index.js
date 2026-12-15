@@ -445,9 +445,11 @@ functions.http('listGlyphSounds', async (req, res) => {
   }
 });
 
-// POST (auth): hide a glyph-sound take. Soft-delete — sets hidden:true so it
-// drops out of the manifest but the blob is kept and it stays recoverable.
-// Allowed for the contributor who recorded it or a curator.
+// POST (auth): hide or unhide a glyph-sound take. Soft-delete — sets hidden so
+// it drops out of the manifest but the blob is kept and it stays recoverable.
+// Body: { id, hidden?: boolean } (hidden defaults to true).
+// Hiding: the contributor who recorded it or a curator. Unhiding: curators only,
+// so a curator's moderation can't be undone by the contributor.
 functions.http('hideGlyphSound', async (req, res) => {
   setCors(req, res);
   if (req.method === 'OPTIONS') return res.status(204).send('');
@@ -461,17 +463,24 @@ functions.http('hideGlyphSound', async (req, res) => {
     const [entity] = await datastore.get(key);
     if (!entity) return res.status(404).json({ error: 'Not found' });
 
+    const hide = body.hidden !== false; // default: hide
     const isOwner = entity.contributorEmail && String(entity.contributorEmail).toLowerCase() === user.email;
-    if (!isOwner && !isCurator(user)) {
+    if (hide && !isOwner && !isCurator(user)) {
       return res.status(403).json({ error: 'Only the contributor or a curator can remove a recording' });
+    }
+    if (!hide && !isCurator(user)) {
+      return res.status(403).json({ error: 'Only a curator can restore a recording' });
     }
 
     const data = Object.assign({}, entity);
     delete data[datastore.KEY];
-    data.hidden = true;
+    data.hidden = hide;
+    data.updatedAt = new Date();
+    data.updatedByUid = user.uid;
+    data.updatedByName = str(user.name, 120);
     await datastore.save({ key, data });
 
-    return res.status(200).json({ id: String(body.id), hidden: true });
+    return res.status(200).json({ id: String(body.id), hidden: hide });
   } catch (e) {
     const code = Number.isInteger(e && e.code) ? e.code : 500;
     if (code === 500) console.error('hideGlyphSound error:', e);
@@ -525,7 +534,10 @@ functions.http('auditLog', async (req, res) => {
       contributorProvider: r.contributorProvider || '',
       hidden: r.hidden === true,
       url: r.url || '',
-      createdAt: r.createdAt
+      createdAt: r.createdAt,
+      updatedAt: r.updatedAt || null,
+      updatedByName: r.updatedByName || '',
+      updatedByUid: r.updatedByUid || ''
     }));
 
     res.set('Cache-Control', 'no-store');

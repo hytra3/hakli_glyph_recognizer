@@ -191,15 +191,15 @@
     <script src="src/storage/corrections.js"></script>
     <script src="src/storage/change-tracker.js"></script>
     <!-- Firebase Authentication (loads the Firebase SDK itself at runtime). Must precede archive-sync. -->
-    <script src="src/auth/firebase-auth.js?v=261213b"></script>
-    <script src="src/storage/archive-sync.js?v=261213b"></script>
+    <script src="src/auth/firebase-auth.js?v=261215a"></script>
+    <script src="src/storage/archive-sync.js?v=261215a"></script>
     <script src="src/storage/access-control.js"></script>
     <script src="src/storage/sync-manager.js"></script>
     <script src="src/storage/local-autosave.js"></script>
     
     <!-- ============================================ -->
     <!-- CACHE-BUSTING: When updating, change v=XXXXXX in ALL script tags below to match APP_VERSION -->
-    <!-- Current version: v261213b --> 
+    <!-- Current version: v261215a --> 
     <!-- ============================================ -->
     
     <!-- Recognition modules -->
@@ -216,17 +216,17 @@
     <script src="src/reading/dhofari-unicode.js"></script>
     
     <!-- UI Components (loaded as Babel) -->
-    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261213b"></script>
-    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261213b"></script>
-    <script type="text/babel" src="src/components/common/FloatingTextOverlay.jsx?v=261213b"></script>
-    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261213b"></script>
-    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261213b"></script>
-    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261213b"></script>
-    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261213b"></script>
+    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261215a"></script>
+    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261215a"></script>
+    <script type="text/babel" src="src/components/common/FloatingTextOverlay.jsx?v=261215a"></script>
+    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261215a"></script>
+    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261215a"></script>
+    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261215a"></script>
+    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261215a"></script>
 
     <!-- Main Application -->
     <script type="text/babel">
-        const APP_VERSION = 'v261213b';
+        const APP_VERSION = 'v261215a';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
@@ -6262,7 +6262,7 @@
                                                 status: stage,
                                                 shareAudio: shareAudio
                                             });
-                                            console.log('✅ Published:', result.id, result.status, result.blobUrl);
+                                            console.log('✅ Published:', result.id, stage, result.blobUrl);
                                             showToast('✅ Published to the community archive!\n\nIt will appear in the public viewer:\nhudhud.dev/hakli-viewer.html');
                                         } catch (err) {
                                             console.error('Publish failed:', err);
