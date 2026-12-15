@@ -293,6 +293,11 @@
         .readalong-btn { background: var(--patina); color: #fff; border: 0; border-radius: 30px; padding: 10px 22px; font-size: 1.05rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
         .readalong-btn:hover { background: var(--purple); }
         .readalong-btn .en-muted { color: rgba(255,255,255,.82); }
+        /* Voice picker: which recorded voice speaks the symbols (shown once 2+ voices exist) */
+        .voice-pick { display: inline-flex; align-items: center; gap: 6px; font-size: .9rem; color: var(--stone); }
+        .voice-pick[hidden] { display: none; }
+        .voice-pick select { font: inherit; font-size: .95rem; min-height: 44px; padding: 6px 10px; border-radius: 22px; border: 1px solid var(--sand-deep); background: #fff; color: var(--ink, #3a332e); max-width: 15em; }
+        .voice-pick select:focus-visible { outline: 3px solid var(--ochre); outline-offset: 2px; }
         .readalong-progress { font-size: .9rem; color: var(--stone); font-variant-numeric: tabular-nums; }
         .sym.active { border-color: var(--rust); box-shadow: 0 0 0 2px rgba(160,103,79,.3); }
         .sym:focus-visible, .gbox:focus-visible { outline: 3px solid var(--ochre); outline-offset: 2px; }
@@ -397,7 +402,7 @@
         var LIST_URL = 'https://us-central1-tawkin-blue.cloudfunctions.net/listInscriptions';
         var BUCKET_BASE = 'https://storage.googleapis.com/hakli-archive-tawkin-blue';
         var SOUNDS_URL = 'https://us-central1-tawkin-blue.cloudfunctions.net/listGlyphSounds';
-        var VIEWER_VERSION = 'v261210c';
+        var VIEWER_VERSION = 'v261215c';
         var _glyphSounds = {}; // glyphId -> [ {url, speaker, voice}, ... ]
 
         var galleryView = document.getElementById('gallery-view');
@@ -646,6 +651,8 @@
                     '<span class="en-muted en">Tap a symbol to see its reading</span></p>' +
                     '<div class="readalong-bar">' +
                         '<button class="readalong-btn" id="ra-btn" type="button">▶ <span class="ar">تهجَّ معي</span> <span class="en-muted en">Spell along</span></button>' +
+                        '<label class="voice-pick" id="voice-pick" hidden><span class="ar">الصوت</span> <span class="en-muted en">Voice</span>' +
+                            '<select id="voice-sel" aria-label="Voice for the letter sounds"></select></label>' +
                         '<span class="readalong-progress" id="ra-prog"></span>' +
                     '</div>' +
                     '</div>';
@@ -778,7 +785,10 @@
             }
             return box;
         }
+        var _currentHki = null;
         function initGlyphLinks(hki) {
+            _currentHki = hki;
+            renderVoicePicker();
             var wrap = document.getElementById('imgwrap');
             var img = document.getElementById('srcimg');
             var pairs = orderedPairs(hki);
@@ -841,14 +851,87 @@
             });
         }
 
+        // ---- Voice picker: choose which take speaks each symbol ----
+        // A glyph can have several recordings (different speakers). The reader's
+        // choice is kept in localStorage: '' = newest take, 'v:female' / 'v:male'
+        // = that kind of voice, 's:<name>' = one speaker. A symbol that has no
+        // take matching the choice falls back to its newest recording.
+        var VOICE_KEY = 'hakli_voice_pref';
+        var _voicePref = '';
+        try { _voicePref = localStorage.getItem(VOICE_KEY) || ''; } catch (e) {}
+        function normName(n) { return String(n == null ? '' : n).trim().toLowerCase(); }
+        function pickTake(list) {
+            if (!list || !list.length) return null;
+            var m = null;
+            if (_voicePref.indexOf('s:') === 0) {
+                var want = _voicePref.slice(2);
+                list.some(function (t) { if (t && t.url && normName(t.speaker) === want) { m = t; return true; } });
+            } else if (_voicePref.indexOf('v:') === 0) {
+                var v = _voicePref.slice(2);
+                list.some(function (t) { if (t && t.url && t.voice === v) { m = t; return true; } });
+            }
+            if (!m) list.some(function (t) { if (t && t.url) { m = t; return true; } });
+            return m;
+        }
+        // The choices the manifest supports: each kind of voice and each speaker.
+        function voiceOptions() {
+            var speakers = {}, voices = {};
+            Object.keys(_glyphSounds).forEach(function (k) {
+                (_glyphSounds[k] || []).forEach(function (t) {
+                    if (!t || !t.url) return;
+                    var n = normName(t.speaker);
+                    if (n) {
+                        if (!speakers[n]) speakers[n] = { label: String(t.speaker).trim(), glyphs: {} };
+                        speakers[n].glyphs[k] = 1;
+                    }
+                    if (t.voice === 'female' || t.voice === 'male') voices[t.voice] = 1;
+                });
+            });
+            var opts = [{ value: '', label: 'أحدث تسجيل · Newest recording' }];
+            if (voices.female && voices.male) {
+                opts.push({ value: 'v:female', label: 'صوت نسائي · Female voice' });
+                opts.push({ value: 'v:male', label: 'صوت رجالي · Male voice' });
+            }
+            var names = Object.keys(speakers).sort(function (a, b) {
+                return Object.keys(speakers[b].glyphs).length - Object.keys(speakers[a].glyphs).length || a.localeCompare(b);
+            });
+            if (names.length > 1) names.forEach(function (n) {
+                var c = Object.keys(speakers[n].glyphs).length;
+                opts.push({ value: 's:' + n, label: speakers[n].label + ' (' + c + ')' });
+            });
+            return opts;
+        }
+        // Fill the picker in the open inscription; hidden until there's a real choice.
+        function renderVoicePicker() {
+            var wrap = document.getElementById('voice-pick');
+            var sel = document.getElementById('voice-sel');
+            if (!wrap || !sel) return;
+            var opts = voiceOptions();
+            if (opts.length < 2) { wrap.hidden = true; return; }
+            if (!opts.some(function (o) { return o.value === _voicePref; })) {
+                // Keep a saved speaker even if their takes are hidden for now; it
+                // just falls back to the newest take until they return.
+                if (_voicePref) opts.push({ value: _voicePref, label: _voicePref.slice(2) });
+            }
+            sel.innerHTML = opts.map(function (o) {
+                return '<option value="' + esc(o.value) + '"' + (o.value === _voicePref ? ' selected' : '') + '>' + esc(o.label) + '</option>';
+            }).join('');
+            sel.onchange = function () {
+                _voicePref = sel.value || '';
+                try { localStorage.setItem(VOICE_KEY, _voicePref); } catch (e) {}
+                // Preview the new voice on the selected symbol, if any.
+                if (_activeIdx != null && _currentHki) {
+                    var p = orderedPairs(_currentHki)[_activeIdx];
+                    if (p && p.result && p.result.glyph) playGlyphSound(p.result.glyph);
+                }
+            };
+            wrap.hidden = false;
+        }
+
         // ---- Per-glyph sound (plays when a glyph has a recording attached) ----
         var _glyphAudio = null;
         function playGlyphSound(g) {
-            var src = g && (g.sound || g.audio);
-            if (!src && g) {
-                var list = _glyphSounds[String(g.id)] || _glyphSounds[String(g.name)];
-                if (list && list.length) src = (list[0] || {}).url; // default voice = newest
-            }
+            var src = glyphSoundUrl(g);
             if (!src) return; // no recording for this symbol yet — silent, visual only
             try {
                 if (!_glyphAudio) _glyphAudio = new Audio();
@@ -1002,15 +1085,14 @@
             return out;
         }
 
-        // Resolve a glyph's recording URL (explicit on the glyph, else newest voice
-        // from the loaded sound manifest). Empty string when the symbol has none.
+        // Resolve a glyph's recording URL (explicit on the glyph, else the chosen
+        // voice from the loaded sound manifest — see pickTake). Empty string when the symbol has none.
         function glyphSoundUrl(g) {
             if (!g) return '';
             if (g.sound) return g.sound;
             if (g.audio) return g.audio;
-            var list = _glyphSounds[String(g.id)] || _glyphSounds[String(g.name)];
-            if (list && list.length) return (list[0] || {}).url || '';
-            return '';
+            var t = pickTake(_glyphSounds[String(g.id)] || _glyphSounds[String(g.name)]);
+            return (t && t.url) || '';
         }
 
         var BOOKLET_CSS = `
@@ -1403,7 +1485,7 @@
         if (_vEl) _vEl.textContent = 'viewer ' + VIEWER_VERSION;
         // Load the glyph-sound manifest so tap-to-hear / read-along can speak.
         fetch(SOUNDS_URL).then(function (r) { return r.json(); })
-            .then(function (d) { _glyphSounds = (d && d.sounds) || {}; })
+            .then(function (d) { _glyphSounds = (d && d.sounds) || {}; renderVoicePicker(); })
             .catch(function () {});
         loadGallery();
     })();
