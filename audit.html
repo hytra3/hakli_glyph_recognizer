@@ -115,7 +115,7 @@
             <h2 class="en">Glyph sounds</h2>
             <div class="tscroll"><table id="snd-table"><thead><tr>
                 <th>Glyph</th><th>Speaker</th><th>Voice</th><th>Contributor</th>
-                <th>Provider</th><th>Created</th><th></th>
+                <th>Provider</th><th>Created</th><th>Last moderation</th><th></th>
             </tr></thead><tbody id="snd-body"></tbody></table></div>
         </div>
 
@@ -138,7 +138,7 @@
     <script>
     (function () {
         'use strict';
-        var VERSION = 'v261212d';
+        var VERSION = 'v261215a';
         var FN = 'https://us-central1-tawkin-blue.cloudfunctions.net';
 
         var signedIn = false, userEmail = null, userName = null;
@@ -272,7 +272,7 @@
             var sb = document.getElementById('snd-body'); sb.innerHTML = '';
             (data.sounds||[]).forEach(function(s){
                 if (hiddenOnly && !s.hidden) return;
-                var hay = [s.glyphName, s.glyphId, s.speaker, s.voice, s.contributorName, s.contributorEmail].join(' ');
+                var hay = [s.glyphName, s.glyphId, s.speaker, s.voice, s.contributorName, s.contributorEmail, s.updatedByName].join(' ');
                 if (!matches(hay)) return;
                 var tr = document.createElement('tr');
                 if (s.hidden) tr.className = 'hidden-row';
@@ -285,6 +285,7 @@
                     '<td>'+who(s.contributorName, s.contributorEmail)+'</td>'+
                     '<td><span class="badge b-prov">'+esc(prov(s.contributorProvider))+'</span></td>'+
                     '<td class="en">'+dt(s.createdAt)+'</td>'+
+                    '<td>'+(s.updatedByName ? (esc(s.updatedByName)+'<span class="em">'+dt(s.updatedAt)+'</span>') : '<span class="en-muted">—</span>')+'</td>'+
                     '<td></td>';
                 if (s.url){
                     var pa = document.createElement('button');
@@ -292,9 +293,16 @@
                     pa.title = 'Play'; pa.onclick = function(){ try{ new Audio(s.url).play(); }catch(e){} };
                     tr.lastChild.appendChild(pa);
                 }
+                // Hide / unhide (hideGlyphSound supports both directions).
+                var sh = document.createElement('button');
+                sh.className = 'btn btn-sm ' + (s.hidden ? 'btn-ghost' : 'btn-rust');
+                sh.textContent = s.hidden ? 'Unhide' : 'Hide';
+                sh.style.marginLeft = '6px';
+                sh.onclick = function(){ toggleSoundHidden(s, sh); };
+                tr.lastChild.appendChild(sh);
                 sb.appendChild(tr);
             });
-            if (!sb.children.length) sb.innerHTML = '<tr><td colspan="7" class="state en">No matching recordings.</td></tr>';
+            if (!sb.children.length) sb.innerHTML = '<tr><td colspan="8" class="state en">No matching recordings.</td></tr>';
         }
 
         async function toggleHidden(it, btn){
@@ -312,6 +320,27 @@
                 it.updatedByName = (data && data.curator) || userName || 'You';
                 it.updatedAt = new Date().toISOString();
                 if (data.counts) data.counts.inscriptionsHidden = (data.inscriptions||[]).filter(function(x){return x.hidden;}).length;
+                render();
+            } catch(e){
+                btn.disabled = false;
+                errorEl.textContent = 'Action failed: ' + e.message; show(errorEl);
+            }
+        }
+
+        async function toggleSoundHidden(s, btn){
+            btn.disabled = true;
+            try {
+                var idt = await HakliAuth.getIdToken();
+                var r = await fetch(FN+'/hideGlyphSound', {
+                    method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+idt},
+                    body: JSON.stringify({ id: s.id, hidden: !s.hidden })
+                });
+                if (!r.ok){ var t = await r.text(); throw new Error(r.status + ' ' + t.slice(0,80)); }
+                var resp = await r.json();
+                s.hidden = resp.hidden;
+                s.updatedByName = (data && data.curator) || userName || 'You';
+                s.updatedAt = new Date().toISOString();
+                if (data.counts) data.counts.soundsHidden = (data.sounds||[]).filter(function(x){return x.hidden;}).length;
                 render();
             } catch(e){
                 btn.disabled = false;
