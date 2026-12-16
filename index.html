@@ -407,7 +407,11 @@
             
             const [selectedRegions, setSelectedRegions] = useState(new Set());
             const [lastSelectedIdx, setLastSelectedIdx] = useState(null); // For Shift+click range selection
-            const [showArabicLabels, setShowArabicLabels] = useState(false);
+            // Glyph labels (ABC / عربي) start in the interface language and follow the
+            // header toggle, but can still be switched on their own afterwards.
+            const [showArabicLabels, setShowArabicLabels] = useState(() => {
+                try { return localStorage.getItem('hgr_ui_lang') === 'ar'; } catch(e) { return false; }
+            });
 
             // Interface language (EN / عربي) — persisted; per-surface RTL
             const [uiLang, setUiLang] = useState(() => {
@@ -426,7 +430,7 @@
             }, [uiLang, isRTL]);
             const t = useCallback((key) => tr(key, uiLang), [uiLang]);
             const toggleUiLang = useCallback(() => {
-                setUiLang(prev => { const next = prev === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('hgr_ui_lang', next); } catch(e){} return next; });
+                setUiLang(prev => { const next = prev === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('hgr_ui_lang', next); } catch(e){} setShowArabicLabels(next === 'ar'); return next; });
             }, []);
             const [showSourceLightbox, setShowSourceLightbox] = useState(false);
             const [isPreprocessingCollapsed, setIsPreprocessingCollapsed] = useState(false);
