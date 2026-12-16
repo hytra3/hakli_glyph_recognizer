@@ -794,7 +794,7 @@ const ExportPanel = ({
                             <div className="w-16 h-16 flex-shrink-0 rounded overflow-hidden border-2 border-ancient-purple/30 bg-gray-100">
                                 <img 
                                     src={displayImage || image} 
-                                    alt="Inscription thumbnail" 
+                                    alt={tx("Inscription thumbnail")} 
                                     className="w-full h-full object-cover"
                                 />
                             </div>
@@ -804,7 +804,7 @@ const ExportPanel = ({
                         <div className="flex-1 min-w-0">
                             <div className="flex items-center justify-between gap-2">
                                 <span className="font-medium text-gray-700 truncate">
-                                    📦 {inscriptionTitle || 'Untitled'}
+                                    📦 {inscriptionTitle || tx("Untitled")}
                                 </span>
 
                                 {/* Maturity stage — all public; this is how settled the reading is */}
@@ -845,9 +845,7 @@ const ExportPanel = ({
                                         onClick={() => onSaveHki && onSaveHki()}
                                         disabled={!hasData}
                                         className="flex-1 px-3 py-2 bg-ancient-purple text-white rounded-lg hover:bg-[#4a3d5a] disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors text-sm font-medium"
-                                    >
-                                        💾 Save
-                                    </button>
+                                    >{tx("💾 Save")}</button>
                                 ) : null}
                                 
                                 <button
@@ -886,10 +884,10 @@ const ExportPanel = ({
                         {/* Open / browse / save — compact tiles. Local .hki files and the
                            community archive, which lives in the Viewer. */}
                         <div className="grid grid-cols-3 gap-2 pt-2 mt-1 border-t border-gray-200">
-                            <label title={t('openSavedFile') + ' (.hki)'}
+                            <label title={t('openSavedFile') + " (.hki)"}
                                 className="flex flex-col items-center justify-center gap-0.5 px-2 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg cursor-pointer transition-colors text-xs font-medium text-gray-700 text-center">
                                 <span className="text-lg leading-none">📂</span>
-                                <span>{t('tileOpen')} <span className="text-gray-400">.hki</span></span>
+                                <span>{t('tileOpen')} <bdi dir="ltr" className="text-gray-400">.hki</bdi></span>
                                 <input
                                     ref={fileInputRef}
                                     type="file"
@@ -915,7 +913,7 @@ const ExportPanel = ({
                                 className="flex flex-col items-center justify-center gap-0.5 px-2 py-2 bg-gray-100 hover:bg-gray-200 disabled:bg-gray-50 disabled:text-gray-400 rounded-lg transition-colors text-xs font-medium text-gray-700 text-center"
                             >
                                 <span className="text-lg leading-none">⬇️</span>
-                                <span>{t('tileSaveCopy')} <span className="text-gray-400">.hki</span></span>
+                                <span>{t('tileSaveCopy')} <bdi dir="ltr" className="text-gray-400">.hki</bdi></span>
                             </button>
                         </div>
                     </div>
@@ -930,8 +928,7 @@ const ExportPanel = ({
                     
                     {/* Local save indicator */}
                     {localSaveTime && (
-                        <div className="text-xs text-center text-gray-500 mt-1">
-                            💾 Saved locally {getLocalSaveText()}
+                        <div className="text-xs text-center text-gray-500 mt-1">{tx("💾 Saved locally")}{' '}{getLocalSaveText()}
                         </div>
                     )}
                 </div>
@@ -942,7 +939,7 @@ const ExportPanel = ({
                         onClick={() => setShowExportFormats(!showExportFormats)}
                         className="w-full px-3 py-2 bg-gray-50 hover:bg-gray-100 flex items-center justify-between text-sm text-gray-600"
                     >
-                        <span>📤 Share & Export</span>
+                        <span>{tx("📤 Share & Export")}</span>
                         <span className={'transition-transform ' + (showExportFormats ? 'rotate-180' : '')}>▼</span>
                     </button>
                     
@@ -954,35 +951,35 @@ const ExportPanel = ({
                                     onClick={exportImage}
                                     disabled={!hasData || !imageRef || !imageRef.current}
                                     className="px-3 py-3 bg-blue-50 hover:bg-blue-100 disabled:bg-gray-50 disabled:text-gray-400 rounded-lg transition-colors text-sm border border-blue-200"
-                                    title="Share on social media, WhatsApp"
+                                    title={tx("Share on social media, WhatsApp")}
                                 >
                                     <div className="text-lg mb-1">📷</div>
-                                    <div className="font-medium">Image</div>
-                                    <div className="text-xs text-gray-500">For sharing</div>
+                                    <div className="font-medium">{tx("Image")}</div>
+                                    <div className="text-xs text-gray-500">{tx("For sharing")}</div>
                                 </button>
                                 
                                 <button
                                     onClick={exportPdf}
                                     disabled={!hasData || isExporting}
                                     className="px-3 py-3 bg-red-50 hover:bg-red-100 disabled:bg-gray-50 disabled:text-gray-400 rounded-lg transition-colors text-sm border border-red-200"
-                                    title="Printable document for elders"
+                                    title={tx("Printable document for elders")}
                                 >
                                     <div className="text-lg mb-1">📄</div>
-                                    <div className="font-medium">PDF</div>
-                                    <div className="text-xs text-gray-500">For printing</div>
+                                    <div className="font-medium">{tx("PDF")}</div>
+                                    <div className="text-xs text-gray-500">{tx("For printing")}</div>
                                 </button>
                             </div>
                             
                             {/* HTML Export with options */}
                             <div className="border border-gray-200 rounded-lg p-3">
                                 <div className="flex items-center justify-between mb-2">
-                                    <span className="text-sm font-medium text-gray-700">🌐 HTML Report</span>
+                                    <span className="text-sm font-medium text-gray-700">{tx("🌐 HTML Report")}</span>
                                     <button
                                         onClick={exportHtml}
                                         disabled={!hasData || isExporting}
                                         className="px-3 py-1 bg-ochre text-white rounded hover:bg-ochre/80 disabled:bg-gray-300 text-xs"
                                     >
-                                        {isExporting ? '⏳...' : 'Download'}
+                                        {isExporting ? '⏳...' : tx("Download")}
                                     </button>
                                 </div>
                                 
@@ -995,16 +992,16 @@ const ExportPanel = ({
                                             onChange={(e) => setHtmlOptions(prev => ({...prev, showImage: e.target.checked}))}
                                             className="rounded"
                                         />
-                                        <span>Image</span>
+                                        <span>{tx("Image")}</span>
                                     </label>
-                                    <label className="flex items-center gap-1.5 cursor-pointer" title="Show numbered detection boxes on image">
+                                    <label className="flex items-center gap-1.5 cursor-pointer" title={tx("Show numbered detection boxes on image")}>
                                         <input 
                                             type="checkbox" 
                                             checked={htmlOptions.showAnnotated}
                                             onChange={(e) => setHtmlOptions(prev => ({...prev, showAnnotated: e.target.checked, showImage: e.target.checked ? true : prev.showImage}))}
                                             className="rounded"
                                         />
-                                        <span>① Numbered</span>
+                                        <span>{tx("① Numbered")}</span>
                                     </label>
                                     <label className="flex items-center gap-1.5 cursor-pointer">
                                         <input 
@@ -1013,7 +1010,7 @@ const ExportPanel = ({
                                             onChange={(e) => setHtmlOptions(prev => ({...prev, showDetections: e.target.checked}))}
                                             className="rounded"
                                         />
-                                        <span>Glyph list</span>
+                                        <span>{tx("Glyph list")}</span>
                                     </label>
                                     <label className="flex items-center gap-1.5 cursor-pointer">
                                         <input 
@@ -1022,7 +1019,7 @@ const ExportPanel = ({
                                             onChange={(e) => setHtmlOptions(prev => ({...prev, showTranscription: e.target.checked}))}
                                             className="rounded"
                                         />
-                                        <span>Transcription</span>
+                                        <span>{tx("Transcription")}</span>
                                     </label>
                                     <label className="flex items-center gap-1.5 cursor-pointer">
                                         <input 
@@ -1031,7 +1028,7 @@ const ExportPanel = ({
                                             onChange={(e) => setHtmlOptions(prev => ({...prev, showTranslation: e.target.checked}))}
                                             className="rounded"
                                         />
-                                        <span>Translation</span>
+                                        <span>{tx("Translation")}</span>
                                     </label>
                                 </div>
                             </div>
@@ -1042,8 +1039,7 @@ const ExportPanel = ({
                                     onClick={() => setShowAdvanced(!showAdvanced)}
                                     className="text-xs text-gray-500 hover:text-gray-700"
                                 >
-                                    {showAdvanced ? '▼' : '▶'} Advanced
-                                </button>
+                                    {showAdvanced ? '▼' : '▶'}{' '}{tx("Advanced")}</button>
                                 
                                 {showAdvanced && (
                                     <div className="mt-2">
@@ -1051,9 +1047,7 @@ const ExportPanel = ({
                                             onClick={exportJson}
                                             disabled={!hasData}
                                             className="w-full px-3 py-2 bg-gray-100 hover:bg-gray-200 disabled:bg-gray-50 disabled:text-gray-400 rounded-lg transition-colors text-sm"
-                                        >
-                                            💾 JSON Data (for database import)
-                                        </button>
+                                        >{tx("💾 JSON Data (for database import)")}</button>
                                     </div>
                                 )}
                             </div>
@@ -1064,8 +1058,13 @@ const ExportPanel = ({
                 {/* Tips */}
                 {showExportFormats && (
                     <div className="text-xs text-gray-500 p-2 bg-gray-50 rounded space-y-1">
+                        {isArUI() ? (<>
+                        <div>💡 <strong>الصورة</strong> للمشاركة السريعة · <strong>PDF</strong> للطباعة · <strong>HTML</strong> للبريد · ملفات <strong dir="ltr">.hki</strong> (افتح / احفظ نسخة) تحفظ كل ما يلزم لاستئناف العمل لاحقًا</div>
+                        <div className="pt-1 border-t border-gray-200">📚 لإنشاء <strong>كُتيّب من عدة نقوش</strong>، افتح صفحة <strong>نقوش</strong> واستخدم «اختيار لإنشاء كُتيّب».</div>
+                        </>) : (<>
                         <div>💡 <strong>Image</strong> for quick sharing · <strong>PDF</strong> for printing · <strong>HTML</strong> for email · <strong>.hki</strong> files (Open / Save a copy) hold everything needed to resume work later</div>
                         <div className="pt-1 border-t border-gray-200">📚 To build a <strong>multi-inscription booklet</strong>, open the <strong>Viewer</strong> and use “Select for booklet”.</div>
+                        </>)}
                     </div>
                 )}
             </div>

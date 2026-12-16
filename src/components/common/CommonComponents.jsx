@@ -81,7 +81,7 @@ const DismissableTip = ({
             <button
                 onClick={() => onDismiss && onDismiss(id)}
                 className="absolute top-1 right-1 w-6 h-6 flex items-center justify-center text-yellow-600 hover:text-[#6d5d42] hover:bg-yellow-100 rounded-full transition-colors"
-                title="Dismiss this tip"
+                title={tx("Dismiss this tip")}
             >
                 ✕
             </button>
