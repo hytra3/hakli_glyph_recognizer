@@ -111,7 +111,7 @@ var HGR_AR = {
     'Erode': 'تآكل',
     'Dilate': 'تمدّد',
     'Invert': 'عكس الألوان',
-    '🔄 Invert': '🔄 عكس الألوان',
+    '◐ Invert': '◐ عكس الألوان',
     '✂️ Crop Image': '✂️ قصّ الصورة',
     '✂️ Hide Panel & Select Area': '✂️ أخفِ اللوحة وحدّد المنطقة',
     'Click and drag on image to select crop area. Image will crop automatically when you release.': 'انقر واسحب على الصورة لتحديد منطقة القصّ. تُقصّ الصورة تلقائيًا عند الإفلات.',

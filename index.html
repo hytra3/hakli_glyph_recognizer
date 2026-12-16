@@ -197,7 +197,7 @@
 
     <!-- Core modules (must load first) -->
     <script src="src/core/config.js"></script>
-    <script src="src/core/i18n.js?v=261216c"></script>
+    <script src="src/core/i18n.js?v=261216d"></script>
     <script src="src/utils/helpers.js"></script>
     
     <!-- Storage modules -->
@@ -206,15 +206,15 @@
     <script src="src/storage/corrections.js"></script>
     <script src="src/storage/change-tracker.js"></script>
     <!-- Firebase Authentication (loads the Firebase SDK itself at runtime). Must precede archive-sync. -->
-    <script src="src/auth/firebase-auth.js?v=261216c"></script>
-    <script src="src/storage/archive-sync.js?v=261216c"></script>
+    <script src="src/auth/firebase-auth.js?v=261216d"></script>
+    <script src="src/storage/archive-sync.js?v=261216d"></script>
     <script src="src/storage/access-control.js"></script>
     <script src="src/storage/sync-manager.js"></script>
     <script src="src/storage/local-autosave.js"></script>
     
     <!-- ============================================ -->
     <!-- CACHE-BUSTING: When updating, change v=XXXXXX in ALL script tags below to match APP_VERSION -->
-    <!-- Current version: v261216c --> 
+    <!-- Current version: v261216d --> 
     <!-- ============================================ -->
     
     <!-- Recognition modules -->
@@ -231,17 +231,17 @@
     <script src="src/reading/dhofari-unicode.js"></script>
     
     <!-- UI Components (loaded as Babel) -->
-    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261216c"></script>
-    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261216c"></script>
-    <script type="text/babel" src="src/components/common/FloatingTextOverlay.jsx?v=261216c"></script>
-    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261216c"></script>
-    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261216c"></script>
-    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261216c"></script>
-    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261216c"></script>
+    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261216d"></script>
+    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261216d"></script>
+    <script type="text/babel" src="src/components/common/FloatingTextOverlay.jsx?v=261216d"></script>
+    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261216d"></script>
+    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261216d"></script>
+    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261216d"></script>
+    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261216d"></script>
 
     <!-- Main Application -->
     <script type="text/babel">
-        const APP_VERSION = 'v261216c';
+        const APP_VERSION = 'v261216d';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
@@ -407,7 +407,11 @@
             
             const [selectedRegions, setSelectedRegions] = useState(new Set());
             const [lastSelectedIdx, setLastSelectedIdx] = useState(null); // For Shift+click range selection
-            const [showArabicLabels, setShowArabicLabels] = useState(false);
+            // Glyph labels (ABC / عربي) start in the interface language and follow the
+            // header toggle, but can still be switched on their own afterwards.
+            const [showArabicLabels, setShowArabicLabels] = useState(() => {
+                try { return localStorage.getItem('hgr_ui_lang') === 'ar'; } catch(e) { return false; }
+            });
 
             // Interface language (EN / عربي) — persisted; per-surface RTL
             const [uiLang, setUiLang] = useState(() => {
@@ -426,7 +430,7 @@
             }, [uiLang, isRTL]);
             const t = useCallback((key) => tr(key, uiLang), [uiLang]);
             const toggleUiLang = useCallback(() => {
-                setUiLang(prev => { const next = prev === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('hgr_ui_lang', next); } catch(e){} return next; });
+                setUiLang(prev => { const next = prev === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('hgr_ui_lang', next); } catch(e){} setShowArabicLabels(next === 'ar'); return next; });
             }, []);
             const [showSourceLightbox, setShowSourceLightbox] = useState(false);
             const [isPreprocessingCollapsed, setIsPreprocessingCollapsed] = useState(false);
@@ -4969,7 +4973,7 @@
                                                 
                                                 {/* Invert */}
                                                 <div className="flex items-center justify-between">
-                                                    <span className="text-gray-700">{tx("🔄 Invert")}</span>
+                                                    <span className="text-gray-700">{tx("◐ Invert")}</span>
                                                     <button onClick={() => setPreprocessing(p => ({ ...p, invertColors: !p.invertColors }))}
                                                         className={`w-10 h-5 rounded-full ${preprocessing.invertColors ? 'bg-ancient-purple' : 'bg-gray-300'}`}>
                                                         <div className={`w-4 h-4 bg-white rounded-full shadow transform ${preprocessing.invertColors ? 'translate-x-5' : 'translate-x-0.5'}`} />
