@@ -193,7 +193,7 @@
 
     <!-- Core modules (must load first) -->
     <script src="src/core/config.js"></script>
-    <script src="src/core/i18n.js?v=261216a"></script>
+    <script src="src/core/i18n.js?v=261216b"></script>
     <script src="src/utils/helpers.js"></script>
     
     <!-- Storage modules -->
@@ -202,15 +202,15 @@
     <script src="src/storage/corrections.js"></script>
     <script src="src/storage/change-tracker.js"></script>
     <!-- Firebase Authentication (loads the Firebase SDK itself at runtime). Must precede archive-sync. -->
-    <script src="src/auth/firebase-auth.js?v=261216a"></script>
-    <script src="src/storage/archive-sync.js?v=261216a"></script>
+    <script src="src/auth/firebase-auth.js?v=261216b"></script>
+    <script src="src/storage/archive-sync.js?v=261216b"></script>
     <script src="src/storage/access-control.js"></script>
     <script src="src/storage/sync-manager.js"></script>
     <script src="src/storage/local-autosave.js"></script>
     
     <!-- ============================================ -->
     <!-- CACHE-BUSTING: When updating, change v=XXXXXX in ALL script tags below to match APP_VERSION -->
-    <!-- Current version: v261216a --> 
+    <!-- Current version: v261216b --> 
     <!-- ============================================ -->
     
     <!-- Recognition modules -->
@@ -227,17 +227,17 @@
     <script src="src/reading/dhofari-unicode.js"></script>
     
     <!-- UI Components (loaded as Babel) -->
-    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261216a"></script>
-    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261216a"></script>
-    <script type="text/babel" src="src/components/common/FloatingTextOverlay.jsx?v=261216a"></script>
-    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261216a"></script>
-    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261216a"></script>
-    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261216a"></script>
-    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261216a"></script>
+    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261216b"></script>
+    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261216b"></script>
+    <script type="text/babel" src="src/components/common/FloatingTextOverlay.jsx?v=261216b"></script>
+    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261216b"></script>
+    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261216b"></script>
+    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261216b"></script>
+    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261216b"></script>
 
     <!-- Main Application -->
     <script type="text/babel">
-        const APP_VERSION = 'v261216a';
+        const APP_VERSION = 'v261216b';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
@@ -4089,9 +4089,9 @@
                                             <span className="hidden lg:inline" dir="rtl">{UI_STRINGS.appName.ar}</span>
                                         </h1>
                                         {!headerCollapsed && (
-                                            <p className="text-sm text-white/85 leading-tight truncate" dir="ltr">
-                                                <span className="lg:hidden">{UI_STRINGS.appNameShort.en}</span>
-                                                <span className="hidden lg:inline">{UI_STRINGS.appName.en}</span>
+                                            <p className="text-sm text-white/85 leading-tight truncate">
+                                                <span className="lg:hidden" dir="ltr">{UI_STRINGS.appNameShort.en}</span>
+                                                <span className="hidden lg:inline" dir="ltr">{UI_STRINGS.appName.en}</span>
                                             </p>
                                         )}
                                     </div>
