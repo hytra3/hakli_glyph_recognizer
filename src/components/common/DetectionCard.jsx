@@ -194,15 +194,15 @@ const DetectionCard = ({
                 <div className="relative cursor-pointer group" onClick={(e) => { e.stopPropagation(); openRegionEditor(idx); }} title={t('clickEditRegion')}>
                     {viewMode === 'reading' && <span className="absolute -top-1.5 -left-1.5 w-4 h-4 rounded-full bg-ancient-purple text-white text-[10px] flex items-center justify-center z-10">{displayIdx + 1}</span>}
                     <div className={`${isMobile ? 'w-11 h-11' : 'w-9 h-9'} bg-gray-100 rounded overflow-hidden border-2 ${result.thumbnailEdited ? 'border-patina' : 'border-gray-300'} group-hover:border-blue-400`}>
-                        <img src={result.thumbnail} alt="Detected" className="w-full h-full object-contain" />
+                        <img src={result.thumbnail} alt={tx("Detected")} className="w-full h-full object-contain" />
                     </div>
-                    {result.thumbnailEdited && <span className="absolute -bottom-1 left-1 right-1 h-0.5 rounded-full bg-patina" title="Edited crop"></span>}
+                    {result.thumbnailEdited && <span className="absolute -bottom-1 left-1 right-1 h-0.5 rounded-full bg-patina" title={tx("Edited crop")}></span>}
                 </div>
             )}
             {glyphThumbnails[result.glyph.id] && (
                 <div className="relative cursor-pointer group" onClick={(e) => { e.stopPropagation(); openChartSelector(idx); }} onTouchEnd={(e) => { e.stopPropagation(); e.preventDefault(); openChartSelector(idx); }} title={t('tapChangeGlyph')}>
                     <div className={`${isMobile ? 'w-11 h-11' : 'w-9 h-9'} bg-white rounded overflow-hidden border-2 border-ancient-purple/50 group-hover:border-ochre`}>
-                        <img src={glyphThumbnails[result.glyph.id]} alt="Chart" className="w-full h-full object-contain" />
+                        <img src={glyphThumbnails[result.glyph.id]} alt={tx("Chart")} className="w-full h-full object-contain" />
                     </div>
                 </div>
             )}
@@ -256,7 +256,7 @@ const DetectionCard = ({
                     {viewMode === 'reading' && <span className="text-xs text-gray-500 w-4 text-center flex-shrink-0">{displayIdx + 1}</span>}
                     {result.thumbnail && (
                         <div className="w-7 h-7 bg-gray-100 rounded overflow-hidden border border-gray-200 flex-shrink-0 cursor-pointer" onClick={(e) => { e.stopPropagation(); openRegionEditor(idx); }} title={t('clickEditRegion')}>
-                            <img src={result.thumbnail} alt="Detected" className="w-full h-full object-contain" />
+                            <img src={result.thumbnail} alt={tx("Detected")} className="w-full h-full object-contain" />
                         </div>
                     )}
                     <span className="text-sm text-ancient-purple leading-tight" dir={_featuredIsArabic ? 'rtl' : 'ltr'}>{featured}</span>
@@ -280,7 +280,7 @@ const DetectionCard = ({
                             <span className="text-sm text-ancient-purple leading-tight" dir={_featuredIsArabic ? 'rtl' : 'ltr'}>{featured}</span>
                             {complement && complement !== featured && <span className="text-xs text-gray-500">{complement}</span>}
                             <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${confBand.cls}`} title={`${t('matchConfidence')}: ${conf}%`}>{t(confBand.key)}</span>
-                            {isOverlapping && <button type="button" onClick={(e) => { e.stopPropagation(); if (onDismissOverlap) onDismissOverlap(idx); }} className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-rust/15 text-rust hover:bg-rust/25 inline-flex items-center gap-0.5" title={t('overlapTitle') + ' — tap to dismiss'}>{t('overlap')}<span aria-hidden="true">×</span></button>}
+                            {isOverlapping && <button type="button" onClick={(e) => { e.stopPropagation(); if (onDismissOverlap) onDismissOverlap(idx); }} className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-rust/15 text-rust hover:bg-rust/25 inline-flex items-center gap-0.5" title={t('overlapTitle') + (" "+tx("— tap to dismiss"))}>{t('overlap')}<span aria-hidden="true">×</span></button>}
                             {breakIcons}
                             {result.note && <span title={t('hasNoteTitle')} className="text-xs text-ochre">📝</span>}
                             {hasHistory && <span className="w-2 h-2 rounded-full bg-blue-400" title={t('hasHistoryTitle')}></span>}
@@ -389,7 +389,7 @@ const DetectionCard = ({
                                     </div>
                                 ))}
                                 {history.length > 5 && (
-                                    <div className="text-xs text-gray-400">+{history.length - 5} more</div>
+                                    <div className="text-xs text-gray-400">+{history.length - 5}{' '}{tx("more")}</div>
                                 )}
                             </div>
                         );

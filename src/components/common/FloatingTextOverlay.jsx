@@ -139,7 +139,7 @@ const FloatingTextOverlay = ({
                 backgroundColor: `rgba(255, 255, 255, ${bgOpacity})`,
             }}
             role="dialog"
-            aria-label="Floating transcription"
+            aria-label={tx("Floating transcription")}
         >
             {/* Header / drag handle */}
             <div
@@ -148,14 +148,14 @@ const FloatingTextOverlay = ({
                 onPointerMove={onPointerMove}
                 onPointerUp={endPointer}
                 onPointerCancel={endPointer}
-                title="Drag to move"
+                title={tx("Drag to move")}
             >
                 <span className="text-xs opacity-80 mr-1">⠿</span>
                 {tabBtn('transcription', 'Transcription', 'Live transcription (same as the Transcription section)')}
                 {tabBtn('english', 'English', 'English translation')}
                 {tabBtn('arabic', 'عربي', 'Arabic translation')}
                 <div className="flex-1" />
-                <label className="flex items-center gap-1 text-[11px] cursor-default" title="Background opacity">
+                <label className="flex items-center gap-1 text-[11px] cursor-default" title={tx("Background opacity")}>
                     ◐
                     <input
                         type="range" min="0" max="1" step="0.05" value={bgOpacity}
@@ -163,9 +163,9 @@ const FloatingTextOverlay = ({
                         className="w-16 accent-ochre cursor-pointer"
                     />
                 </label>
-                <button onClick={() => setScale(s => Math.max(0.5, +(s - 0.1).toFixed(2)))} className="px-1.5 text-xs bg-white/20 hover:bg-white/30 rounded" title="Smaller text">A−</button>
-                <button onClick={() => setScale(s => Math.min(3, +(s + 0.1).toFixed(2)))} className="px-1.5 text-xs bg-white/20 hover:bg-white/30 rounded" title="Larger text">A+</button>
-                <button onClick={onClose} className="px-1.5 text-sm hover:bg-white/30 rounded" title="Close">✕</button>
+                <button onClick={() => setScale(s => Math.max(0.5, +(s - 0.1).toFixed(2)))} className="px-1.5 text-xs bg-white/20 hover:bg-white/30 rounded" title={tx("Smaller text")}>A−</button>
+                <button onClick={() => setScale(s => Math.min(3, +(s + 0.1).toFixed(2)))} className="px-1.5 text-xs bg-white/20 hover:bg-white/30 rounded" title={tx("Larger text")}>A+</button>
+                <button onClick={onClose} className="px-1.5 text-sm hover:bg-white/30 rounded" title={tx("Close")}>✕</button>
             </div>
 
             {tab === 'transcription' && onTranscriptionScriptChange && (
@@ -188,7 +188,7 @@ const FloatingTextOverlay = ({
                 onPointerMove={onPointerMove}
                 onPointerUp={endPointer}
                 onPointerCancel={endPointer}
-                title="Drag to resize"
+                title={tx("Drag to resize")}
                 style={{
                     background: 'linear-gradient(135deg, transparent 50%, rgba(109,99,85,0.7) 50%)',
                     borderBottomRightRadius: '0.5rem',
