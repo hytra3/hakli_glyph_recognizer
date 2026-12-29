@@ -96,15 +96,7 @@ const Isolation = {
                 height: Math.min(inputImage.rows - rect.y + padding, rect.height + 2 * padding)
             };
 
-            // Extract region
-            const region = inputImage.roi(new cv.Rect(bounds.x, bounds.y, bounds.width, bounds.height));
-            
-            // Create thumbnail
-            const canvas = document.createElement('canvas');
-            canvas.width = bounds.width;
-            canvas.height = bounds.height;
-            cv.imshow(canvas, region);
-            const thumbnail = canvas.toDataURL();
+            const thumbnail = Isolation.thumbnail(inputImage, bounds);
 
             regions.push({
                 bounds: bounds,
@@ -115,8 +107,6 @@ const Isolation = {
                 mask: Isolation.markMask(cleaned, contours, i, bounds),
                 contour: contour
             });
-
-            region.delete();
         }
 
         console.log(`   ✅ Isolated ${regions.length} potential glyphs`);
@@ -130,6 +120,15 @@ const Isolation = {
         hierarchy.delete();
 
         return regions;
+    },
+
+    /** Picture of one part of the image, as a data URL. */
+    thumbnail: (image, bounds) => {
+        const part = image.roi(new cv.Rect(bounds.x, bounds.y, bounds.width, bounds.height));
+        const canvas = document.createElement('canvas');
+        cv.imshow(canvas, part);
+        part.delete();
+        return canvas.toDataURL();
     },
 
     /**

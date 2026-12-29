@@ -4,7 +4,7 @@
 // show up on the site until that has been run and dist/ is committed.
 // ============================================
 
-        const APP_VERSION = 'v261229i';
+        const APP_VERSION = 'v261229j';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
@@ -3469,26 +3469,29 @@
                     
                     setProcessingStatus(`Matching ${regions.length} regions...`);
                     
-                    // Step 2: Name each region by comparing its shape with the chart
+                    // Step 2: Name each region by comparing its shape with the chart, cutting
+                    // touching glyphs apart and joining the two strokes of g
                     const allDetections = [];
                     const chart = await ShapeMatch.loadChart(chartData.glyphs);
                     
-                    for (let i = 0; i < regions.length; i++) {
-                        const region = regions[i];
-                        if (i % 8 === 0) {
-                            setProcessingStatus(`Matching region ${i + 1}/${regions.length}...`);
-                            await new Promise(r => setTimeout(r, 0)); // let the page show it
-                        }
-                        const topMatches = ShapeMatch.match(region.mask, chart).slice(0, 5).map(({ glyph, shape, confidence }) => ({
+                    const marks = await Regroup.run(regions, chart, async (i, total, cutting) => {
+                        if (!cutting && i % 8 !== 0) return;
+                        setProcessingStatus(cutting ? 'Looking for joined glyphs...' : `Matching region ${i + 1}/${total}...`);
+                        await new Promise(r => setTimeout(r, 0)); // let the page show it
+                    });
+                    console.log(`✂️ ${marks.filter(m => m.regrouped === 'split').length} pieces from touching glyphs, ${marks.filter(m => m.regrouped === 'joined').length} joined from two strokes`);
+                    for (const mark of marks) {
+                        const thumbnail = mark.thumbnail || Isolation.thumbnail(inputMat, mark.bounds);
+                        const topMatches = mark.matches.slice(0, 5).map(({ glyph, shape, confidence }) => ({
                             glyph,
                             confidence,
-                            position: region.bounds,
-                            thumbnail: region.thumbnail || null,
+                            position: mark.bounds,
+                            thumbnail,
                             matchedTemplate: shape.type,
                             matchedTemplateLabel: shape.label,
                             matchedTemplateIndex: shape.index
                         }));
-                        if (topMatches.length > 0) allDetections.push({ ...topMatches[0], topMatches });
+                        allDetections.push({ ...topMatches[0], topMatches });
                     }
                     
                     setProcessingStatus('Applying NMS...');

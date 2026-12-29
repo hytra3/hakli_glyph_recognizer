@@ -33,6 +33,7 @@ const SOURCES = [
     'src/recognition/preprocessing.js',
     'src/recognition/isolation.js',
     'src/recognition/shape-match.js',
+    'src/recognition/regroup.js',
     'src/recognition/matching.js',
     'src/recognition/nms.js',
     'src/recognition/validation.js',
