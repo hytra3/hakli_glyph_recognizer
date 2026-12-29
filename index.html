@@ -206,53 +206,54 @@
     </div>
 
     <!-- Core modules (must load first) -->
-    <script src="src/core/config.js?v=261229e"></script>
-    <script src="src/core/i18n.js?v=261229e"></script>
-    <script src="src/utils/helpers.js?v=261229e"></script>
+    <script src="src/core/config.js?v=261229f"></script>
+    <script src="src/core/i18n.js?v=261229f"></script>
+    <script src="src/utils/helpers.js?v=261229f"></script>
     
     <!-- Storage modules -->
-    <script src="src/storage/hki.js?v=261229e"></script>
-    <script src="src/storage/cache.js?v=261229e"></script>
-    <script src="src/storage/corrections.js?v=261229e"></script>
-    <script src="src/storage/change-tracker.js?v=261229e"></script>
+    <script src="src/storage/hki.js?v=261229f"></script>
+    <script src="src/storage/cache.js?v=261229f"></script>
+    <script src="src/storage/corrections.js?v=261229f"></script>
+    <script src="src/storage/change-tracker.js?v=261229f"></script>
     <!-- Firebase Authentication (loads the Firebase SDK itself at runtime). Must precede archive-sync. -->
-    <script src="src/auth/firebase-auth.js?v=261229e"></script>
-    <script src="src/storage/archive-sync.js?v=261229e"></script>
-    <script src="src/storage/access-control.js?v=261229e"></script>
-    <script src="src/storage/sync-manager.js?v=261229e"></script>
-    <script src="src/storage/local-autosave.js?v=261229e"></script>
+    <script src="src/auth/firebase-auth.js?v=261229f"></script>
+    <script src="src/storage/archive-sync.js?v=261229f"></script>
+    <script src="src/storage/access-control.js?v=261229f"></script>
+    <script src="src/storage/sync-manager.js?v=261229f"></script>
+    <script src="src/storage/local-autosave.js?v=261229f"></script>
     
     <!-- ============================================ -->
     <!-- CACHE-BUSTING: When updating, change v=XXXXXX in ALL script tags below to match APP_VERSION -->
-    <!-- Current version: v261229e --> 
+    <!-- Current version: v261229f --> 
     <!-- ============================================ -->
     
     <!-- Recognition modules -->
-    <script src="src/recognition/enhance.js?v=261229e"></script>
-    <script src="src/recognition/preprocessing.js?v=261229e"></script>
-    <script src="src/recognition/isolation.js?v=261229e"></script>
-    <script src="src/recognition/matching.js?v=261229e"></script>
-    <script src="src/recognition/nms.js?v=261229e"></script>
-    <script src="src/recognition/validation.js?v=261229e"></script>
-    <script src="src/recognition/template-learning.js?v=261229e"></script>
+    <script src="src/recognition/enhance.js?v=261229f"></script>
+    <script src="src/recognition/preprocessing.js?v=261229f"></script>
+    <script src="src/recognition/isolation.js?v=261229f"></script>
+    <script src="src/recognition/shape-match.js?v=261229f"></script>
+    <script src="src/recognition/matching.js?v=261229f"></script>
+    <script src="src/recognition/nms.js?v=261229f"></script>
+    <script src="src/recognition/validation.js?v=261229f"></script>
+    <script src="src/recognition/template-learning.js?v=261229f"></script>
     
     <!-- Reading modules -->
-    <script src="src/reading/reading.js?v=261229e"></script>
-    <script src="src/reading/transcription.js?v=261229e"></script>
-    <script src="src/reading/dhofari-unicode.js?v=261229e"></script>
+    <script src="src/reading/reading.js?v=261229f"></script>
+    <script src="src/reading/transcription.js?v=261229f"></script>
+    <script src="src/reading/dhofari-unicode.js?v=261229f"></script>
     
     <!-- UI Components (loaded as Babel) -->
-    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261229e"></script>
-    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261229e"></script>
-    <script type="text/babel" src="src/components/common/FloatingTextOverlay.jsx?v=261229e"></script>
-    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261229e"></script>
-    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261229e"></script>
-    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261229e"></script>
-    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261229e"></script>
+    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261229f"></script>
+    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261229f"></script>
+    <script type="text/babel" src="src/components/common/FloatingTextOverlay.jsx?v=261229f"></script>
+    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261229f"></script>
+    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261229f"></script>
+    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261229f"></script>
+    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261229f"></script>
 
     <!-- Main Application -->
     <script type="text/babel">
-        const APP_VERSION = 'v261229e';
+        const APP_VERSION = 'v261229f';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
@@ -3620,84 +3621,26 @@
                     
                     setProcessingStatus(`Matching ${regions.length} regions...`);
                     
-                    // Step 2: Match each region against templates
+                    // Step 2: Name each region by comparing its shape with the chart
                     const allDetections = [];
+                    const chart = await ShapeMatch.loadChart(chartData.glyphs);
                     
                     for (let i = 0; i < regions.length; i++) {
                         const region = regions[i];
-                        setProcessingStatus(`Matching region ${i + 1}/${regions.length}...`);
-                        
-                        // Get position from region
-                        const position = region.bounds || region;
-                        
-                        // Match against all glyphs (primary + variants)
-                        const regionDetections = [];
-                        
-                        for (const glyph of chartData.glyphs) {
-                            // Collect all templates for this glyph
-                            const templates = [];
-                            
-                            // Primary template
-                            const primaryImg = loadedGlyphImages[glyph.id];
-                            if (primaryImg) {
-                                templates.push({ img: primaryImg, type: 'primary', label: '🎯' });
-                            }
-                            
-                            // Variant templates (if loaded)
-                            if (glyph.images?.variants) {
-                                glyph.images.variants.forEach((variantSrc, idx) => {
-                                    const varKey = `${glyph.id}_variant_${idx}`;
-                                    const varImg = loadedGlyphImages[varKey];
-                                    if (varImg) {
-                                        templates.push({ img: varImg, type: 'variant', index: idx, label: `⭐${idx+1}` });
-                                    }
-                                });
-                            }
-                            
-                            if (templates.length === 0) continue;
-                            
-                            // Find best matching template for this glyph
-                            let bestConfidence = 0;
-                            let bestTemplate = null;
-                            
-                            for (const template of templates) {
-                                const regionAspect = position.width / position.height;
-                                const templateAspect = template.img.naturalWidth / template.img.naturalHeight;
-                                const aspectDiff = Math.abs(regionAspect - templateAspect);
-                                let confidence = Math.max(0, 1 - aspectDiff * 0.5);
-                                
-                                // Add solidity bonus if available
-                                if (region.solidity && glyph.expected_solidity) {
-                                    const solidityDiff = Math.abs(region.solidity - glyph.expected_solidity);
-                                    confidence += Math.max(0, 1 - solidityDiff) * 0.2;
-                                }
-                                
-                                if (confidence > bestConfidence) {
-                                    bestConfidence = confidence;
-                                    bestTemplate = template;
-                                }
-                            }
-                            
-                            if (bestConfidence > 0.35 && bestTemplate) {
-                                regionDetections.push({
-                                    glyph: glyph,
-                                    confidence: Math.min(bestConfidence, 0.99),
-                                    position: position,
-                                    thumbnail: region.thumbnail || null,
-                                    matchedTemplate: bestTemplate.type,
-                                    matchedTemplateLabel: bestTemplate.label,
-                                    matchedTemplateIndex: bestTemplate.index
-                                });
-                            }
+                        if (i % 8 === 0) {
+                            setProcessingStatus(`Matching region ${i + 1}/${regions.length}...`);
+                            await new Promise(r => setTimeout(r, 0)); // let the page show it
                         }
-                        
-                        // Keep best match
-                        if (regionDetections.length > 0) {
-                            regionDetections.sort((a, b) => b.confidence - a.confidence);
-                            const best = regionDetections[0];
-                            best.topMatches = regionDetections.slice(0, 5);
-                            allDetections.push(best);
-                        }
+                        const topMatches = ShapeMatch.match(region.mask, chart).slice(0, 5).map(({ glyph, shape, confidence }) => ({
+                            glyph,
+                            confidence,
+                            position: region.bounds,
+                            thumbnail: region.thumbnail || null,
+                            matchedTemplate: shape.type,
+                            matchedTemplateLabel: shape.label,
+                            matchedTemplateIndex: shape.index
+                        }));
+                        if (topMatches.length > 0) allDetections.push({ ...topMatches[0], topMatches });
                     }
                     
                     setProcessingStatus('Applying NMS...');
@@ -3785,6 +3728,12 @@
                         
                         if (aspectRatio < 0.2 || aspectRatio > 5.0) continue;
                         
+                        const ink = binary.roi(rect);
+                        const inkCopy = ink.clone(); // a roi's data isn't contiguous
+                        const mask = { data: new Uint8Array(inkCopy.data), width: rect.width, height: rect.height };
+                        ink.delete();
+                        inkCopy.delete();
+                        
                         // Extract thumbnail
                         const roi = mat.roi(new cv.Rect(rect.x, rect.y, rect.width, rect.height));
                         const canvas = document.createElement('canvas');
@@ -3798,7 +3747,8 @@
                             area: area,
                             aspectRatio: aspectRatio,
                             solidity: area / (rect.width * rect.height),
-                            thumbnail: canvas.toDataURL()
+                            thumbnail: canvas.toDataURL(),
+                            mask: mask
                         });
                     }
                     

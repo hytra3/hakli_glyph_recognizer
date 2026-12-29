@@ -96,6 +96,12 @@ const DetectionCard = ({
         : conf >= 50
             ? { key: 'confMed', cls: 'bg-ochre/15 text-ochre' }
             : { key: 'confLow', cls: 'bg-rust/15 text-rust' };
+    // Show the chart drawing the shape was matched to, not always the letter's first one
+    const chartPicture = (glyph) => {
+        const match = result.topMatches?.find(m => m.glyph.id === glyph.id);
+        const list = match && glyph.images?.[`${match.matchedTemplate}s`]; // variants or examples
+        return list?.[match.matchedTemplateIndex] || glyphThumbnails[glyph.id];
+    };
     const validation = validations[idx];
     const isSelected = selectedRegions.has(idx);
     const isExpanded = expandedCards.has(idx);
@@ -199,10 +205,10 @@ const DetectionCard = ({
                     {result.thumbnailEdited && <span className="absolute -bottom-1 left-1 right-1 h-0.5 rounded-full bg-patina" title={tx("Edited crop")}></span>}
                 </div>
             )}
-            {glyphThumbnails[result.glyph.id] && (
+            {chartPicture(result.glyph) && (
                 <div className="relative cursor-pointer group" onClick={(e) => { e.stopPropagation(); openChartSelector(idx); }} onTouchEnd={(e) => { e.stopPropagation(); e.preventDefault(); openChartSelector(idx); }} title={t('tapChangeGlyph')}>
                     <div className={`${isMobile ? 'w-11 h-11' : 'w-9 h-9'} bg-white rounded overflow-hidden border-2 border-ancient-purple/50 group-hover:border-ochre`}>
-                        <img src={glyphThumbnails[result.glyph.id]} alt={tx("Chart")} className="w-full h-full object-contain" />
+                        <img src={chartPicture(result.glyph)} alt={tx("Chart")} className="w-full h-full object-contain" />
                     </div>
                 </div>
             )}
@@ -331,8 +337,8 @@ const DetectionCard = ({
                                 onClick={(e) => { e.stopPropagation(); changeGlyphAssignment(idx, alt.glyph); if (isMobile) toggleCardExpansion(idx); }}
                                 className={`flex items-center gap-1 ${isMobile ? 'px-4 py-3 text-sm' : 'px-2 py-1'} bg-white border border-gray-200 rounded hover:border-ancient-purple hover:bg-purple-50 transition-colors active:scale-95`}
                                 title={`${t('altSwitchTo')} ${alt.glyph.name} (${Math.round(alt.confidence * 100)}%)`}>
-                                {glyphThumbnails[alt.glyph.id] && (
-                                    <img src={glyphThumbnails[alt.glyph.id]} alt="" className={`${isMobile ? 'w-8 h-8' : 'w-5 h-5'} object-contain`} />
+                                {chartPicture(alt.glyph) && (
+                                    <img src={chartPicture(alt.glyph)} alt="" className={`${isMobile ? 'w-8 h-8' : 'w-5 h-5'} object-contain`} />
                                 )}
                                 <span className="text-xs font-medium">{alt.glyph.transliteration || alt.glyph.name}</span>
                                 <span className="text-xs text-gray-400">{Math.round(alt.confidence * 100)}%</span>
