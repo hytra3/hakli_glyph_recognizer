@@ -62,13 +62,16 @@ Built on the decipherment work of Ahmad Al-Jallad. Developed during active field
 
 ```
 hakli_glyph_recognizer/
-├── index.html                  # Main app (React, ~7200 lines)
+├── index.html                  # Page shell: loading screen, service worker setup
+├── dist/                       # Compiled app the site loads (generated, don't edit)
+├── tools/build/                # Compiles src/ into dist/
 ├── sw.js                       # Service worker (offline/PWA)
 ├── manifest.json               # PWA manifest
 ├── chart-hakli.json            # Glyph chart (auto-loads)
 ├── favicon.png / hh-logo.png
 │
 ├── src/
+│   ├── app.jsx                 # Main app (React, ~7000 lines)
 │   ├── core/
 │   │   └── config.js           # App constants & settings
 │   │
@@ -132,6 +135,13 @@ python3 -m http.server 8000
 
 > Note: Must be served over HTTP/HTTPS — opening `index.html` directly as a file will not work due to module loading.
 
+### Change the code
+The site loads the compiled files in `dist/`, so after editing anything in `src/` run (needs Node):
+```bash
+./update-cache-version.sh v260728a   # date + letter
+```
+It stamps the version and compiles `src/` into `dist/`. Commit `dist/` together with your change. To add a source file, list it in `tools/build/build.js`.
+
 ---
 
 ## 🔬 Basic Workflow
@@ -159,9 +169,9 @@ Sign in with your Google account to:
 
 ## 📊 Tech Stack
 
-- **React 18** — UI framework (in-browser Babel transpilation)
+- **React 18** — UI framework (compiled ahead of time with esbuild)
 - **OpenCV.js 4.5** — Computer vision
-- **Tailwind CSS** — Styling
+- **Tailwind CSS** — Styling (compiled to `dist/app.css`)
 - **jsPDF** — PDF booklet generation
 - **Google Identity Services** — OAuth 2.0
 - **Google Drive API v3** — Cloud storage
