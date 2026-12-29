@@ -60,6 +60,7 @@
         .header-titles h1 { margin: 0; font-size: 1.6rem; font-weight: 700; letter-spacing: .2px; }
         .header-titles .sub-en { margin: 0; font-size: .95rem; color: rgba(255,255,255,.9); }
         .header-titles .place { margin: 2px 0 0; font-size: 1rem; color: rgba(255,255,255,.82); }
+        .header-titles .place .en-muted { color: inherit; }
         /* ---------- Layout ---------- */
         main { max-width: 960px; margin: 0 auto; padding: 18px 16px 48px; }
         .intro { text-align: center; margin: 8px 0 24px; }
@@ -402,7 +403,7 @@
         var LIST_URL = 'https://us-central1-tawkin-blue.cloudfunctions.net/listInscriptions';
         var BUCKET_BASE = 'https://storage.googleapis.com/hakli-archive-tawkin-blue';
         var SOUNDS_URL = 'https://us-central1-tawkin-blue.cloudfunctions.net/listGlyphSounds';
-        var VIEWER_VERSION = 'v261229c';
+        var VIEWER_VERSION = 'v261229d';
         var _glyphSounds = {}; // glyphId -> [ {url, speaker, voice}, ... ]
 
         var galleryView = document.getElementById('gallery-view');
