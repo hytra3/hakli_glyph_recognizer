@@ -97,6 +97,22 @@ var HGR_AR = {
     'Blur:': 'التنعيم:',
     '🔄 Rotation': '🔄 التدوير',
     '🌫️ Blur': '🌫️ التنعيم',
+    // Auto clean up
+    '✨ Auto clean up': '✨ تنظيف تلقائي',
+    'Finding the glyphs…': 'جارِ البحث عن الرموز…',
+    'Getting ready…': 'جارِ التجهيز…',
+    'Turn off': 'إيقاف',
+    'Turns a photo into clean black glyphs on white. You can adjust the result.': 'يحوّل الصورة إلى رموز سوداء واضحة على خلفية بيضاء. ويمكنك تعديل النتيجة.',
+    'Not right? Tap another version:': 'ليست مناسبة؟ اختر نسخة أخرى:',
+    'Light marks': 'علامات فاتحة',
+    'Dark marks': 'علامات داكنة',
+    'Red paint': 'طلاء أحمر',
+    'Warm marks': 'ألوان دافئة',
+    'Cool marks': 'ألوان باردة',
+    'Sensitivity (higher keeps fainter marks)': 'الحساسية (الأعلى يُبقي العلامات الباهتة)',
+    'Stroke size': 'سُمك الخط',
+    'Rock only (ignore rug, floor or table)': 'الصخرة فقط (تجاهل السجادة أو الأرضية أو الطاولة)',
+    'Auto handles blur, color and threshold. Turn it off to set them yourself.': 'يتولّى التنظيف التلقائي التنعيم واللون والعتبة. أوقفه لضبطها بنفسك.',
     '🎨 Color Isolation': '🎨 عزل اللون',
     'Isolate red pigment (ochre) from textured rock using a decorrelation stretch — for colour field photos': 'اعزل الصبغة الحمراء (المغرة) عن الصخر المحبّب بتمديد فكّ الترابط — لصور الميدان الملوّنة',
     'Strength': 'الشدّة',
@@ -454,6 +470,8 @@ var HGR_AR = {
 // These are built in code (often with numbers or error text appended), so they
 // are translated when shown, via txMsg(): exact match first, then the patterns.
 var HGR_AR_MSG = {
+    'Could not separate the rock from its surroundings. Try cropping instead.': 'تعذّر فصل الصخرة عمّا حولها. جرّب القصّ بدلًا من ذلك.',
+    'Auto found no clear marks. Try cropping closer to the glyphs.': 'لم يجد التنظيف التلقائي علامات واضحة. جرّب القصّ أقرب إلى الرموز.',
     '❌ Sign-in failed. Please try again.': '❌ فشل تسجيل الدخول. حاول مجددًا.',
     'Selected detections are for different glyphs. Please select detections of the same glyph for batch save.': 'الرموز المحدّدة لرموز مختلفة. حدّد رموزًا للرمز نفسه للحفظ الجماعي.',
     'Selected detections are for different glyphs.': 'الرموز المحدّدة لرموز مختلفة.',

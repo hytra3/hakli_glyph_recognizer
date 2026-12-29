@@ -45,6 +45,11 @@ const Isolation = {
 
         console.log(`   Found ${contours.size()} contours`);
 
+        // The minimum above is a share of the whole photo, so small glyphs on a wide shot
+        // would be dropped. On a clean black-and-white image, judge size against the other
+        // marks instead. Noisy images keep the stricter minimum, or grain would flood in.
+        const smallest = Isolation.relativeMinimum(gray, contours, imageArea);
+
         // Process each contour
         const regions = [];
         for (let i = 0; i < contours.size(); i++) {
@@ -52,13 +57,16 @@ const Isolation = {
             const area = cv.contourArea(contour);
             
             // Filter by area
-            if (area < minArea || area > maxArea) {
+            const box = cv.boundingRect(contour);
+            const bigEnough = area >= minArea ||
+                (smallest && area >= smallest.area && Math.max(box.width, box.height) >= smallest.size);
+            if (!bigEnough || area > maxArea) {
                 contour.delete();
                 continue;
             }
 
             // Get bounding rectangle
-            const rect = cv.boundingRect(contour);
+            const rect = box;
             const aspectRatio = rect.width / rect.height;
 
             // Filter by aspect ratio
@@ -73,7 +81,8 @@ const Isolation = {
             const solidity = area / boundingArea;
 
             // Filter by solidity
-            if (solidity < CONFIG.ISOLATION.MIN_SOLIDITY) {
+            // (a slanted, thin-lined glyph fills little of its box; on a clean image that's fine)
+            if (solidity < (smallest ? 0.08 : CONFIG.ISOLATION.MIN_SOLIDITY)) {
                 contour.delete();
                 continue;
             }
@@ -120,6 +129,35 @@ const Isolation = {
         hierarchy.delete();
 
         return regions;
+    },
+
+    /**
+     * Smallest mark worth keeping on a clean black-and-white image, relative to the
+     * typical mark on it.
+     * @returns {{area: number, size: number}|null} null when the image isn't clean enough
+     */
+    relativeMinimum: (gray, contours, imageArea) => {
+        if (contours.size() > 250) return null;
+        let extreme = 0, seen = 0;
+        for (let i = 0; i < gray.data.length; i += 7) {
+            seen++;
+            if (gray.data[i] < 25 || gray.data[i] > 230) extreme++;
+        }
+        if (extreme / seen < 0.95) return null;
+
+        const area = Math.max(12, imageArea * CONFIG.ISOLATION.MIN_AREA_RATIO / 10);
+        const sizes = [];
+        for (let i = 0; i < contours.size(); i++) {
+            const contour = contours.get(i);
+            if (cv.contourArea(contour) >= area) {
+                const r = cv.boundingRect(contour);
+                sizes.push(Math.max(r.width, r.height));
+            }
+            contour.delete();
+        }
+        if (!sizes.length) return null;
+        sizes.sort((a, b) => a - b);
+        return { area, size: sizes[sizes.length >> 1] * 0.35 };
     },
 
     /**

@@ -15,7 +15,9 @@ const Preprocessing = {
             throw new Error('Invalid source image for preprocessing');
         }
 
-        let processed = sourceMat.clone();
+        // Auto cleanup replaces the grayscale, blur and threshold steps below.
+        const auto = !!settings.autoEnhance;
+        let processed = auto ? Enhance.render(sourceMat, settings) : sourceMat.clone();
 
         try {
             // 1. Rotation
@@ -41,7 +43,7 @@ const Preprocessing = {
             processed = gray;
 
             // 3. Gaussian blur (if enabled)
-            if (settings.gaussianBlur && settings.gaussianBlur > 0) {
+            if (!auto && settings.gaussianBlur && settings.gaussianBlur > 0) {
                 const blurred = new cv.Mat();
                 const ksize = Math.max(3, settings.gaussianBlur * 2 + 1); // Ensure odd kernel size
                 cv.GaussianBlur(processed, blurred, new cv.Size(ksize, ksize), 0);
@@ -51,7 +53,10 @@ const Preprocessing = {
 
             // 4. Thresholding
             const thresholded = new cv.Mat();
-            if (settings.useAdaptiveThreshold) {
+            if (auto) {
+                // Already black on white; only re-sharpen edges softened by rotation
+                cv.threshold(processed, thresholded, 127, 255, cv.THRESH_BINARY);
+            } else if (settings.useAdaptiveThreshold) {
                 // Adaptive thresholding
                 const blockSize = Math.max(3, settings.blockSize || 11);
                 const C = settings.constantOffset || 2;

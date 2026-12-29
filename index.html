@@ -207,7 +207,7 @@
 
     <!-- Core modules (must load first) -->
     <script src="src/core/config.js"></script>
-    <script src="src/core/i18n.js?v=261229c"></script>
+    <script src="src/core/i18n.js?v=261229d"></script>
     <script src="src/utils/helpers.js"></script>
     
     <!-- Storage modules -->
@@ -216,18 +216,19 @@
     <script src="src/storage/corrections.js"></script>
     <script src="src/storage/change-tracker.js"></script>
     <!-- Firebase Authentication (loads the Firebase SDK itself at runtime). Must precede archive-sync. -->
-    <script src="src/auth/firebase-auth.js?v=261229c"></script>
-    <script src="src/storage/archive-sync.js?v=261229c"></script>
+    <script src="src/auth/firebase-auth.js?v=261229d"></script>
+    <script src="src/storage/archive-sync.js?v=261229d"></script>
     <script src="src/storage/access-control.js"></script>
     <script src="src/storage/sync-manager.js"></script>
-    <script src="src/storage/local-autosave.js?v=261229c"></script>
+    <script src="src/storage/local-autosave.js?v=261229d"></script>
     
     <!-- ============================================ -->
     <!-- CACHE-BUSTING: When updating, change v=XXXXXX in ALL script tags below to match APP_VERSION -->
-    <!-- Current version: v261229c --> 
+    <!-- Current version: v261229d --> 
     <!-- ============================================ -->
     
     <!-- Recognition modules -->
+    <script src="src/recognition/enhance.js"></script>
     <script src="src/recognition/preprocessing.js"></script>
     <script src="src/recognition/isolation.js"></script>
     <script src="src/recognition/matching.js"></script>
@@ -241,17 +242,17 @@
     <script src="src/reading/dhofari-unicode.js"></script>
     
     <!-- UI Components (loaded as Babel) -->
-    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261229c"></script>
-    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261229c"></script>
-    <script type="text/babel" src="src/components/common/FloatingTextOverlay.jsx?v=261229c"></script>
-    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261229c"></script>
-    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261229c"></script>
-    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261229c"></script>
-    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261229c"></script>
+    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261229d"></script>
+    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261229d"></script>
+    <script type="text/babel" src="src/components/common/FloatingTextOverlay.jsx?v=261229d"></script>
+    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261229d"></script>
+    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261229d"></script>
+    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261229d"></script>
+    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261229d"></script>
 
     <!-- Main Application -->
     <script type="text/babel">
-        const APP_VERSION = 'v261229c';
+        const APP_VERSION = 'v261229d';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
@@ -845,6 +846,12 @@
             const pristineImageRef = useRef(null); // the originally-uploaded image, never overwritten by crop/eraser — used by Revert
             const revertUndoTimerRef = useRef(null); // auto-dismiss timer for the "Undo revert" affordance
             const preprocessedMatRef = useRef(null);
+            // Auto enhance: candidate looks for the thumbnails, and which image they belong to
+            const [autoLooks, setAutoLooks] = useState([]);
+            const [autoBusy, setAutoBusy] = useState(false);
+            const autoImageRef = useRef(null);
+            const autoRunRef = useRef(0); // latest run wins
+            const loadedPreRef = useRef(null); // settings that came with an opened .hki, already reflected in its saved display image
             
             // Track dimensions of the image used for recognition (for box alignment)
             const [recognitionSourceDims, setRecognitionSourceDims] = useState(null);
@@ -1389,6 +1396,13 @@
                 return canvas.toDataURL('image/png');
             }, []);
             
+            // Free the OpenCV copies of the current image, so nothing from it leaks into the next
+            const releaseMats = () => {
+                if (typeof Enhance !== 'undefined') Enhance.clearCache();
+                if (originalMatRef.current) { originalMatRef.current.delete(); originalMatRef.current = null; }
+                if (preprocessedMatRef.current) { preprocessedMatRef.current.delete(); preprocessedMatRef.current = null; }
+            };
+
             const handleImageUpload = useCallback(async (event) => {
                 const file = event.target.files[0];
                 if (!file) return;
@@ -1430,6 +1444,7 @@
                 setFileOwner(null);
                 setIsReadOnly(false);
                 // Reset preprocessing to defaults
+                releaseMats();
                 setPreprocessing({ rotation: 0, gaussianBlur: 0, useAdaptiveThreshold: false, blockSize: 11, constantOffset: 2, morphologyOperation: 'none', invertColors: false, colorIsolation: false, colorStrength: 50 });
                 setLocalSaveTime(null);
                 
@@ -1484,7 +1499,53 @@
             }, [handleImageUpload]);
 
             // ========== PREPROCESSING ==========
+            // OpenCV loads only after the first image does, so that image may not have an
+            // OpenCV copy yet. Build it on demand.
+            const ensureOriginalMat = useCallback(async () => {
+                if (!originalMatRef.current && opencvReady && originalImage) {
+                    const mat = await loadImageToMat(originalImage);
+                    if (originalMatRef.current) mat.delete();
+                    else originalMatRef.current = mat;
+                }
+                return originalMatRef.current;
+            }, [opencvReady, originalImage, loadImageToMat]);
+
+            // Auto: work out which look suits this photo best, then switch to it.
+            // The realtime effect below does the actual rendering.
+            // rockOnly: true/false when the user sets the switch, null to let Auto decide.
+            const runAuto = useCallback(async (rockOnly) => {
+                if (!opencvReady || !originalImage) return;
+                const run = ++autoRunRef.current;
+                autoImageRef.current = originalImage;
+                setAutoBusy(true);
+                try {
+                    const mat = await ensureOriginalMat();
+                    await new Promise(r => setTimeout(r, 30)); // show the busy state first
+                    if (run !== autoRunRef.current || !originalMatRef.current || mat !== originalMatRef.current) return;
+                    const { looks, rockOnly: usedRock } = await Enhance.analyze(mat, { rockOnly });
+                    if (run !== autoRunRef.current) return;
+                    setAutoLooks(looks);
+                    if (rockOnly && !usedRock) showToast('Could not separate the rock from its surroundings. Try cropping instead.');
+                    if (looks.length === 0) {
+                        showToast('Auto found no clear marks. Try cropping closer to the glyphs.');
+                        setPreprocessing(p => ({ ...p, autoEnhance: false, rockOnly: false }));
+                        return;
+                    }
+                    setPreprocessing(p => ({
+                        ...p, autoEnhance: true, autoLook: looks[0].look, strokeSize: looks[0].stroke,
+                        sensitivity: p.sensitivity ?? 50, rockOnly: usedRock
+                    }));
+                } catch (error) {
+                    console.error('Auto enhance error:', error);
+                    showToast('Preprocessing failed: ' + (error.message || error));
+                    setPreprocessing(p => ({ ...p, autoEnhance: false }));
+                } finally {
+                    if (run === autoRunRef.current) setAutoBusy(false);
+                }
+            }, [opencvReady, originalImage, ensureOriginalMat]);
+
             const applyPreprocessing = useCallback(async () => {
+                await ensureOriginalMat();
                 if (!originalMatRef.current || !opencvReady) {
                     console.warn('No image or OpenCV not ready');
                     return;
@@ -1585,7 +1646,7 @@
                     console.error('Preprocessing error:', error);
                     showToast('Preprocessing failed: ' + error.message);
                 }
-            }, [preprocessing, opencvReady, matToDataUrl]);
+            }, [preprocessing, opencvReady, matToDataUrl, ensureOriginalMat]);
             
             const resetPreprocessing = useCallback(async () => {
                 // Revert restores the ORIGINAL uploaded image — undoing crop, erase, and filters.
@@ -1605,6 +1666,7 @@
                 const hadWork = originalImage !== pristine
                     || preprocessing.rotation !== 0 || preprocessing.gaussianBlur !== 0
                     || preprocessing.useAdaptiveThreshold || preprocessing.invertColors
+                    || preprocessing.colorIsolation || preprocessing.autoEnhance
                     || preprocessing.morphologyOperation !== 'none';
                 const snapshot = hadWork ? {
                     originalImage,
@@ -1680,6 +1742,7 @@
                         console.error('Undo revert: failed to rebuild mat', e);
                     }
                 }
+                autoImageRef.current = snap.originalImage; // keep the look that was chosen
                 setOriginalImage(snap.originalImage);
                 setDisplayImage(snap.displayImage);
                 setRecognitionSourceDims(snap.sourceDims);
@@ -1732,14 +1795,7 @@
                 setHasUnsavedChanges(false);
                 
                 // Clear OpenCV mats
-                if (originalMatRef.current) {
-                    originalMatRef.current.delete();
-                    originalMatRef.current = null;
-                }
-                if (preprocessedMatRef.current) {
-                    preprocessedMatRef.current.delete();
-                    preprocessedMatRef.current = null;
-                }
+                releaseMats();
                 
                 console.log('🆕 Started new inscription - all data cleared');
             }, [recognitionResults.length, inscriptionTitle, inscriptionNotes, hasUnsavedChanges]);
@@ -1748,10 +1804,13 @@
             // Auto-apply preprocessing when settings change (with debounce)
             useEffect(() => {
                 // Only auto-apply if we have an image and OpenCV
-                if (!originalMatRef.current || !opencvReady) return;
+                if (!originalImage || !opencvReady) return;
+                // An opened .hki already shows its processed image; wait for a change
+                if (loadedPreRef.current && loadedPreRef.current.pre === preprocessing && loadedPreRef.current.image === originalImage) return;
                 
                 // Check if ALL preprocessing is disabled (neutral state)
                 const isNeutral = 
+                    !preprocessing.autoEnhance &&
                     preprocessing.rotation === 0 &&
                     preprocessing.gaussianBlur === 0 &&
                     !preprocessing.useAdaptiveThreshold &&
@@ -1762,9 +1821,18 @@
                 if (isNeutral) {
                     // When neutral, restore original image instead of processing
                     console.log('⏸️ Neutral state - restoring original image');
-                    if (originalImage) {
-                        setDisplayImage(originalImage);
+                    setDisplayImage(originalImage);
+                    // Recognition prefers the processed copy, so drop it along with the filters
+                    if (preprocessedMatRef.current) {
+                        preprocessedMatRef.current.delete();
+                        preprocessedMatRef.current = null;
                     }
+                    return;
+                }
+                
+                // Cropping changes the photo: look at it afresh rather than reuse the old choice
+                if (preprocessing.autoEnhance && autoImageRef.current !== originalImage) {
+                    runAuto(null);
                     return;
                 }
                 
@@ -1783,7 +1851,74 @@
                         clearTimeout(preprocessDebounceRef.current);
                     }
                 };
-            }, [preprocessing, opencvReady, applyPreprocessing, originalImage]);
+            }, [preprocessing, opencvReady, applyPreprocessing, originalImage, runAuto]);
+
+            // Thumbnails belong to one image; clear them when it changes
+            useEffect(() => {
+                if (autoImageRef.current === originalImage) return;
+                autoRunRef.current++;
+                setAutoLooks([]);
+                setAutoBusy(false);
+            }, [originalImage]);
+
+            // Shared by the desktop panel and the phone drawer
+            const renderAutoControls = () => {
+                const on = !!preprocessing.autoEnhance;
+                const slider = (name, label, min, max, value) => (
+                    <div>
+                        <div className="flex justify-between text-xs text-gray-600 mb-1"><span>{label}</span><span>{value}</span></div>
+                        <input type="range" name={name} aria-label={label} min={min} max={max} value={value}
+                            onChange={(e) => setPreprocessing(p => ({ ...p, [name]: parseInt(e.target.value) }))} className="w-full" />
+                    </div>
+                );
+                return (
+                    <div className="p-2 bg-gray-50 border border-gray-200 rounded-lg space-y-3">
+                        <div className="flex gap-2">
+                            <button onClick={() => runAuto(null)} disabled={!opencvReady || autoBusy}
+                                className="flex-1 px-3 py-2 bg-patina hover:bg-[#5a7d6e] text-white rounded-lg text-sm font-semibold disabled:bg-gray-300">
+                                {autoBusy ? tx("Finding the glyphs…") : !opencvReady ? tx("Getting ready…") : tx("✨ Auto clean up")}</button>
+                            {on && !autoBusy && (
+                                <button onClick={() => setPreprocessing(p => ({ ...p, autoEnhance: false }))}
+                                    className="px-3 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg text-sm">{tx("Turn off")}</button>
+                            )}
+                        </div>
+                        {!on && <p className="text-xs text-gray-500">{tx("Turns a photo into clean black glyphs on white. You can adjust the result.")}</p>}
+                        {on && autoLooks.length > 0 && (
+                            <div>
+                                <div className="text-xs text-gray-600 mb-1">{tx("Not right? Tap another version:")}</div>
+                                <div className="grid grid-cols-3 gap-1.5">
+                                    {autoLooks.map(l => {
+                                        const active = l.look === preprocessing.autoLook;
+                                        return (
+                                            <button key={l.look} aria-pressed={active}
+                                                onClick={() => setPreprocessing(p => ({ ...p, autoLook: l.look, strokeSize: l.stroke }))}
+                                                className={`rounded border-2 bg-white overflow-hidden ${active ? 'border-ancient-purple' : 'border-gray-200'}`}>
+                                                <img src={l.thumbnail} alt="" className="w-full h-16 object-contain" />
+                                                <span className={`block text-xs py-0.5 ${active ? 'bg-ancient-purple text-white' : 'text-gray-600'}`}>{tx(Enhance.LOOKS[l.look].label)}</span>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        )}
+                        {on && (
+                            <>
+                                {slider('sensitivity', tx("Sensitivity (higher keeps fainter marks)"), 0, 100, preprocessing.sensitivity ?? 50)}
+                                {slider('strokeSize', tx("Stroke size"), 4, 50, preprocessing.strokeSize ?? 13)}
+                            </>
+                        )}
+                        <div className="flex items-center justify-between">
+                            <span className="text-xs text-gray-700">{tx("Rock only (ignore rug, floor or table)")}</span>
+                            <button role="switch" aria-checked={!!preprocessing.rockOnly} aria-label={tx("Rock only (ignore rug, floor or table)")}
+                                disabled={autoBusy || !opencvReady}
+                                onClick={() => runAuto(!preprocessing.rockOnly)}
+                                className={`w-10 h-5 flex-shrink-0 rounded-full transition-colors ${preprocessing.rockOnly ? 'bg-patina' : 'bg-gray-300'}`}>
+                                <div className={`w-4 h-4 bg-white rounded-full shadow transition-transform ${preprocessing.rockOnly ? 'translate-x-5' : 'translate-x-0.5'}`} />
+                            </button>
+                        </div>
+                    </div>
+                );
+            };
             
             // ========== ERASER TOOL ==========
             const initEraserCanvas = useCallback(() => {
@@ -2525,6 +2660,7 @@
                 
                 try {
                     // Crop the original mat
+                    await ensureOriginalMat();
                     if (!originalMatRef.current) {
                         console.log('❌ No original mat');
                         setCropMode(false);
@@ -2579,7 +2715,7 @@
                 // Auto-disable crop mode and clear selection
                 setCropMode(false);
                 setCropSelection(null);
-            }, [cropSelection, recognitionSourceDims, opencvReady, matToDataUrl]);
+            }, [cropSelection, recognitionSourceDims, opencvReady, matToDataUrl, ensureOriginalMat]);
             
             // Open glyph selector to change an existing detection's glyph
             const openChartSelector = useCallback((detectionIndex) => {
@@ -3122,13 +3258,18 @@
             // are set by the CALLER after this returns.
             function applyHkiToState(data) {
                 data = data || {};
+                releaseMats();
                 const _rd = data.readingData || {};
                 const DEFAULT_PRE = { rotation: 0, gaussianBlur: 0, useAdaptiveThreshold: false, blockSize: 11, constantOffset: 2, morphologyOperation: 'none', invertColors: false, colorIsolation: false, colorStrength: 50 };
                 // Images
                 setOriginalImage(data.image || data.images?.original || null);
                 pristineImageRef.current = data.images?.original || data.image || null;
                 setDisplayImage(data.displayImage || data.images?.preprocessed || data.image || data.images?.original || null);
-                setPreprocessing(data.preprocessing || data.images?.preprocessingSettings || DEFAULT_PRE);
+                const _pre = { ...(data.preprocessing || data.images?.preprocessingSettings || DEFAULT_PRE) };
+                autoImageRef.current = data.image || data.images?.original || null;
+                loadedPreRef.current = { pre: _pre, image: autoImageRef.current };
+                setAutoLooks([]);
+                setPreprocessing(_pre);
                 setRecognitionSourceDims(data.recognitionSourceDims || null);
                 // Detections — canonical recognitionResults, else legacy detections[]
                 if (Array.isArray(data.recognitionResults)) {
@@ -4417,12 +4558,18 @@
                                     {originalImage && (
                                         <div className="bg-gray-50 rounded-lg p-3 space-y-3">
                                             <h3 className="font-bold text-gray-700 text-sm">{tx("🎨 Adjustments")}</h3>
+                                            {renderAutoControls()}
                                             <div>
                                                 <label className="text-xs text-gray-600">{tx("Rotation:")}{' '}{preprocessing.rotation}°</label>
                                                 <input type="range" name="rotation" min="-180" max="180" value={preprocessing.rotation} 
                                                     onChange={e => setPreprocessing(p => ({ ...p, rotation: Number(e.target.value) }))}
                                                     className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer" />
                                             </div>
+                                            <details>
+                                            <summary className="cursor-pointer text-sm text-gray-600">{tx("Advanced")}</summary>
+                                            <div className="space-y-3 pt-3">
+                                            {preprocessing.autoEnhance && <p className="text-xs text-gray-500">{tx("Auto handles blur, color and threshold. Turn it off to set them yourself.")}</p>}
+                                            {!preprocessing.autoEnhance && (<>
                                             <div>
                                                 <label className="text-xs text-gray-600">{tx("Blur:")}{' '}{preprocessing.gaussianBlur}</label>
                                                 <input type="range" name="gaussianBlur" min="0" max="10" value={preprocessing.gaussianBlur} 
@@ -4474,6 +4621,7 @@
                                                     </div>
                                                 </>
                                             )}
+                                            </>)}
                                             <div>
                                                 <span className="text-xs text-gray-600 block mb-1">{tx("Morphology")}</span>
                                                 <select name="morphologyOperation" value={preprocessing.morphologyOperation}
@@ -4494,6 +4642,9 @@
                                                 </button>
                                             </div>
                                             
+                                            </div>
+                                            </details>
+
                                             {/* Crop */}
                                             <div className="border-t border-gray-200 pt-3">
                                                 <div className="flex items-center justify-between">
@@ -4948,7 +5099,7 @@
                                             <div className="flex items-center gap-2">
                                                 <span className="text-sm">🔧</span>
                                                 <span className="font-semibold text-gray-700 text-sm">{tx("Preprocessing")}</span>
-                                                {preprocessing.useAdaptiveThreshold && <span className="px-1.5 py-0.5 bg-ancient-purple text-white text-xs rounded">{tx("Active")}</span>}
+                                                {(preprocessing.autoEnhance || preprocessing.useAdaptiveThreshold) && <span className="px-1.5 py-0.5 bg-ancient-purple text-white text-xs rounded">{tx("Active")}</span>}
                                             </div>
                                             <svg className={`w-4 h-4 transition-transform ${isPreprocessingCollapsed ? '' : 'rotate-180'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -4957,6 +5108,8 @@
                                         
                                         {!isPreprocessingCollapsed && (
                                             <div className="p-3 space-y-3 text-sm">
+                                                {renderAutoControls()}
+
                                                 {/* Rotation */}
                                                 <div>
                                                     <div className="flex justify-between text-gray-600 mb-1"><span>{tx("🔄 Rotation")}</span><span>{preprocessing.rotation}°</span></div>
@@ -4964,6 +5117,11 @@
                                                         onChange={(e) => setPreprocessing(p => ({ ...p, rotation: parseInt(e.target.value) }))} className="w-full" />
                                                 </div>
                                                 
+                                                <details>
+                                                <summary className="cursor-pointer text-gray-600">{tx("Advanced")}</summary>
+                                                <div className="space-y-3 pt-3">
+                                                {preprocessing.autoEnhance && <p className="text-xs text-gray-500">{tx("Auto handles blur, color and threshold. Turn it off to set them yourself.")}</p>}
+                                                {!preprocessing.autoEnhance && (<>
                                                 {/* Blur */}
                                                 <div>
                                                     <div className="flex justify-between text-gray-600 mb-1"><span>{tx("🌫️ Blur")}</span><span>{preprocessing.gaussianBlur}</span></div>
@@ -5015,6 +5173,8 @@
                                                     )}
                                                 </div>
                                                 
+                                                </>)}
+
                                                 {/* Morphology */}
                                                 <div>
                                                     <span className="text-gray-600 block mb-1">{tx("🔲 Morphology")}</span>
@@ -5038,6 +5198,9 @@
                                                     </button>
                                                 </div>
                                                 
+                                                </div>
+                                                </details>
+
                                                 {/* Crop */}
                                                 <div className="pt-2 border-t border-gray-200">
                                                     <div className="flex items-center justify-between">
