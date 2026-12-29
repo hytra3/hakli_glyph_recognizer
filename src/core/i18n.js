@@ -502,7 +502,7 @@ var HGR_AR_MSG = {
     'Keep': 'إبقاء',
     'Restore': 'استعادة',
     'Not now': 'ليس الآن',
-    'Revert anyway': 'أعد على كل حال',
+    'Revert': 'أعد',
     'Keep current': 'أبقِ الحالي',
     'Start a new inscription?': 'ابدأ نقشًا جديدًا؟',
     'Discard & start new': 'تجاهل وابدأ من جديد',
@@ -514,10 +514,17 @@ var HGR_AR_MSG = {
     'Session expired': 'انتهت الجلسة',
     'Sign in': 'تسجيل الدخول',
     '↺ Revert to the original image?': '↺ العودة إلى الصورة الأصلية؟',
-    'This undoes crop, erase, and all filter settings.\n\nDetection boxes were positioned on the preprocessed image and may misalign.': 'هذا يتراجع عن القصّ والمحو وكل إعدادات المرشّحات.\n\nمربّعات الرموز وُضعت على الصورة المعالَجة وقد لا تتطابق.'
+    'This undoes crop, erase, and all filter settings.': 'هذا يتراجع عن القصّ والمحو وكل إعدادات المرشّحات.',
+    'Crop the image?': 'قصّ الصورة؟',
+    'Clear and crop': 'امسح وقصّ',
+    'Rotate the image?': 'تدوير الصورة؟',
+    'Clear and rotate': 'امسح ودوّر',
+    'Clear and revert': 'امسح وأعد',
+    'Keep detections': 'احتفظ بالرموز'
 };
 // [regex, replacement] — $1, $2… are the numbers/names/error text kept as-is.
 var HGR_AR_MSG_RE = [
+    [/^The (\d+) detections and any names you reviewed will be cleared, because they won't fit the changed image\. Recognize again afterwards\.$/, 'ستُمسح الرموز المكتشفة ($1) والأسماء التي راجعتها، لأنها لن تطابق الصورة بعد تغييرها. أعد التعرّف بعد ذلك.'],
     [/^Matching (\d+) regions\.\.\.$/, 'جارِ مطابقة $1 رمزًا…'],
     [/^Matching region (\d+)\/(\d+)\.\.\.$/, 'جارِ مطابقة الرمز $1 من $2…'],
     [/^❌ Save failed: ([\s\S]*)$/, '❌ فشل الحفظ: $1'],
