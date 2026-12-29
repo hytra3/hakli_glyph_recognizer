@@ -208,6 +208,44 @@ const Enhance = {
         if (Enhance._maskCache && Enhance._maskCache.mat === src) return Enhance._maskCache.rock;
         if (Enhance._maskCache && Enhance._maskCache.rock) Enhance._maskCache.rock.mask.delete();
         Enhance._maskCache = null;
+        let rock = Enhance._outline(src);
+        // A near-perfect rectangle is usually a picture inside a screenshot or a framed
+        // page rather than a stone, so look for the stone inside it.
+        if (rock && rock.fill > 0.95) {
+            const inner = Enhance._outlineInside(src, rock);
+            if (inner) { rock.mask.delete(); rock = inner; }
+        }
+        Enhance._maskCache = { mat: src, rock };
+        return rock;
+    },
+
+    /** The stone inside a rectangular outline, in whole-photo terms; null if there is none. */
+    _outlineInside: (src, frame) => {
+        const A = Enhance._arena();
+        try {
+            const [bx, by, bw, bh] = frame.box, inset = 0.015;
+            const box = [bx + bw * inset, by + bh * inset, bw * (1 - 2 * inset), bh * (1 - 2 * inset)];
+            const area = new cv.Rect(Math.round(box[0] * src.cols), Math.round(box[1] * src.rows),
+                Math.floor(box[2] * src.cols), Math.floor(box[3] * src.rows));
+            const inner = Enhance._outline(A.keep(src.roi(area)));
+            if (!inner) return null;
+            A.keep(inner.mask);
+            if (inner.distinct < Enhance.ROCK_DISTINCT || inner.solid < Enhance.ROCK_SOLID) return null;
+            const W = frame.mask.cols, H = frame.mask.rows;
+            const x = Math.round(box[0] * W), y = Math.round(box[1] * H);
+            const w = Math.min(W - x, Math.round(box[2] * W)), h = Math.min(H - y, Math.round(box[3] * H));
+            const placed = A.mat(), mask = cv.Mat.zeros(H, W, cv.CV_8U);
+            cv.resize(inner.mask, placed, new cv.Size(w, h), 0, 0, cv.INTER_NEAREST);
+            placed.copyTo(A.keep(mask.roi(new cv.Rect(x, y, w, h))));
+            const b = inner.box;
+            return { ...inner, mask, box: [box[0] + b[0] * box[2], box[1] + b[1] * box[3], b[2] * box[2], b[3] * box[3]] };
+        } finally {
+            A.free();
+        }
+    },
+
+    /** One GrabCut pass over an image. Same result as _findRock, plus `fill`: how much of its box it fills. */
+    _outline: (src) => {
         const A = Enhance._arena();
         let rock = null;
         try {
@@ -242,12 +280,11 @@ const Enhance = {
                 const distinct = Enhance._outlineContrast(A, rgb, filled, outline);
                 const eroded = new cv.Mat();
                 cv.erode(filled, eroded, kernel);
-                rock = { mask: eroded, box: [box.x / w, box.y / h, box.width / w, box.height / h], distinct, solid };
+                rock = { mask: eroded, box: [box.x / w, box.y / h, box.width / w, box.height / h], distinct, solid, fill: bestArea / (box.width * box.height) };
             }
         } finally {
             A.free();
         }
-        Enhance._maskCache = { mat: src, rock };
         return rock;
     },
 
