@@ -206,54 +206,54 @@
     </div>
 
     <!-- Core modules (must load first) -->
-    <script src="src/core/config.js?v=261229g"></script>
-    <script src="src/core/i18n.js?v=261229g"></script>
-    <script src="src/utils/helpers.js?v=261229g"></script>
+    <script src="src/core/config.js?v=261229h"></script>
+    <script src="src/core/i18n.js?v=261229h"></script>
+    <script src="src/utils/helpers.js?v=261229h"></script>
     
     <!-- Storage modules -->
-    <script src="src/storage/hki.js?v=261229g"></script>
-    <script src="src/storage/cache.js?v=261229g"></script>
-    <script src="src/storage/corrections.js?v=261229g"></script>
-    <script src="src/storage/change-tracker.js?v=261229g"></script>
+    <script src="src/storage/hki.js?v=261229h"></script>
+    <script src="src/storage/cache.js?v=261229h"></script>
+    <script src="src/storage/corrections.js?v=261229h"></script>
+    <script src="src/storage/change-tracker.js?v=261229h"></script>
     <!-- Firebase Authentication (loads the Firebase SDK itself at runtime). Must precede archive-sync. -->
-    <script src="src/auth/firebase-auth.js?v=261229g"></script>
-    <script src="src/storage/archive-sync.js?v=261229g"></script>
-    <script src="src/storage/access-control.js?v=261229g"></script>
-    <script src="src/storage/sync-manager.js?v=261229g"></script>
-    <script src="src/storage/local-autosave.js?v=261229g"></script>
+    <script src="src/auth/firebase-auth.js?v=261229h"></script>
+    <script src="src/storage/archive-sync.js?v=261229h"></script>
+    <script src="src/storage/access-control.js?v=261229h"></script>
+    <script src="src/storage/sync-manager.js?v=261229h"></script>
+    <script src="src/storage/local-autosave.js?v=261229h"></script>
     
     <!-- ============================================ -->
     <!-- CACHE-BUSTING: When updating, change v=XXXXXX in ALL script tags below to match APP_VERSION -->
-    <!-- Current version: v261229g --> 
+    <!-- Current version: v261229h --> 
     <!-- ============================================ -->
     
     <!-- Recognition modules -->
-    <script src="src/recognition/enhance.js?v=261229g"></script>
-    <script src="src/recognition/preprocessing.js?v=261229g"></script>
-    <script src="src/recognition/isolation.js?v=261229g"></script>
-    <script src="src/recognition/shape-match.js?v=261229g"></script>
-    <script src="src/recognition/matching.js?v=261229g"></script>
-    <script src="src/recognition/nms.js?v=261229g"></script>
-    <script src="src/recognition/validation.js?v=261229g"></script>
-    <script src="src/recognition/template-learning.js?v=261229g"></script>
+    <script src="src/recognition/enhance.js?v=261229h"></script>
+    <script src="src/recognition/preprocessing.js?v=261229h"></script>
+    <script src="src/recognition/isolation.js?v=261229h"></script>
+    <script src="src/recognition/shape-match.js?v=261229h"></script>
+    <script src="src/recognition/matching.js?v=261229h"></script>
+    <script src="src/recognition/nms.js?v=261229h"></script>
+    <script src="src/recognition/validation.js?v=261229h"></script>
+    <script src="src/recognition/template-learning.js?v=261229h"></script>
     
     <!-- Reading modules -->
-    <script src="src/reading/reading.js?v=261229g"></script>
-    <script src="src/reading/transcription.js?v=261229g"></script>
-    <script src="src/reading/dhofari-unicode.js?v=261229g"></script>
+    <script src="src/reading/reading.js?v=261229h"></script>
+    <script src="src/reading/transcription.js?v=261229h"></script>
+    <script src="src/reading/dhofari-unicode.js?v=261229h"></script>
     
     <!-- UI Components (loaded as Babel) -->
-    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261229g"></script>
-    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261229g"></script>
-    <script type="text/babel" src="src/components/common/FloatingTextOverlay.jsx?v=261229g"></script>
-    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261229g"></script>
-    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261229g"></script>
-    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261229g"></script>
-    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261229g"></script>
+    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261229h"></script>
+    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261229h"></script>
+    <script type="text/babel" src="src/components/common/FloatingTextOverlay.jsx?v=261229h"></script>
+    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261229h"></script>
+    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261229h"></script>
+    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261229h"></script>
+    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261229h"></script>
 
     <!-- Main Application -->
     <script type="text/babel">
-        const APP_VERSION = 'v261229g';
+        const APP_VERSION = 'v261229h';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
@@ -700,6 +700,39 @@
             const closeConfirm = useCallback((result) => {
                 setConfirmDialog((prev) => { if (prev) prev.resolve(result); return null; });
             }, []);
+            
+            // Cropping or rotating moves the image under its detection boxes. Ask, then clear them.
+            // Undo steps go too: they would bring back boxes that fit the old image.
+            const dropDetections = () => {
+                setRecognitionResults([]);
+                setValidations({});
+                setReadingOrder([]);
+                setExcludedDetections(new Set());
+                setExpandedCards(new Set());
+                setOpenMoreCards(new Set());
+                setWordBoundaries(new Set());
+                setLineBreaks(new Set());
+                setColumnBreaks(new Set());
+                setSelectedRegions(new Set());
+                setUndoStack([]);
+                setRedoStack([]);
+            };
+            const confirmDropDetections = async (title, confirmLabel) => {
+                if (recognitionResults.length === 0) return true;
+                const ok = await uiConfirm(
+                    `The ${recognitionResults.length} detections and any names you reviewed will be cleared, because they won't fit the changed image. Recognize again afterwards.`,
+                    { title, confirmLabel, cancelLabel: 'Keep detections' });
+                if (ok) dropDetections();
+                return ok;
+            };
+            const rotateAskRef = useRef(false); // the slider fires many changes; ask once
+            const changeRotation = async (rotation) => {
+                if (rotateAskRef.current) return;
+                rotateAskRef.current = true;
+                const ok = await confirmDropDetections('Rotate the image?', 'Clear and rotate');
+                rotateAskRef.current = false;
+                if (ok) setPreprocessing(p => ({ ...p, rotation }));
+            };
             
             // Undo function
             const undo = useCallback(() => {
@@ -1674,17 +1707,28 @@
             
             const resetPreprocessing = useCallback(async () => {
                 // Revert restores the ORIGINAL uploaded image — undoing crop, erase, and filters.
-                if (recognitionResults.length > 0) {
-                    const confirmed = await uiConfirm(
-                        'This undoes crop, erase, and all filter settings.\n\n' +
-                        'Detection boxes were positioned on the preprocessed image and may misalign.',
-                        { title: '↺ Revert to the original image?', confirmLabel: 'Revert anyway', cancelLabel: 'Keep current' }
-                    );
-                    if (!confirmed) return;
-                }
-
                 const pristine = pristineImageRef.current || originalImage;
                 if (!pristine) return;
+
+                // After a crop or rotation the boxes won't fit the original; otherwise they still do
+                let detections = null;
+                if (recognitionResults.length > 0) {
+                    const size = await new Promise(res => {
+                        const img = new Image();
+                        img.onload = () => res({ width: img.naturalWidth, height: img.naturalHeight });
+                        img.onerror = () => res(null);
+                        img.src = pristine;
+                    });
+                    const fits = preprocessing.rotation === 0 && size && recognitionSourceDims
+                        && size.width === recognitionSourceDims.width && size.height === recognitionSourceDims.height;
+                    if (fits) {
+                        if (!(await uiConfirm('This undoes crop, erase, and all filter settings.',
+                            { title: '↺ Revert to the original image?', confirmLabel: 'Revert', cancelLabel: 'Keep current' }))) return;
+                    } else {
+                        detections = snapshotDetections();
+                        if (!(await confirmDropDetections('↺ Revert to the original image?', 'Clear and revert'))) return;
+                    }
+                }
 
                 // Snapshot current state so an accidental Revert can be undone.
                 const hadWork = originalImage !== pristine
@@ -1696,7 +1740,8 @@
                     originalImage,
                     displayImage,
                     preprocessing: { ...preprocessing },
-                    sourceDims: recognitionSourceDims
+                    sourceDims: recognitionSourceDims,
+                    detections
                 } : null;
 
                 // Clear preprocessed mat
@@ -1737,7 +1782,7 @@
                     colorStrength: 50
                 });
 
-                if (recognitionResults.length === 0) {
+                if (recognitionResults.length === 0 || detections) {
                     setRecognitionSourceDims(null);
                 }
 
@@ -1748,7 +1793,7 @@
                     revertUndoTimerRef.current = setTimeout(() => setRevertSnapshot(null), 20000);
                 }
                 console.log('↺ Reverted to original uploaded image');
-            }, [originalImage, displayImage, preprocessing, recognitionSourceDims, recognitionResults.length, opencvReady]);
+            }, [originalImage, displayImage, preprocessing, recognitionSourceDims, recognitionResults.length, opencvReady, snapshotDetections]);
 
             // Undo a revert — restore the pre-revert state captured in the snapshot
             const undoRevert = useCallback(async () => {
@@ -1771,6 +1816,7 @@
                 setDisplayImage(snap.displayImage);
                 setRecognitionSourceDims(snap.sourceDims);
                 setPreprocessing(snap.preprocessing);
+                if (snap.detections) restoreDetections(snap.detections);
                 setRevertSnapshot(null);
                 console.log('↩️ Undid revert — restored pre-revert state');
             }, [revertSnapshot, opencvReady]);
@@ -1895,11 +1941,11 @@
                     </button>
                 </div>
             );
-            const preSlider = (name, label, min, max, value, step = 1, unit = '') => (
+            const preSlider = (name, label, min, max, value, step = 1, unit = '', onSet = null) => (
                 <div>
                     <div className="flex justify-between text-xs text-gray-600 mb-1"><span>{label}</span><span>{value}{unit}</span></div>
                     <input type="range" name={name} aria-label={label} min={min} max={max} step={step} value={value}
-                        onChange={(e) => setPreprocessing(p => ({ ...p, [name]: parseInt(e.target.value) }))} className="w-full" />
+                        onChange={(e) => { const v = parseInt(e.target.value); onSet ? onSet(v) : setPreprocessing(p => ({ ...p, [name]: v })); }} className="w-full" />
                 </div>
             );
             // Only one drawing tool at a time: 'crop', 'eraser', 'box' or null
@@ -1978,7 +2024,7 @@
                                     </div>
                                 )}
                                 {!eraserMode && (<>
-                                {preSlider('rotation', tx("🔄 Rotation"), -180, 180, preprocessing.rotation, 1, '°')}
+                                {preSlider('rotation', tx("🔄 Rotation"), -180, 180, preprocessing.rotation, 1, '°', changeRotation)}
                                 {on && preSlider('sensitivity', tx("Sensitivity (higher keeps fainter marks)"), 0, 100, preprocessing.sensitivity ?? 50)}
                                 {on && preSlider('strokeSize', tx("Stroke size"), 4, 50, preprocessing.strokeSize ?? 13)}
                                 {toolSwitch(tx("Rock only (ignore rug, floor or table)"), preprocessing.rockOnly,
@@ -2687,6 +2733,10 @@
                     return;
                 }
                 
+                setCropMode(false);
+                setCropSelection(null);
+                if (!(await confirmDropDetections('Crop the image?', 'Clear and crop'))) return;
+                
                 try {
                     // Crop the original mat
                     await ensureOriginalMat();
@@ -2695,6 +2745,14 @@
                         setCropMode(false);
                         setCropSelection(null);
                         return;
+                    }
+                    
+                    // The selection was drawn on the rotated image, so make the rotation part of the photo
+                    if (preprocessing.rotation !== 0) {
+                        const rotated = Preprocessing.rotateImage(originalMatRef.current, preprocessing.rotation);
+                        originalMatRef.current.delete();
+                        originalMatRef.current = rotated;
+                        setPreprocessing(p => ({ ...p, rotation: 0 }));
                     }
                     
                     const cropX = Math.max(0, Math.min(x, originalMatRef.current.cols - 1));
@@ -2744,7 +2802,7 @@
                 // Auto-disable crop mode and clear selection
                 setCropMode(false);
                 setCropSelection(null);
-            }, [cropSelection, recognitionSourceDims, opencvReady, matToDataUrl, ensureOriginalMat]);
+            }, [cropSelection, recognitionSourceDims, opencvReady, matToDataUrl, ensureOriginalMat, preprocessing.rotation, recognitionResults.length]);
             
             // Open glyph selector to change an existing detection's glyph
             const openChartSelector = useCallback((detectionIndex) => {
@@ -3596,6 +3654,7 @@
                 }
                 
                 setIsProcessing(true);
+                setRevertSnapshot(null); // its Undo would put back an image these results don't fit
                 setRecognitionResults([]);
                 setValidations({});
                 setProcessingStatus('Isolating glyphs...');
