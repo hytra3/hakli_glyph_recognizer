@@ -30,14 +30,14 @@ const ShapeMatch = {
     SOFTNESS: 0.55,    // how fast confidence falls as shapes differ
 
     /** Redraw a mask at a common size with a margin, so small and large marks thin alike. */
-    _resize: (mask) => {
+    _resize: (mask, side = ShapeMatch.SIDE) => {
         const { data, width, height } = mask;
         let x0 = width, y0 = height, x1 = -1, y1 = -1;
         for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) if (data[y * width + x]) {
             if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
         }
         if (x1 < 0) return null;
-        const w = x1 - x0 + 1, h = y1 - y0 + 1, f = ShapeMatch.SIDE / Math.max(w, h);
+        const w = x1 - x0 + 1, h = y1 - y0 + 1, f = side / Math.max(w, h);
         const W = Math.max(1, Math.round(w * f)) + 6, H = Math.max(1, Math.round(h * f)) + 6;
         const soft = new Float32Array(W * H), n = Math.max(2, Math.ceil(1 / f));
         for (let y = 3; y < H - 3; y++) for (let x = 3; x < W - 3; x++) {
@@ -56,7 +56,7 @@ const ShapeMatch = {
             for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) sum += soft[(y + j) * W + x + i] * (2 - Math.abs(i)) * (2 - Math.abs(j));
             ink[y * W + x] = sum / 16 > 0.45 ? 1 : 0;
         }
-        return { ink, W, H };
+        return { ink, W, H, x0, y0, f };
     },
 
     /** Connected groups of cells with the given value: [{ cells, edge }]. */
@@ -181,24 +181,26 @@ const ShapeMatch = {
         };
     },
 
-    /** For every grid cell and stroke direction: distance to the nearest point running a similar way. */
+    /**
+     * For every grid cell and stroke direction: distance to the nearest point running a similar
+     * way. Cells are worked out when first asked for, since most never are.
+     */
     _distanceMap: (points) => {
-        const G = ShapeMatch.GRID, D = ShapeMatch.WAYS, cell = 2 * ShapeMatch.SPAN / G;
-        const map = new Float32Array(G * G * D), n = points.length / 3, extra = new Float32Array(n * D);
+        const D = ShapeMatch.WAYS, n = points.length / 3, extra = new Float32Array(n * D);
         for (let i = 0; i < n; i++) for (let d = 0; d < D; d++) {
             extra[i * D + d] = ShapeMatch.WAY_COST * Math.abs(Math.sin(points[3 * i + 2] - d * Math.PI / D));
         }
-        const best = new Float32Array(D);
-        for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
-            const px = (x + 0.5) * cell - ShapeMatch.SPAN, py = (y + 0.5) * cell - ShapeMatch.SPAN;
-            best.fill(Infinity);
-            for (let i = 0; i < n; i++) {
-                const dx = points[3 * i] - px, dy = points[3 * i + 1] - py, dist = Math.sqrt(dx * dx + dy * dy);
-                for (let d = 0; d < D; d++) { const c = dist + extra[i * D + d]; if (c < best[d]) best[d] = c; }
-            }
-            map.set(best, (y * G + x) * D);
+        return { points, extra, cells: new Float32Array(ShapeMatch.GRID * ShapeMatch.GRID * D).fill(-1) };
+    },
+
+    _fillCell: ({ points, extra, cells }, x, y) => {
+        const G = ShapeMatch.GRID, D = ShapeMatch.WAYS, size = 2 * ShapeMatch.SPAN / G, at = (y * G + x) * D;
+        const px = (x + 0.5) * size - ShapeMatch.SPAN, py = (y + 0.5) * size - ShapeMatch.SPAN;
+        for (let d = 0; d < D; d++) cells[at + d] = Infinity;
+        for (let i = 0; 3 * i < points.length; i++) {
+            const dx = points[3 * i] - px, dy = points[3 * i + 1] - py, dist = Math.sqrt(dx * dx + dy * dy);
+            for (let d = 0; d < D; d++) { const c = dist + extra[i * D + d]; if (c < cells[at + d]) cells[at + d] = c; }
         }
-        return map;
     },
 
     /** Average distance from one line, turned by an angle, to another. */
@@ -209,18 +211,26 @@ const ShapeMatch = {
             const x = points[i] * cos - points[i + 1] * sin, y = points[i] * sin + points[i + 1] * cos;
             const gx = Math.max(0, Math.min(G - 1, Math.floor((x + ShapeMatch.SPAN) * k)));
             const gy = Math.max(0, Math.min(G - 1, Math.floor((y + ShapeMatch.SPAN) * k)));
-            const d = ((Math.round((points[i + 2] + angle) / Math.PI * D) % D) + D) % D;
-            sum += map[(gy * G + gx) * D + d];
+            let d = Math.round((points[i + 2] + angle) * D / Math.PI) % D;
+            if (d < 0) d += D;
+            const at = (gy * G + gx) * D;
+            if (map.cells[at] < 0) ShapeMatch._fillCell(map, gx, gy);
+            sum += map.cells[at + d];
         }
         return sum / n;
     },
 
+    /** The part of the difference that doesn't depend on the angle. */
+    _penalties: (mark, chart) => ShapeMatch.HOLE_COST * Math.min(2, Math.abs(mark.holes - chart.holes)) +
+        ShapeMatch.DOT_COST * Math.abs(mark.dots - chart.dots) +
+        ShapeMatch.END_COST * Math.min(4, Math.abs(mark.ends - chart.ends)) +
+        ShapeMatch.BLOB_COST * Math.abs(mark.blob - chart.blob),
+
+    _turnCost: (angle) => ShapeMatch.TURN_COST * (1 - Math.cos(angle)) / 2,
+
     /** Difference between a mark and a chart shape at every angle (index a = chart shape turned by a steps clockwise). */
     compare: (mark, chart) => {
-        const fixed = ShapeMatch.HOLE_COST * Math.min(2, Math.abs(mark.holes - chart.holes)) +
-            ShapeMatch.DOT_COST * Math.abs(mark.dots - chart.dots) +
-            ShapeMatch.END_COST * Math.min(4, Math.abs(mark.ends - chart.ends)) +
-            ShapeMatch.BLOB_COST * Math.abs(mark.blob - chart.blob);
+        const fixed = ShapeMatch._penalties(mark, chart);
         const costs = new Float32Array(ShapeMatch.ANGLES);
         for (let a = 0; a < costs.length; a++) {
             const angle = a * 2 * Math.PI / costs.length;
@@ -233,7 +243,7 @@ const ShapeMatch = {
      * Name one mark.
      * @param {{data, width, height}} mask - its ink
      * @param {Array<{glyph, form}>} chart - from loadChart()
-     * @returns {Array<{glyph, shape, confidence}>} every chart glyph, best first, each with the
+     * @returns {Array<{glyph, shape, cost, confidence}>} every chart glyph, best first, each with the
      *   chart drawing that fitted best
      */
     match: (mask, chart) => {
@@ -243,13 +253,39 @@ const ShapeMatch = {
         for (const shape of chart) {
             let cost = Infinity;
             ShapeMatch.compare(form, shape.form).forEach((c, a) => {
-                cost = Math.min(cost, c + ShapeMatch.TURN_COST * (1 - Math.cos(a * 2 * Math.PI / ShapeMatch.ANGLES)) / 2);
+                cost = Math.min(cost, c + ShapeMatch._turnCost(a * 2 * Math.PI / ShapeMatch.ANGLES));
             });
             if (!best.has(shape.glyph) || cost < best.get(shape.glyph).cost) best.set(shape.glyph, { shape, cost });
         }
         return [...best].map(([glyph, { shape, cost }]) => (
-            { glyph, shape, confidence: Math.min(0.99, Math.exp(-Math.pow(cost / ShapeMatch.SOFTNESS, 2))) }
+            { glyph, shape, cost, confidence: Math.min(0.99, Math.exp(-Math.pow(cost / ShapeMatch.SOFTNESS, 2))) }
         )).sort((x, y) => y.confidence - x.confidence);
+    },
+
+    /**
+     * Only the first entry match() would give, several times faster: shapes and angles that
+     * can't win are dropped as soon as that is clear.
+     * @returns {{glyph, shape, cost}|null} null when nothing costs less than `limit`
+     */
+    best: (mask, chart, limit = Infinity) => {
+        const form = ShapeMatch.describe(mask);
+        if (!form) return null;
+        const list = chart.map(shape => ({ shape, fixed: ShapeMatch._penalties(form, shape.form) })).sort((x, y) => x.fixed - y.fixed);
+        let best = null, cost = limit;
+        // Every fourth angle first: that soon finds a good fit, which rules out most of the rest
+        for (const first of [true, false]) for (const { shape, fixed } of list) {
+            if (fixed >= cost) break;
+            for (let a = 0; a < ShapeMatch.ANGLES; a++) {
+                if ((a % 4 === 0) !== first) continue;
+                const angle = a * 2 * Math.PI / ShapeMatch.ANGLES, so = fixed + ShapeMatch._turnCost(angle);
+                if (so >= cost) continue;
+                const half = so + ShapeMatch._apart(shape.form.points, form.map, angle) / 2;
+                if (half >= cost) continue;
+                const all = half + ShapeMatch._apart(form.points, shape.form.map, -angle) / 2;
+                if (all < cost) { cost = all; best = { glyph: shape.glyph, shape, cost }; }
+            }
+        }
+        return best;
     },
 
     _forms: new Map(),   // chart picture → prepared shape, so a second run doesn't redo them

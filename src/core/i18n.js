@@ -453,6 +453,7 @@ var HGR_AR = {
 var HGR_AR_MSG = {
     'Processing...': 'جارِ المعالجة…',
     'Isolating glyphs...': 'جارِ عزل الرموز…',
+    'Looking for joined glyphs...': 'جارِ البحث عن الرموز المتلاصقة…',
     'Applying NMS...': 'جارِ إزالة التكرار…',
     'Recognize again?': 'إعادة التعرّف؟',
     'Recognize again': 'أعد التعرّف',
