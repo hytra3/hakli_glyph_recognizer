@@ -207,7 +207,7 @@
 
     <!-- Core modules (must load first) -->
     <script src="src/core/config.js"></script>
-    <script src="src/core/i18n.js?v=261229b"></script>
+    <script src="src/core/i18n.js?v=261229c"></script>
     <script src="src/utils/helpers.js"></script>
     
     <!-- Storage modules -->
@@ -216,15 +216,15 @@
     <script src="src/storage/corrections.js"></script>
     <script src="src/storage/change-tracker.js"></script>
     <!-- Firebase Authentication (loads the Firebase SDK itself at runtime). Must precede archive-sync. -->
-    <script src="src/auth/firebase-auth.js?v=261229b"></script>
-    <script src="src/storage/archive-sync.js?v=261229b"></script>
+    <script src="src/auth/firebase-auth.js?v=261229c"></script>
+    <script src="src/storage/archive-sync.js?v=261229c"></script>
     <script src="src/storage/access-control.js"></script>
     <script src="src/storage/sync-manager.js"></script>
-    <script src="src/storage/local-autosave.js?v=261229b"></script>
+    <script src="src/storage/local-autosave.js?v=261229c"></script>
     
     <!-- ============================================ -->
     <!-- CACHE-BUSTING: When updating, change v=XXXXXX in ALL script tags below to match APP_VERSION -->
-    <!-- Current version: v261229b --> 
+    <!-- Current version: v261229c --> 
     <!-- ============================================ -->
     
     <!-- Recognition modules -->
@@ -241,17 +241,17 @@
     <script src="src/reading/dhofari-unicode.js"></script>
     
     <!-- UI Components (loaded as Babel) -->
-    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261229b"></script>
-    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261229b"></script>
-    <script type="text/babel" src="src/components/common/FloatingTextOverlay.jsx?v=261229b"></script>
-    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261229b"></script>
-    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261229b"></script>
-    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261229b"></script>
-    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261229b"></script>
+    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261229c"></script>
+    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261229c"></script>
+    <script type="text/babel" src="src/components/common/FloatingTextOverlay.jsx?v=261229c"></script>
+    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261229c"></script>
+    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261229c"></script>
+    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261229c"></script>
+    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261229c"></script>
 
     <!-- Main Application -->
     <script type="text/babel">
-        const APP_VERSION = 'v261229b';
+        const APP_VERSION = 'v261229c';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
@@ -4146,7 +4146,7 @@
                                     className="flex items-center gap-3 flex-1 min-w-[11rem] cursor-pointer lg:cursor-default"
                                     onClick={() => setHeaderCollapsed(!headerCollapsed)}
                                 >
-                                    <img src="hh-logo.png" alt="hudhud.dev" className={`rounded-full object-cover flex-shrink-0 bg-white/15 ${headerCollapsed ? 'w-8 h-8 lg:w-12 lg:h-12' : 'w-10 h-10 lg:w-12 lg:h-12'}`} />
+                                    <img src="header-logo.png" alt="hudhud.dev" className={`rounded-full object-cover flex-shrink-0 ${headerCollapsed ? 'w-8 h-8 lg:w-12 lg:h-12' : 'w-10 h-10 lg:w-12 lg:h-12'}`} />
                                     <div className="flex-1 min-w-0">
                                         {/* Arabic-led title with English subtitle, like the other pages.
                                             Short name on phones; full name on desktop. Citation lives in the footer. */}
