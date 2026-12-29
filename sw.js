@@ -17,7 +17,7 @@ const CORE_ASSETS = [
   './favicon-96x96.png',
   './icon-192.png',
   './apple-touch-icon.png',
-  './hh-logo.png',
+  './header-logo.png',
   './manifest.json',
   './manifest-viewer.json',
   './script.html',
