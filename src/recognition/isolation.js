@@ -112,6 +112,7 @@ const Isolation = {
                 aspectRatio: aspectRatio,
                 solidity: solidity,
                 thumbnail: thumbnail,
+                mask: Isolation.markMask(cleaned, contours, i, bounds),
                 contour: contour
             });
 
@@ -129,6 +130,23 @@ const Isolation = {
         hierarchy.delete();
 
         return regions;
+    },
+
+    /**
+     * Just the ink of one mark, without neighbours that poke into its box.
+     * @returns {{data: Uint8Array, width: number, height: number}} non-zero = ink
+     */
+    markMask: (binary, contours, index, bounds) => {
+        const inside = cv.Mat.zeros(bounds.height, bounds.width, cv.CV_8U);
+        const part = binary.roi(new cv.Rect(bounds.x, bounds.y, bounds.width, bounds.height));
+        const none = new cv.Mat();
+        cv.drawContours(inside, contours, index, new cv.Scalar(255), cv.FILLED, cv.LINE_8, none, 0, new cv.Point(-bounds.x, -bounds.y));
+        cv.bitwise_and(inside, part, inside);
+        const mask = { data: new Uint8Array(inside.data), width: bounds.width, height: bounds.height };
+        inside.delete();
+        part.delete();
+        none.delete();
+        return mask;
     },
 
     /**
