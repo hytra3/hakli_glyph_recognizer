@@ -206,54 +206,54 @@
     </div>
 
     <!-- Core modules (must load first) -->
-    <script src="src/core/config.js?v=261229f"></script>
-    <script src="src/core/i18n.js?v=261229f"></script>
-    <script src="src/utils/helpers.js?v=261229f"></script>
+    <script src="src/core/config.js?v=261229g"></script>
+    <script src="src/core/i18n.js?v=261229g"></script>
+    <script src="src/utils/helpers.js?v=261229g"></script>
     
     <!-- Storage modules -->
-    <script src="src/storage/hki.js?v=261229f"></script>
-    <script src="src/storage/cache.js?v=261229f"></script>
-    <script src="src/storage/corrections.js?v=261229f"></script>
-    <script src="src/storage/change-tracker.js?v=261229f"></script>
+    <script src="src/storage/hki.js?v=261229g"></script>
+    <script src="src/storage/cache.js?v=261229g"></script>
+    <script src="src/storage/corrections.js?v=261229g"></script>
+    <script src="src/storage/change-tracker.js?v=261229g"></script>
     <!-- Firebase Authentication (loads the Firebase SDK itself at runtime). Must precede archive-sync. -->
-    <script src="src/auth/firebase-auth.js?v=261229f"></script>
-    <script src="src/storage/archive-sync.js?v=261229f"></script>
-    <script src="src/storage/access-control.js?v=261229f"></script>
-    <script src="src/storage/sync-manager.js?v=261229f"></script>
-    <script src="src/storage/local-autosave.js?v=261229f"></script>
+    <script src="src/auth/firebase-auth.js?v=261229g"></script>
+    <script src="src/storage/archive-sync.js?v=261229g"></script>
+    <script src="src/storage/access-control.js?v=261229g"></script>
+    <script src="src/storage/sync-manager.js?v=261229g"></script>
+    <script src="src/storage/local-autosave.js?v=261229g"></script>
     
     <!-- ============================================ -->
     <!-- CACHE-BUSTING: When updating, change v=XXXXXX in ALL script tags below to match APP_VERSION -->
-    <!-- Current version: v261229f --> 
+    <!-- Current version: v261229g --> 
     <!-- ============================================ -->
     
     <!-- Recognition modules -->
-    <script src="src/recognition/enhance.js?v=261229f"></script>
-    <script src="src/recognition/preprocessing.js?v=261229f"></script>
-    <script src="src/recognition/isolation.js?v=261229f"></script>
-    <script src="src/recognition/shape-match.js?v=261229f"></script>
-    <script src="src/recognition/matching.js?v=261229f"></script>
-    <script src="src/recognition/nms.js?v=261229f"></script>
-    <script src="src/recognition/validation.js?v=261229f"></script>
-    <script src="src/recognition/template-learning.js?v=261229f"></script>
+    <script src="src/recognition/enhance.js?v=261229g"></script>
+    <script src="src/recognition/preprocessing.js?v=261229g"></script>
+    <script src="src/recognition/isolation.js?v=261229g"></script>
+    <script src="src/recognition/shape-match.js?v=261229g"></script>
+    <script src="src/recognition/matching.js?v=261229g"></script>
+    <script src="src/recognition/nms.js?v=261229g"></script>
+    <script src="src/recognition/validation.js?v=261229g"></script>
+    <script src="src/recognition/template-learning.js?v=261229g"></script>
     
     <!-- Reading modules -->
-    <script src="src/reading/reading.js?v=261229f"></script>
-    <script src="src/reading/transcription.js?v=261229f"></script>
-    <script src="src/reading/dhofari-unicode.js?v=261229f"></script>
+    <script src="src/reading/reading.js?v=261229g"></script>
+    <script src="src/reading/transcription.js?v=261229g"></script>
+    <script src="src/reading/dhofari-unicode.js?v=261229g"></script>
     
     <!-- UI Components (loaded as Babel) -->
-    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261229f"></script>
-    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261229f"></script>
-    <script type="text/babel" src="src/components/common/FloatingTextOverlay.jsx?v=261229f"></script>
-    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261229f"></script>
-    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261229f"></script>
-    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261229f"></script>
-    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261229f"></script>
+    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261229g"></script>
+    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261229g"></script>
+    <script type="text/babel" src="src/components/common/FloatingTextOverlay.jsx?v=261229g"></script>
+    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261229g"></script>
+    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261229g"></script>
+    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261229g"></script>
+    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261229g"></script>
 
     <!-- Main Application -->
     <script type="text/babel">
-        const APP_VERSION = 'v261229f';
+        const APP_VERSION = 'v261229g';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
@@ -445,13 +445,28 @@
                 setUiLang(prev => { const next = prev === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('hgr_ui_lang', next); } catch(e){} setShowArabicLabels(next === 'ar'); return next; });
             }, []);
             const [showSourceLightbox, setShowSourceLightbox] = useState(false);
-            const [isPreprocessingCollapsed, setIsPreprocessingCollapsed] = useState(false);
+            const [showAdjustments, setShowAdjustments] = useState(false); // manual clean-up controls, folded away by default
             const [isLeftPanelHidden, setIsLeftPanelHidden] = useState(false); // Hide entire left panel
             const [isRightPanelHidden, setIsRightPanelHidden] = useState(false); // Hide entire right panel
             const [isToolsCollapsed, setIsToolsCollapsed] = useState(true);
             
             // Mobile responsive state
-            const [mobilePanel, setMobilePanel] = useState(null); // null, 'preprocessing', or 'detections'
+            // Desktop and phone each have their own image stage; only the one on screen holds
+            // imageRef/imageContainerRef, so drawing tools always measure the visible image.
+            const [isWide, setIsWide] = useState(() => window.matchMedia('(min-width: 1024px)').matches);
+            useEffect(() => {
+                const mq = window.matchMedia('(min-width: 1024px)');
+                const onChange = () => setIsWide(mq.matches);
+                mq.addEventListener('change', onChange);
+                return () => mq.removeEventListener('change', onChange);
+            }, []);
+            const [mobileStep, setMobileStep] = useState('clean'); // phone sequence: 'clean' > 'recognize' > 'review'
+            const mobileStageRef = useRef(null);
+            const finishRef = useRef(null); // top of the transcription, notes and save panels
+            const goToStep = useCallback((step) => {
+                setMobileStep(step);
+                requestAnimationFrame(() => mobileStageRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+            }, []);
             const [headerCollapsed, setHeaderCollapsed] = useState(false); // Mobile header collapsed state
             
             // Force re-render of detection boxes when layout changes
@@ -891,6 +906,13 @@
             useEffect(() => {
                 if (originalImage && window.loadOpenCV) window.loadOpenCV();
             }, [originalImage]);
+
+            // The phone sequence follows the work: recognizing shows step 2, results open step 3
+            useEffect(() => {
+                if (isProcessing) goToStep('recognize');
+                else if (recognitionResults.length > 0) goToStep('review');
+                else setMobileStep(s => s === 'review' ? 'recognize' : s);
+            }, [isProcessing, recognitionResults.length > 0, goToStep]);
 
             // Auto-open the Storage panel once there's something to save (it starts
             // collapsed on an empty screen). Fires on the empty -> has-data transition.
@@ -1357,7 +1379,7 @@
                     imageObserver.disconnect();
                     clearTimeout(resizeTimeout);
                 };
-            }, [displayImage]);
+            }, [displayImage, isWide]);
             
             // ========== UPDATE BOX LAYOUT WHEN PANELS TOGGLE ==========
             useEffect(() => {
@@ -1366,7 +1388,7 @@
                     setTimeout(() => setBoxLayoutKey(k => k + 1), delay)
                 );
                 return () => timers.forEach(clearTimeout);
-            }, [isLeftPanelHidden, isRightPanelHidden]);
+            }, [isLeftPanelHidden, isRightPanelHidden, isWide, mobileStep, cropMode, eraserMode, manualBoxMode]);
             
             // ========== IMAGE HANDLING ==========
             const loadImageToMat = useCallback((imageSource) => {
@@ -1412,6 +1434,7 @@
                 event.target.value = '';
                 
                 setIsImageLoading(true);
+                setMobileStep('clean');
                 setCanvasZoom(1); // Reset zoom for new image
                 
                 // Clear LocalAutoSave so old data doesn't restore on refresh
@@ -1773,6 +1796,7 @@
                 }
                 
                 // Clear everything
+                setMobileStep('clean');
                 setOriginalImage(null);
                 setDisplayImage(null);
                 setRevertSnapshot(null);
@@ -1862,32 +1886,43 @@
                 setAutoBusy(false);
             }, [originalImage]);
 
-            // Shared by the desktop panel and the phone drawer
+            const toolSwitch = (label, on, onClick, title) => (
+                <div className="flex items-center justify-between gap-2">
+                    <span className="text-gray-700" title={title}>{label}</span>
+                    <button role="switch" aria-checked={!!on} aria-label={label} onClick={onClick}
+                        className={`w-10 h-5 flex-shrink-0 rounded-full transition-colors ${on ? 'bg-patina' : 'bg-gray-300'}`}>
+                        <div className={`w-4 h-4 bg-white rounded-full shadow transition-transform ${on ? 'translate-x-5' : 'translate-x-0.5'}`} />
+                    </button>
+                </div>
+            );
+            const preSlider = (name, label, min, max, value, step = 1, unit = '') => (
+                <div>
+                    <div className="flex justify-between text-xs text-gray-600 mb-1"><span>{label}</span><span>{value}{unit}</span></div>
+                    <input type="range" name={name} aria-label={label} min={min} max={max} step={step} value={value}
+                        onChange={(e) => setPreprocessing(p => ({ ...p, [name]: parseInt(e.target.value) }))} className="w-full" />
+                </div>
+            );
+            // Only one drawing tool at a time: 'crop', 'eraser', 'box' or null
+            const pickTool = (tool) => {
+                setCropMode(tool === 'crop');
+                setCropSelection(null);
+                setEraserMode(tool === 'eraser');
+                setManualBoxMode(tool === 'box');
+            };
+
+            // The three blocks below are shared by the desktop columns and the phone steps.
             const renderAutoControls = () => {
                 const on = !!preprocessing.autoEnhance;
-                const slider = (name, label, min, max, value) => (
-                    <div>
-                        <div className="flex justify-between text-xs text-gray-600 mb-1"><span>{label}</span><span>{value}</span></div>
-                        <input type="range" name={name} aria-label={label} min={min} max={max} value={value}
-                            onChange={(e) => setPreprocessing(p => ({ ...p, [name]: parseInt(e.target.value) }))} className="w-full" />
-                    </div>
-                );
                 return (
-                    <div className="p-2 bg-gray-50 border border-gray-200 rounded-lg space-y-3">
-                        <div className="flex gap-2">
-                            <button onClick={() => runAuto(null)} disabled={!opencvReady || autoBusy}
-                                className="flex-1 px-3 py-2 bg-patina hover:bg-[#5a7d6e] text-white rounded-lg text-sm font-semibold disabled:bg-gray-300">
-                                {autoBusy ? tx("Finding the glyphs…") : !opencvReady ? tx("Getting ready…") : tx("✨ Auto clean up")}</button>
-                            {on && !autoBusy && (
-                                <button onClick={() => setPreprocessing(p => ({ ...p, autoEnhance: false }))}
-                                    className="px-3 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg text-sm">{tx("Turn off")}</button>
-                            )}
-                        </div>
+                    <div className="space-y-3">
+                        <button onClick={() => runAuto(null)} disabled={!opencvReady || autoBusy || eraserMode}
+                            className="w-full px-3 py-2.5 bg-patina hover:bg-[#5a7d6e] text-white rounded-lg text-sm font-semibold disabled:bg-gray-300">
+                            {autoBusy ? tx("Finding the glyphs…") : !opencvReady ? tx("Getting ready…") : tx("✨ Auto clean up")}</button>
                         {!on && <p className="text-xs text-gray-500">{tx("Turns a photo into clean black glyphs on white. You can adjust the result.")}</p>}
                         {on && autoLooks.length > 0 && (
                             <div>
                                 <div className="text-xs text-gray-600 mb-1">{tx("Not right? Tap another version:")}</div>
-                                <div className="grid grid-cols-3 gap-1.5">
+                                <div className="grid grid-cols-4 lg:grid-cols-2 gap-1.5">
                                     {autoLooks.map(l => {
                                         const active = l.look === preprocessing.autoLook;
                                         return (
@@ -1902,43 +1937,142 @@
                                 </div>
                             </div>
                         )}
-                        {on && (
-                            <>
-                                {slider('sensitivity', tx("Sensitivity (higher keeps fainter marks)"), 0, 100, preprocessing.sensitivity ?? 50)}
-                                {slider('strokeSize', tx("Stroke size"), 4, 50, preprocessing.strokeSize ?? 13)}
-                            </>
-                        )}
-                        <div className="flex items-center justify-between">
-                            <span className="text-xs text-gray-700">{tx("Rock only (ignore rug, floor or table)")}</span>
-                            <button role="switch" aria-checked={!!preprocessing.rockOnly} aria-label={tx("Rock only (ignore rug, floor or table)")}
-                                disabled={autoBusy || !opencvReady}
-                                onClick={() => runAuto(!preprocessing.rockOnly)}
-                                className={`w-10 h-5 flex-shrink-0 rounded-full transition-colors ${preprocessing.rockOnly ? 'bg-patina' : 'bg-gray-300'}`}>
-                                <div className={`w-4 h-4 bg-white rounded-full shadow transition-transform ${preprocessing.rockOnly ? 'translate-x-5' : 'translate-x-0.5'}`} />
-                            </button>
-                        </div>
                     </div>
                 );
             };
+
+            const renderAdjustments = () => {
+                const on = !!preprocessing.autoEnhance;
+                const open = showAdjustments || cropMode || eraserMode;
+                return (
+                    <div className="border-t border-gray-200 pt-2 text-sm">
+                        <button onClick={() => { if (open) pickTool(null); setShowAdjustments(!open); }} aria-expanded={open}
+                            className="w-full flex items-center justify-between py-1 text-gray-600 hover:text-gray-800">
+                            <span>{tx("Adjust by hand")}</span>
+                            <svg className={`w-4 h-4 transition-transform ${open ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+                        {open && (
+                            <div className="space-y-3 pt-2">
+                                {/* Drawing tools first: they are what the image alone can't fix */}
+                                {toolSwitch(tx("✂️ Crop Image"), cropMode, () => pickTool(cropMode ? null : 'crop'))}
+                                {cropMode && <p className="text-xs text-gray-500">{tx("Click and drag on image to select crop area. Image will crop automatically when you release.")}</p>}
+                                {toolSwitch(tx("🧹 Eraser"), eraserMode, () => pickTool(eraserMode ? null : 'eraser'))}
+                                {eraserMode && (
+                                    <div className="space-y-2">
+                                        <p className="text-xs text-gray-500">{tx("Draw on image to erase unwanted marks")}</p>
+                                        <div className="flex gap-2">
+                                            <button onClick={cancelEraser}
+                                                className="flex-1 px-2 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded text-xs">{tx("Cancel")}</button>
+                                            <button onClick={applyEraser}
+                                                className="flex-1 px-2 py-2 bg-patina hover:bg-[#5a7d6e] text-white rounded text-xs">{tx("Apply Eraser")}</button>
+                                        </div>
+                                        <div>
+                                            <div className="flex justify-between text-xs text-gray-600 mb-1">
+                                                <span>{tx("Brush Size")}</span><span>{eraserSize}{tx("px")}</span>
+                                            </div>
+                                            <input type="range" name="eraserSize" aria-label={tx("Brush Size")} min="5" max="50" value={eraserSize}
+                                                onChange={(e) => setEraserSize(parseInt(e.target.value))} className="w-full" />
+                                        </div>
+                                    </div>
+                                )}
+                                {!eraserMode && (<>
+                                {preSlider('rotation', tx("🔄 Rotation"), -180, 180, preprocessing.rotation, 1, '°')}
+                                {on && preSlider('sensitivity', tx("Sensitivity (higher keeps fainter marks)"), 0, 100, preprocessing.sensitivity ?? 50)}
+                                {on && preSlider('strokeSize', tx("Stroke size"), 4, 50, preprocessing.strokeSize ?? 13)}
+                                {toolSwitch(tx("Rock only (ignore rug, floor or table)"), preprocessing.rockOnly,
+                                    () => { if (!autoBusy && opencvReady) runAuto(!preprocessing.rockOnly); })}
+                                {toolSwitch(tx("◐ Invert"), preprocessing.invertColors, () => setPreprocessing(p => ({ ...p, invertColors: !p.invertColors })))}
+                                <details>
+                                    <summary className="cursor-pointer text-gray-600">{tx("Advanced")}</summary>
+                                    <div className="space-y-3 pt-3">
+                                        {on && (
+                                            <div className="space-y-2">
+                                                <p className="text-xs text-gray-500">{tx("Auto handles blur, color and threshold. Turn it off to set them yourself.")}</p>
+                                                <button onClick={() => setPreprocessing(p => ({ ...p, autoEnhance: false }))} disabled={autoBusy}
+                                                    className="w-full px-3 py-1.5 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded text-sm">{tx("Turn off Auto")}</button>
+                                            </div>
+                                        )}
+                                        {!on && (<>
+                                        {preSlider('gaussianBlur', tx("🌫️ Blur"), 0, 15, preprocessing.gaussianBlur)}
+                                        {/* Decorrelation stretch, for red-pigment field photos */}
+                                        {toolSwitch(tx("🎨 Color Isolation"), preprocessing.colorIsolation, () => setPreprocessing(p => ({ ...p, colorIsolation: !p.colorIsolation })),
+                                            tx("Isolate red pigment (ochre) from textured rock using a decorrelation stretch — for colour field photos"))}
+                                        {preprocessing.colorIsolation && (
+                                            <div>
+                                                {preSlider('colorStrength', tx("Strength"), 0, 100, preprocessing.colorStrength)}
+                                                <p className="text-xs text-gray-400 mt-0.5">{tx("Separates red glyphs from rock. Then add Morphology → Open to clean speckle (leave Adaptive off).")}</p>
+                                            </div>
+                                        )}
+                                        {toolSwitch(tx("📊 Adaptive Threshold"), preprocessing.useAdaptiveThreshold, () => setPreprocessing(p => ({ ...p, useAdaptiveThreshold: !p.useAdaptiveThreshold })))}
+                                        {preprocessing.useAdaptiveThreshold && (<>
+                                            {preSlider('blockSize', tx("Block Size"), 3, 51, preprocessing.blockSize, 2)}
+                                            {preSlider('constantOffset', tx("Offset"), -20, 20, preprocessing.constantOffset)}
+                                        </>)}
+                                        </>)}
+                                        <div>
+                                            <span className="text-gray-600 block mb-1">{tx("🔲 Morphology")}</span>
+                                            <select name="morphologyOperation" value={preprocessing.morphologyOperation}
+                                                onChange={(e) => setPreprocessing(p => ({ ...p, morphologyOperation: e.target.value }))}
+                                                className="w-full px-2 py-1.5 border border-gray-300 rounded text-sm">
+                                                <option value="none">{tx("None")}</option>
+                                                <option value="erode">{tx("Erode")}</option>
+                                                <option value="dilate">{tx("Dilate")}</option>
+                                                <option value="open">{tx("Open")}</option>
+                                                <option value="close">{tx("Close")}</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </details>
+                                {/* Revert — restores the original uploaded image (filters apply live, so no Apply needed) */}
+                                <button onClick={resetPreprocessing}
+                                    className="w-full px-2 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded text-sm border border-gray-200 flex items-center justify-center gap-1.5 transition-colors"
+                                    title={tx("Restore the original uploaded image — undoes crop, erase, and filters")}>
+                                    <span className="text-base leading-none">↺</span>{' '}{tx("Revert to original")}</button>
+                                </>)}
+                            </div>
+                        )}
+                        {revertSnapshot && (
+                            <div className="mt-2 flex items-center justify-between gap-2 text-xs bg-amber-50 border border-amber-200 rounded px-2 py-2">
+                                <span className="text-amber-700">{tx("↺ Reverted to original")}</span>
+                                <button onClick={undoRevert} className="font-semibold text-ancient-purple hover:underline">{tx("Undo")}</button>
+                            </div>
+                        )}
+                    </div>
+                );
+            };
+
+            const renderDetectionTools = () => (
+                <div className="space-y-2">
+                    <button onClick={() => pickTool(manualBoxMode ? null : 'box')} disabled={!displayImage}
+                        className={`w-full px-3 py-2 rounded text-sm font-medium transition-colors ${manualBoxMode ? 'bg-ochre text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'} disabled:text-gray-400`}>
+                        {manualBoxMode ? tx("✋ Exit Manual Mode") : tx("➕ Add Manual Box")}
+                    </button>
+                    {manualBoxMode && <div className="p-2 bg-ochre/10 rounded text-xs text-gray-700">{tx("Draw a box around a glyph the recognizer missed")}</div>}
+                    {recognitionResults.length > 0 && (
+                        <div>
+                            <div className="flex items-center justify-between mb-1 text-xs">
+                                <span className="text-gray-600">{tx("🎯 Confidence Filter")}</span>
+                                <span className={`font-medium ${confidenceThreshold > 0 ? 'text-ancient-purple' : 'text-gray-500'}`}>
+                                    {confidenceThreshold > 0 ? `≥${confidenceThreshold}%` : tx("Show All")}
+                                </span>
+                            </div>
+                            <input type="range" name="confidenceThreshold" aria-label={tx("🎯 Confidence Filter")} min="0" max="99" value={confidenceThreshold}
+                                onChange={(e) => setConfidenceThreshold(parseInt(e.target.value))}
+                                className="w-full h-1.5 accent-ancient-purple" />
+                        </div>
+                    )}
+                </div>
+            );
             
             // ========== ERASER TOOL ==========
             const initEraserCanvas = useCallback(() => {
-                // Find the VISIBLE image (there may be multiple with same alt text)
-                const images = document.querySelectorAll('img[alt="Inscription"]');
-                let visibleImg = null;
-                images.forEach(img => {
-                    const rect = img.getBoundingClientRect();
-                    if (rect.width > 0 && rect.height > 0) {
-                        visibleImg = img;
-                    }
-                });
-                
-                if (!visibleImg) {
+                const visibleImg = imageRef.current;
+                if (!visibleImg || !visibleImg.clientWidth) {
                     console.error('❌ No visible image found!');
                     return false;
                 }
-                
-                console.log('✅ Found visible image:', visibleImg.getBoundingClientRect());
                 
                 // Find the canvas that's a sibling of the visible image (in same container)
                 const container = visibleImg.parentElement;
@@ -1960,18 +2094,8 @@
                 
                 const img = visibleImg;
                 
-                const rect = container.getBoundingClientRect();
-                const containerWidth = Math.round(rect.width);
-                const containerHeight = Math.round(rect.height);
-                
-                // Get actual image rendered size
-                const imgRect = img.getBoundingClientRect();
-                const imgWidth = Math.round(imgRect.width);
-                const imgHeight = Math.round(imgRect.height);
-                
-                console.log('📦 Container size:', containerWidth, 'x', containerHeight);
-                console.log('🖼️ Image rendered size:', imgWidth, 'x', imgHeight);
-                console.log('📏 Image natural size:', img.naturalWidth, 'x', img.naturalHeight);
+                const imgWidth = img.clientWidth;
+                const imgHeight = img.clientHeight;
                 
                 // Verify we have valid dimensions
                 if (imgWidth === 0 || imgHeight === 0) {
@@ -1979,20 +2103,22 @@
                     return false;
                 }
                 
-                // Set canvas internal dimensions to match image's rendered size for proper quality
-                canvas.width = imgWidth;
-                canvas.height = imgHeight;
+                // Work at the image's own resolution: applying the eraser makes this the new image
+                canvas.width = img.naturalWidth;
+                canvas.height = img.naturalHeight;
                 
                 // Set CSS dimensions DIRECTLY on canvas (don't wait for React re-render!)
                 canvas.style.width = `${imgWidth}px`;
                 canvas.style.height = `${imgHeight}px`;
+                canvas.style.left = `${img.offsetLeft}px`;
+                canvas.style.top = `${img.offsetTop}px`;
                 
                 // Also update React state for consistency
                 setCanvasDimensions({ width: imgWidth, height: imgHeight });
                 
                 // Draw the image at its full resolution
                 const ctx = canvas.getContext('2d');
-                ctx.drawImage(img, 0, 0, imgWidth, imgHeight);
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
                 console.log('✅ Eraser canvas initialized with CSS dimensions:', imgWidth, 'x', imgHeight);
                 return true;
             }, [setCanvasDimensions]);
@@ -2168,7 +2294,6 @@
                     });
                     
                     setEraserMode(false);
-                    setMobilePanel(null); // Close mobile panel after applying
                     console.log('✅ Eraser applied (original updated, rotation reset to 0)');
                 } catch (error) {
                     console.error('Eraser apply error:', error);
@@ -2177,7 +2302,6 @@
             
             const cancelEraser = useCallback(() => {
                 setEraserMode(false);
-                setMobilePanel(null); // Close mobile panel after canceling
             }, []);
             
             // ========== AUDIO RECORDING ==========
@@ -2454,136 +2578,40 @@
             }, []);
             
             // ========== MANUAL BOX DRAWING ==========
+            // Pointer position on the visible image, in its unzoomed on-screen pixels
+            const pointOnImage = (e) => {
+                const img = imageRef.current;
+                if (!img || !img.complete || !img.clientWidth) return null;
+                const rect = img.getBoundingClientRect();
+                const zoom = rect.width / img.clientWidth;
+                return { img, x: (e.clientX - rect.left) / zoom, y: (e.clientY - rect.top) / zoom };
+            };
+            const clampTo = (v, max) => Math.max(0, Math.min(max, v));
+
             const handleManualBoxStart = useCallback((e) => {
-                if (!manualBoxMode || !imageContainerRef.current) return;
-                
-                // Find the image - could be imageRef or query within container
-                const img = imageRef.current || imageContainerRef.current.querySelector('img');
-                if (!img) {
-                    console.warn('❌ Manual box: No image found');
-                    return;
-                }
-                
-                // Wait a tick for the image to be fully rendered
-                if (!img.complete || img.naturalWidth === 0) {
-                    console.warn('❌ Image not fully loaded yet');
-                    return;
-                }
-                
-                const imgRect = img.getBoundingClientRect();
-                const containerRect = imageContainerRef.current.getBoundingClientRect();
-                
-                // The image is centered in the container, so we need to find its actual position
-                // Calculate how the image is sized within the container
-                const containerWidth = containerRect.width;
-                const containerHeight = containerRect.height;
-                const imageAspect = img.naturalWidth / img.naturalHeight;
-                const containerAspect = containerWidth / containerHeight;
-                
-                let renderedWidth, renderedHeight, offsetX, offsetY;
-                
-                if (containerAspect > imageAspect) {
-                    // Container is wider than image - image is constrained by height
-                    renderedHeight = containerHeight;
-                    renderedWidth = renderedHeight * imageAspect;
-                    offsetX = (containerWidth - renderedWidth) / 2;
-                    offsetY = 0;
-                } else {
-                    // Container is taller than image - image is constrained by width
-                    renderedWidth = containerWidth;
-                    renderedHeight = renderedWidth / imageAspect;
-                    offsetX = 0;
-                    offsetY = (containerHeight - renderedHeight) / 2;
-                }
-                
-                console.log('📦 Manual box start:', { 
-                    containerW: Math.round(containerWidth),
-                    containerH: Math.round(containerHeight),
-                    renderedW: Math.round(renderedWidth),
-                    renderedH: Math.round(renderedHeight),
-                    offsetX: Math.round(offsetX),
-                    offsetY: Math.round(offsetY),
-                    naturalW: img.naturalWidth,
-                    naturalH: img.naturalHeight
-                });
-                
-                // Calculate position relative to the container
-                const x = (e.clientX - containerRect.left - offsetX) / canvasZoom;
-                const y = (e.clientY - containerRect.top - offsetY) / canvasZoom;
-                
-                console.log('Touch at:', { x: Math.round(x), y: Math.round(y) });
-                
-                // Only start if click is within image bounds
-                if (x >= 0 && x <= renderedWidth && y >= 0 && y <= renderedHeight) {
-                    setDrawingBox({ startX: x, startY: y, currentX: x, currentY: y });
-                } else {
-                    console.warn('Touch outside image bounds');
-                }
-            }, [manualBoxMode, canvasZoom]);
+                const p = manualBoxMode && pointOnImage(e);
+                if (!p || p.x < 0 || p.y < 0 || p.x > p.img.clientWidth || p.y > p.img.clientHeight) return;
+                setDrawingBox({ startX: p.x, startY: p.y, currentX: p.x, currentY: p.y });
+            }, [manualBoxMode]);
             
             const handleManualBoxMove = useCallback((e) => {
-                if (!drawingBox || !imageContainerRef.current) return;
-                
-                const img = imageRef.current || imageContainerRef.current.querySelector('img');
-                if (!img || !img.complete) return;
-                
-                const containerRect = imageContainerRef.current.getBoundingClientRect();
-                const containerWidth = containerRect.width;
-                const containerHeight = containerRect.height;
-                const imageAspect = img.naturalWidth / img.naturalHeight;
-                const containerAspect = containerWidth / containerHeight;
-                
-                let offsetX, offsetY;
-                if (containerAspect > imageAspect) {
-                    const renderedWidth = containerHeight * imageAspect;
-                    offsetX = (containerWidth - renderedWidth) / 2;
-                    offsetY = 0;
-                } else {
-                    const renderedHeight = containerWidth / imageAspect;
-                    offsetX = 0;
-                    offsetY = (containerHeight - renderedHeight) / 2;
-                }
-                
-                const x = (e.clientX - containerRect.left - offsetX) / canvasZoom;
-                const y = (e.clientY - containerRect.top - offsetY) / canvasZoom;
-                
-                setDrawingBox(prev => prev ? { ...prev, currentX: x, currentY: y } : null);
-            }, [drawingBox, canvasZoom]);
+                const p = drawingBox && pointOnImage(e);
+                if (!p) return;
+                const currentX = clampTo(p.x, p.img.clientWidth), currentY = clampTo(p.y, p.img.clientHeight);
+                setDrawingBox(prev => prev ? { ...prev, currentX, currentY } : null);
+            }, [drawingBox]);
             
-            const handleManualBoxEnd = useCallback((e) => {
-                if (!drawingBox || !imageContainerRef.current) return;
+            const handleManualBoxEnd = useCallback(() => {
+                const img = imageRef.current;
+                if (!drawingBox || !img || !img.clientWidth) return;
                 
-                const img = imageRef.current || imageContainerRef.current.querySelector('img');
-                if (!img || !img.complete) return;
-                
-                const sourceWidth = recognitionSourceDims?.width || img.naturalWidth;
-                const sourceHeight = recognitionSourceDims?.height || img.naturalHeight;
-                
-                const containerRect = imageContainerRef.current.getBoundingClientRect();
-                const containerWidth = containerRect.width;
-                const containerHeight = containerRect.height;
-                const imageAspect = img.naturalWidth / img.naturalHeight;
-                const containerAspect = containerWidth / containerHeight;
-                
-                let renderedWidth, renderedHeight;
-                if (containerAspect > imageAspect) {
-                    renderedHeight = containerHeight;
-                    renderedWidth = renderedHeight * imageAspect;
-                } else {
-                    renderedWidth = containerWidth;
-                    renderedHeight = renderedWidth / imageAspect;
-                }
-                
-                // Scale from rendered size to source size
-                const scaleX = sourceWidth / renderedWidth;
-                const scaleY = sourceHeight / renderedHeight;
-                
+                // Scale from on-screen size to source size
+                const scaleX = (recognitionSourceDims?.width || img.naturalWidth) / img.clientWidth;
+                const scaleY = (recognitionSourceDims?.height || img.naturalHeight) / img.clientHeight;
                 const x = Math.min(drawingBox.startX, drawingBox.currentX) * scaleX;
                 const y = Math.min(drawingBox.startY, drawingBox.currentY) * scaleY;
                 const width = Math.abs(drawingBox.currentX - drawingBox.startX) * scaleX;
                 const height = Math.abs(drawingBox.currentY - drawingBox.startY) * scaleY;
-                
-                console.log('📦 Manual box end:', { x: Math.round(x), y: Math.round(y), w: Math.round(width), h: Math.round(height) });
                 
                 // Only create box if it has reasonable size
                 if (width > 5 && height > 5) {
@@ -3687,6 +3715,14 @@
                 }
             }, [displayImage, chartData, loadedGlyphImages, opencvReady, loadImageToMat, readingDirection]);
 
+            // Recognizing again starts the review over, so ask once some names are reviewed
+            const startRecognition = async () => {
+                if (Object.keys(validations).length > 0 && !(await uiConfirm(
+                    'The names you have already reviewed will be replaced.',
+                    { title: 'Recognize again?', confirmLabel: 'Recognize again', cancelLabel: 'Keep my review' }))) return;
+                recognizeGlyphs();
+            };
+
             // Auto-run recognition after the "Try an example" image loads.
             // Waits until the image, glyph chart, and OpenCV are all ready so it works
             // even if the user clicks the example button before loading finishes.
@@ -4166,7 +4202,7 @@
             // RENDER
             // ============================================
             return (
-                <div className="min-h-screen bg-gray-100 flex flex-col overflow-x-hidden">
+                <div className="min-h-screen bg-gray-100 flex flex-col overflow-x-clip">
                     {/* Floating pop-out copy of transcription/translation (desktop only) */}
                     {showFloatingOverlay && recognitionResults.length > 0 && (
                         <FloatingTextOverlay
@@ -4219,7 +4255,7 @@
                     )}
                     {/* Header */}
                     <header className="site-header flex-shrink-0">
-                        <div className="max-w-7xl mx-auto px-4 pt-2 pb-3">
+                        <div className="max-w-7xl lg:max-w-[120rem] mx-auto px-4 pt-2 pb-3">
                             {/* Primary nav row — matches the other pages (right-aligned pills) */}
                             <div className="flex items-center justify-end gap-2 mb-1.5" dir="ltr">
                                 <nav className="pnav" aria-label="Main" dir="ltr">
@@ -4403,550 +4439,10 @@
                         </div>
                     )}
                     
-                    {/* Mobile Navigation Bar - Only visible on small screens */}
-                    <div className="lg:hidden flex items-center justify-between px-4 py-2 bg-white border-b shadow-sm gap-2">
-                        <button 
-                            onClick={() => setMobilePanel(mobilePanel === 'preprocessing' ? null : 'preprocessing')}
-                            className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium ${mobilePanel === 'preprocessing' ? 'bg-ancient-purple text-white' : 'bg-gray-100'}`}
-                        >{tx("☰ Preprocess")}</button>
-                        <button
-                            onClick={startNewInscription}
-                            className="px-2 py-2 bg-rust text-white rounded-lg text-sm font-medium"
-                            title={tx("Start new inscription")}
-                            aria-label={tx("Start new inscription")}
-                        >
-                            🆕 {t('newInscription')}
-                        </button>
-                        <button 
-                            onClick={() => fileInputRef.current?.click()} 
-                            disabled={isImageLoading}
-                            className="px-3 py-2 bg-ancient-purple text-white rounded-lg text-sm font-medium"
-                        >
-                            {originalImage ? '🔄' : '📤'}{' '}{tx("Image")}</button>
-                        <button 
-                            onClick={() => setMobilePanel(mobilePanel === 'detections' ? null : 'detections')}
-                            className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium ${mobilePanel === 'detections' ? 'bg-patina text-white' : 'bg-gray-100'}`}
-                        >{tx("Detections")}{' '}{recognitionResults.length > 0 ? `(${recognitionResults.length})` : ''} ☰
-                        </button>
-                    </div>
-                    
-                    {/* Floating Eraser Indicator - Mobile (when panel is closed) */}
-                    {eraserMode && !mobilePanel && (
-                        <div className="lg:hidden fixed top-20 right-4 z-40 bg-ochre text-white px-4 py-2 rounded-lg shadow-lg">
-                            <div className="flex items-center gap-2 mb-1">
-                                <span className="text-sm font-medium">{tx("🧹 Eraser Active (")}{eraserSize}{tx("px)")}</span>
-                                <button 
-                                    onClick={() => setMobilePanel('preprocessing')}
-                                    className="bg-white/20 hover:bg-white/30 px-2 py-1 rounded text-xs"
-                                >{tx("Settings")}</button>
-                            </div>
-                            <div id="eraser-debug" className="text-xs font-mono bg-black/30 p-1 rounded mt-1">{tx("Canvas:")}{' '}{eraserCanvasRef.current ? '✓' : '✗'}{' '}{tx("| Drawing:")}{' '}{isDrawingRef.current ? '✓' : '✗'}
-                            </div>
-                        </div>
-                    )}
-                    
-                    {/* Floating Manual Box Indicator - Mobile (when panel is closed) */}
-                    {manualBoxMode && !mobilePanel && (
-                        <div className="lg:hidden fixed top-20 right-4 z-40 bg-amber-500 text-white px-4 py-2 rounded-lg shadow-lg">
-                            <div className="flex items-center gap-2">
-                                <span className="text-sm font-medium">{tx("➕ Manual Box Mode")}</span>
-                                <button 
-                                    onClick={() => setManualBoxMode(false)}
-                                    className="bg-white/20 hover:bg-white/30 px-2 py-1 rounded text-xs"
-                                >{tx("Exit")}</button>
-                            </div>
-                            <p className="text-xs mt-1 opacity-80">{tx("Draw a box around a glyph")}</p>
-                        </div>
-                    )}
-                    
-                    {/* Mobile Slide-out Panels */}
-                    {/* Preprocessing Panel - Mobile */}
-                    {mobilePanel === 'preprocessing' && (
-                        <div className="lg:hidden fixed inset-0 z-50 flex">
-                            <div className="w-80 max-w-[85vw] bg-white shadow-xl overflow-y-auto">
-                                <div className="p-3 bg-ancient-purple text-white flex justify-between items-center">
-                                    <span className="font-semibold">{tx("⚙️ Preprocessing")}</span>
-                                    <button onClick={() => setMobilePanel(null)} className="text-xl px-2">✕</button>
-                                </div>
-                                <div className="p-3 space-y-3">
-                                    {/* Image Upload */}
-                                    <div className="bg-gray-50 rounded-lg p-3">
-                                        <h3 className="font-bold text-gray-700 mb-2 text-sm">📷 {t('image')}</h3>
-                                        <div className="flex gap-2">
-                                            <button
-                                                onClick={startNewInscription}
-                                                className="px-3 py-2 bg-rust text-white rounded-lg text-sm font-medium"
-                                                title={tx("Start new inscription (clears all data)")}
-                                                aria-label={tx("Start new inscription")}
-                                            >
-                                                🆕 {t('newInscription')}
-                                            </button>
-                                            <button onClick={() => { fileInputRef.current?.click(); setMobilePanel(null); }} disabled={isImageLoading}
-                                                className="flex-1 px-3 py-2 bg-ancient-purple text-white rounded-lg text-sm font-medium disabled:bg-gray-300">
-                                                {isImageLoading ? t('loadingEllipsis') : (originalImage ? ('🔄 ' + t('changeImage')) : ('📤 ' + t('uploadImage')))}
-                                            </button>
-                                            <button
-                                                onClick={() => { document.getElementById('hkiFileInput')?.click(); setMobilePanel(null); }}
-                                                className="px-3 py-2 bg-gray-500 text-white rounded-lg text-sm font-medium"
-                                                title={tx("Open a saved inscription (.hki file)")}
-                                                aria-label={tx("Open a saved inscription file")}
-                                            >
-                                                📂 {t('open')}
-                                            </button>
-                                        </div>
-                                        {originalImage && (
-                                            <button onClick={() => setShowSourceLightbox(true)}
-                                                className="mt-2 w-full flex items-center gap-2 p-1.5 rounded-lg border border-gray-200 bg-white"
-                                                title={tx("View the original color source image")}>
-                                                <img src={originalImage} alt={tx("Source")} className="w-10 h-10 object-cover rounded border border-gray-200 flex-shrink-0" />
-                                                <span className="text-xs text-gray-500 text-left leading-tight">{tx("source image")}<br/><span className="text-gray-400">{tx("tap to view color original")}</span></span>
-                                            </button>
-                                        )}
-                                    </div>
-                                    
-                                    {/* Preprocessing Controls */}
-                                    {originalImage && (
-                                        <div className="bg-gray-50 rounded-lg p-3 space-y-3">
-                                            <h3 className="font-bold text-gray-700 text-sm">{tx("🎨 Adjustments")}</h3>
-                                            {renderAutoControls()}
-                                            <div>
-                                                <label className="text-xs text-gray-600">{tx("Rotation:")}{' '}{preprocessing.rotation}°</label>
-                                                <input type="range" name="rotation" min="-180" max="180" value={preprocessing.rotation} 
-                                                    onChange={e => setPreprocessing(p => ({ ...p, rotation: Number(e.target.value) }))}
-                                                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer" />
-                                            </div>
-                                            <details>
-                                            <summary className="cursor-pointer text-sm text-gray-600">{tx("Advanced")}</summary>
-                                            <div className="space-y-3 pt-3">
-                                            {preprocessing.autoEnhance && <p className="text-xs text-gray-500">{tx("Auto handles blur, color and threshold. Turn it off to set them yourself.")}</p>}
-                                            {!preprocessing.autoEnhance && (<>
-                                            <div>
-                                                <label className="text-xs text-gray-600">{tx("Blur:")}{' '}{preprocessing.gaussianBlur}</label>
-                                                <input type="range" name="gaussianBlur" min="0" max="10" value={preprocessing.gaussianBlur} 
-                                                    onChange={e => setPreprocessing(p => ({ ...p, gaussianBlur: Number(e.target.value) }))}
-                                                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer" />
-                                            </div>
-                                            <div className="flex items-center justify-between">
-                                                <span className="text-xs text-gray-600">{tx("🎨 Color Isolation")}</span>
-                                                <button onClick={() => setPreprocessing(p => ({ ...p, colorIsolation: !p.colorIsolation }))}
-                                                    className={`w-10 h-5 rounded-full transition-colors ${preprocessing.colorIsolation ? 'bg-patina' : 'bg-gray-300'}`}>
-                                                    <div className={`w-4 h-4 bg-white rounded-full shadow transition-transform ${preprocessing.colorIsolation ? 'translate-x-5' : 'translate-x-0.5'}`} />
-                                                </button>
-                                            </div>
-                                            {preprocessing.colorIsolation && (
-                                                <div>
-                                                    <div className="flex justify-between text-xs text-gray-500 mb-1">
-                                                        <span>{tx("Strength")}</span><span>{preprocessing.colorStrength}</span>
-                                                    </div>
-                                                    <input type="range" name="colorStrength" min="0" max="100" value={preprocessing.colorStrength}
-                                                        onChange={(e) => setPreprocessing(p => ({ ...p, colorStrength: parseInt(e.target.value) }))}
-                                                        className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer" />
-                                                    <p className="text-xs text-gray-400 mt-0.5">{tx("Separates red glyphs from rock. Then add Morphology → Open (leave Adaptive off).")}</p>
-                                                </div>
-                                            )}
-                                            <div className="flex items-center justify-between">
-                                                <span className="text-xs text-gray-600">{tx("Adaptive Threshold")}</span>
-                                                <button onClick={() => setPreprocessing(p => ({ ...p, useAdaptiveThreshold: !p.useAdaptiveThreshold }))}
-                                                    className={`w-10 h-5 rounded-full transition-colors ${preprocessing.useAdaptiveThreshold ? 'bg-patina' : 'bg-gray-300'}`}>
-                                                    <div className={`w-4 h-4 bg-white rounded-full shadow transition-transform ${preprocessing.useAdaptiveThreshold ? 'translate-x-5' : 'translate-x-0.5'}`} />
-                                                </button>
-                                            </div>
-                                            {preprocessing.useAdaptiveThreshold && (
-                                                <>
-                                                    <div>
-                                                        <div className="flex justify-between text-xs text-gray-500 mb-1">
-                                                            <span>{tx("Block Size")}</span><span>{preprocessing.blockSize}</span>
-                                                        </div>
-                                                        <input type="range" name="blockSize" min="3" max="51" step="2" value={preprocessing.blockSize}
-                                                            onChange={(e) => setPreprocessing(p => ({ ...p, blockSize: parseInt(e.target.value) }))}
-                                                            className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer" />
-                                                    </div>
-                                                    <div>
-                                                        <div className="flex justify-between text-xs text-gray-500 mb-1">
-                                                            <span>{tx("Offset")}</span><span>{preprocessing.constantOffset}</span>
-                                                        </div>
-                                                        <input type="range" name="constantOffset" min="-20" max="20" value={preprocessing.constantOffset}
-                                                            onChange={(e) => setPreprocessing(p => ({ ...p, constantOffset: parseInt(e.target.value) }))}
-                                                            className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer" />
-                                                    </div>
-                                                </>
-                                            )}
-                                            </>)}
-                                            <div>
-                                                <span className="text-xs text-gray-600 block mb-1">{tx("Morphology")}</span>
-                                                <select name="morphologyOperation" value={preprocessing.morphologyOperation}
-                                                    onChange={(e) => setPreprocessing(p => ({ ...p, morphologyOperation: e.target.value }))}
-                                                    className="w-full px-2 py-1.5 border border-gray-300 rounded text-sm">
-                                                    <option value="none">{tx("None")}</option>
-                                                    <option value="erode">{tx("Erode")}</option>
-                                                    <option value="dilate">{tx("Dilate")}</option>
-                                                    <option value="open">{tx("Open")}</option>
-                                                    <option value="close">{tx("Close")}</option>
-                                                </select>
-                                            </div>
-                                            <div className="flex items-center justify-between">
-                                                <span className="text-xs text-gray-600">{tx("Invert")}</span>
-                                                <button onClick={() => setPreprocessing(p => ({ ...p, invertColors: !p.invertColors }))}
-                                                    className={`w-10 h-5 rounded-full transition-colors ${preprocessing.invertColors ? 'bg-patina' : 'bg-gray-300'}`}>
-                                                    <div className={`w-4 h-4 bg-white rounded-full shadow transition-transform ${preprocessing.invertColors ? 'translate-x-5' : 'translate-x-0.5'}`} />
-                                                </button>
-                                            </div>
-                                            
-                                            </div>
-                                            </details>
-
-                                            {/* Crop */}
-                                            <div className="border-t border-gray-200 pt-3">
-                                                <div className="flex items-center justify-between">
-                                                    <span className="text-xs text-gray-600 font-semibold">{tx("✂️ Crop Image")}</span>
-                                                    <button onClick={() => {
-                                                        setCropMode(!cropMode);
-                                                        if (!cropMode) setEraserMode(false); // Disable eraser when enabling crop
-                                                    }}
-                                                        className={`w-10 h-5 rounded-full transition-colors ${cropMode ? 'bg-stone' : 'bg-gray-300'}`}>
-                                                        <div className={`w-4 h-4 bg-white rounded-full shadow transition-transform ${cropMode ? 'translate-x-5' : 'translate-x-0.5'}`} />
-                                                    </button>
-                                                </div>
-                                                {cropMode && (
-                                                    <div className="space-y-2 mt-2">
-                                                        <button onClick={() => setMobilePanel(null)}
-                                                            className="w-full px-3 py-2 bg-stone text-white rounded font-medium text-sm">{tx("✂️ Hide Panel & Select Area")}</button>
-                                                        <div className="text-xs text-gray-400">{tx("Click and drag on image to select crop area. Image will crop automatically when you release.")}</div>
-                                                    </div>
-                                                )}
-                                            </div>
-                                        </div>
-                                    )}
-                                    
-                                    {/* Eraser Tool - Mobile */}
-                                    {originalImage && (
-                                        <div className="bg-gray-50 rounded-lg p-3 space-y-3">
-                                            <div className="flex items-center justify-between">
-                                                <span className="text-xs text-gray-600 font-semibold">{tx("🧹 Eraser")}</span>
-                                                <button onClick={() => {
-                                                    setEraserMode(!eraserMode);
-                                                    if (!eraserMode) setCropMode(false); // Disable crop when enabling eraser
-                                                }}
-                                                    className={`w-10 h-5 rounded-full transition-colors ${eraserMode ? 'bg-ochre' : 'bg-gray-300'}`}>
-                                                    <div className={`w-4 h-4 bg-white rounded-full shadow transition-transform ${eraserMode ? 'translate-x-5' : 'translate-x-0.5'}`} />
-                                                </button>
-                                            </div>
-                                            {eraserMode && (
-                                                <div className="space-y-3">
-                                                    <div>
-                                                        <div className="flex justify-between text-xs text-gray-500 mb-1">
-                                                            <span>{tx("Brush Size")}</span><span>{eraserSize}{tx("px")}</span>
-                                                        </div>
-                                                        <input type="range" name="eraserSize" min="5" max="50" value={eraserSize}
-                                                            onChange={(e) => setEraserSize(parseInt(e.target.value))}
-                                                            className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer" />
-                                                    </div>
-                                                    <button onClick={() => setMobilePanel(null)}
-                                                        className="w-full px-3 py-2 bg-ochre text-white rounded font-medium text-sm">{tx("✏️ Hide Panel & Draw")}</button>
-                                                    <div className="flex gap-2">
-                                                        <button onClick={cancelEraser}
-                                                            className="flex-1 px-2 py-1.5 bg-gray-200 text-gray-700 rounded text-sm">{tx("Cancel")}</button>
-                                                        <button onClick={applyEraser}
-                                                            className="flex-1 px-2 py-1.5 bg-patina text-white rounded text-sm">{tx("Apply Eraser")}</button>
-                                                    </div>
-                                                    <p className="text-xs text-gray-400">{tx("Draw on image to erase unwanted marks")}</p>
-                                                </div>
-                                            )}
-                                        </div>
-                                    )}
-                                    
-                                    {/* Manual Box Tool - Mobile */}
-                                    {displayImage && (
-                                        <div className="bg-gray-50 rounded-lg p-3 space-y-3">
-                                            <div className="flex items-center justify-between">
-                                                <span className="text-xs text-gray-600 font-semibold">{tx("➕ Manual Box")}</span>
-                                                <button onClick={() => {
-                                                    setManualBoxMode(!manualBoxMode);
-                                                    if (!manualBoxMode) {
-                                                        setEraserMode(false); // Disable eraser when enabling manual box
-                                                        setCropMode(false); // Disable crop
-                                                    }
-                                                }}
-                                                    className={`w-10 h-5 rounded-full transition-colors ${manualBoxMode ? 'bg-amber-500' : 'bg-gray-300'}`}>
-                                                    <div className={`w-4 h-4 bg-white rounded-full shadow transition-transform ${manualBoxMode ? 'translate-x-5' : 'translate-x-0.5'}`} />
-                                                </button>
-                                            </div>
-                                            {manualBoxMode && (
-                                                <div className="space-y-3">
-                                                    <button onClick={() => setMobilePanel(null)}
-                                                        className="w-full px-3 py-2 bg-amber-500 text-white rounded font-medium text-sm">{tx("✏️ Hide Panel & Draw Box")}</button>
-                                                    <button onClick={() => setManualBoxMode(false)}
-                                                        className="w-full px-2 py-1.5 bg-gray-200 text-gray-700 rounded text-sm">{tx("✋ Exit Manual Mode")}</button>
-                                                    <p className="text-xs text-gray-400">{tx("Draw a box around a glyph the recognizer missed")}</p>
-                                                </div>
-                                            )}
-                                        </div>
-                                    )}
-                                    
-                                    {/* Revert — restores the original uploaded image (filters apply live, so no Apply needed) */}
-                                    {!eraserMode && originalImage && (
-                                        <div className="bg-gray-50 rounded-lg p-3">
-                                            <button onClick={resetPreprocessing}
-                                                className="w-full px-2 py-1.5 bg-gray-200 text-gray-600 rounded text-sm flex items-center justify-center gap-1.5"
-                                                title={tx("Restore the original uploaded image — undoes crop, erase, and filters")}>
-                                                <span className="text-base leading-none">↺</span>{' '}{tx("Revert to original")}</button>
-                                            {revertSnapshot && (
-                                                <div className="mt-2 flex items-center justify-between gap-2 text-sm bg-amber-50 border border-amber-200 rounded px-2 py-2">
-                                                    <span className="text-amber-700">{tx("↺ Reverted to original")}</span>
-                                                    <button onClick={undoRevert} className="font-semibold text-ancient-purple">{tx("Undo")}</button>
-                                                </div>
-                                            )}
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-                            <div className="flex-1 bg-black/50" onClick={() => setMobilePanel(null)} />
-                        </div>
-                    )}
-                    
-                    {/* Detections Panel - Mobile */}
-                    {mobilePanel === 'detections' && (
-                        <div className="lg:hidden fixed inset-0 z-50 flex flex-row-reverse">
-                            <div className="w-80 max-w-[85vw] bg-white shadow-xl overflow-y-auto flex flex-col">
-                                <div className="p-3 bg-patina text-white flex justify-between items-center">
-                                    <span className="font-semibold">{tx("🔍 Detections (")}{recognitionResults.filter(r => Math.round(r.confidence * 100) >= confidenceThreshold).length}
-                                        {confidenceThreshold > 0 ? `/${recognitionResults.length}` : ''})
-                                    </span>
-                                    <button onClick={() => setMobilePanel(null)} className="text-xl px-2">✕</button>
-                                </div>
-                                <div className="p-3 space-y-2 flex-1 overflow-y-auto">
-                                    {/* Recognize button */}
-                                    <button onClick={() => { recognizeGlyphs(); }} disabled={isProcessing || chartStatus !== 'loaded' || !displayImage}
-                                        className="w-full px-3 py-2.5 bg-patina text-white rounded-lg text-sm font-medium disabled:bg-gray-300"
-                                        title={chartStatus !== 'loaded' ? tx("Waiting for chart to load...") : ''}>
-                                        {isProcessing ? `⏳ ${processingStatus || 'Processing...'}` : chartStatus !== 'loaded' ? tx("⏳ Loading chart...") : t('recognizeGlyphs')}
-                                    </button>
-                                    
-                                    {/* Multi-selection actions */}
-                                    {selectedRegions.size > 0 && (
-                                        <div className="bg-ochre/10 rounded p-2 border border-ochre/30">
-                                            <div className="text-xs text-gray-600 mb-1.5 font-medium">
-                                                {selectedRegions.size}{' '}{tx("selected")}</div>
-                                            <div className="flex gap-1 flex-wrap">
-                                                {selectedRegions.size === 2 && (
-                                                    <button onClick={mergeSelectedDetections}
-                                                        className="px-2 py-1 bg-ochre text-white rounded text-xs">{tx("🔗 Merge")}</button>
-                                                )}
-                                                <button
-                                                    onClick={async () => {
-                                                        const indices = Array.from(selectedRegions);
-                                                        const glyphIds = new Set(indices.map(i => recognitionResults[i]?.glyph?.id));
-                                                        if (glyphIds.size > 1) {
-                                                            showToast('Selected detections are for different glyphs.');
-                                                            return;
-                                                        }
-                                                        if (await uiConfirm(`Save ${indices.length} as VARIANTS?`, { confirmLabel: 'Save' })) {
-                                                            indices.forEach(idx => saveAsTemplate(idx, 'variant'));
-                                                            setSelectedRegions(new Set());
-                                                        }
-                                                    }}
-                                                    className="px-2 py-1 bg-patina text-white rounded text-xs"
-                                                >{tx("⭐ Variants")}</button>
-                                                <button
-                                                    onClick={async () => {
-                                                        const indices = Array.from(selectedRegions);
-                                                        const glyphIds = new Set(indices.map(i => recognitionResults[i]?.glyph?.id));
-                                                        if (glyphIds.size > 1) {
-                                                            showToast('Selected detections are for different glyphs.');
-                                                            return;
-                                                        }
-                                                        if (await uiConfirm(`Save ${indices.length} as EXAMPLES?`, { confirmLabel: 'Save' })) {
-                                                            indices.forEach(idx => saveAsTemplate(idx, 'example'));
-                                                            setSelectedRegions(new Set());
-                                                        }
-                                                    }}
-                                                    className="px-2 py-1 bg-ochre text-white rounded text-xs"
-                                                >{tx("📚 Examples")}</button>
-                                                <button
-                                                    onClick={() => deleteDetections(Array.from(selectedRegions))}
-                                                    className="px-2 py-1 bg-rust text-white rounded text-xs hover:opacity-90"
-                                                    title={tx("Delete selected detections")}
-                                                >{tx("🗑 Delete")}</button>
-                                                <button onClick={() => setSelectedRegions(new Set())}
-                                                    className="ml-auto px-2 py-1 bg-gray-200 text-gray-700 rounded text-xs">{tx("Clear")}</button>
-                                            </div>
-                                        </div>
-                                    )}
-                                    
-                                    {/* Top controls - Arabic toggle and Clear all */}
-                                    {recognitionResults.length > 0 && (
-                                        <>
-                                            <div className="flex gap-2">
-                                                <div className="flex-1 flex rounded overflow-hidden border border-gray-300 text-sm font-medium">
-                                                    <button onClick={() => setShowArabicLabels(false)}
-                                                        className={`flex-1 px-3 py-2 ${!showArabicLabels ? 'bg-ancient-purple text-white' : 'bg-gray-100 text-gray-600'}`}
-                                                        title={tx("Show Latin transliteration")}>{tx("ABC")}</button>
-                                                    <button onClick={() => setShowArabicLabels(true)}
-                                                        className={`flex-1 px-3 py-2 border-l border-gray-300 ${showArabicLabels ? 'bg-ancient-purple text-white' : 'bg-gray-100 text-gray-600'}`}
-                                                        title={tx("Show Arabic script")}>عربي</button>
-                                                </div>
-                                                <button onClick={clearAllDetections}
-                                                    className="px-3 py-2 bg-red-100 text-red-600 rounded text-sm hover:bg-red-200" title={tx("Clear all detections")}>{tx("🗑 Clear")}</button>
-                                            </div>
-                                            
-                                            {/* Confidence Filter */}
-                                            <div className="bg-gray-50 rounded p-2 border border-gray-200">
-                                                <div className="flex items-center justify-between mb-1">
-                                                    <span className="text-xs text-gray-600">{tx("🎯 Confidence Filter")}</span>
-                                                    <span className={`text-xs font-medium ${confidenceThreshold > 0 ? 'text-ancient-purple' : 'text-gray-400'}`}>
-                                                        {confidenceThreshold > 0 ? `≥${confidenceThreshold}%` : tx("Show All")}
-                                                    </span>
-                                                </div>
-                                                <input 
-                                                    type="range" name="confidenceThreshold" 
-                                                    min="0" 
-                                                    max="99" 
-                                                    value={confidenceThreshold}
-                                                    onChange={(e) => setConfidenceThreshold(parseInt(e.target.value))}
-                                                    className="w-full h-1.5 accent-ancient-purple"
-                                                />
-                                            </div>
-                                        </>
-                                    )}
-                                    
-                                    {/* Detection/Reading toggle + compact bulk "⋯ All" (opens every card's More menu) */}
-                                    {recognitionResults.length > 0 && (
-                                        <div className="flex gap-1 items-stretch">
-                                            <div className="flex-1 flex gap-1 bg-gray-100 p-1 rounded">
-                                                <button onClick={() => setViewMode('detection')}
-                                                    className={`flex-1 px-2 py-1 rounded text-xs ${viewMode === 'detection' ? 'bg-ancient-purple text-white' : ''}`}>{t('viewDetection')}</button>
-                                                <button onClick={() => setViewMode('reading')}
-                                                    className={`flex-1 px-2 py-1 rounded text-xs ${viewMode === 'reading' ? 'bg-ancient-purple text-white' : ''}`}>{t('viewReading')}</button>
-                                            </div>
-                                            <button onClick={toggleShowAllMore}
-                                                className={`px-2.5 rounded text-xs font-medium whitespace-nowrap ${allMoreOpen ? 'bg-ancient-purple text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
-                                                title={allMoreOpen ? t('hideAllOpts') : t('showAllOpts')}
-                                                aria-pressed={allMoreOpen}>
-                                                {t('optsAll')}
-                                            </button>
-                                        </div>
-                                    )}
-
-                                    {/* Reading mode sort controls - mobile */}
-                                    {viewMode === 'reading' && recognitionResults.length > 0 && (
-                                        <div className="flex gap-1 flex-wrap">
-                                            <select name="readingDirection" 
-                                                value={readingDirection}
-                                                onChange={(e) => setReadingDirection(e.target.value)}
-                                                className="text-xs px-2 py-1 rounded border border-gray-300 bg-white flex-1"
-                                            >
-                                                <option value="rtl">{tx("← RTL")}</option>
-                                                <option value="ltr">{tx("→ LTR")}</option>
-                                                <option value="ttb-rtl">{tx("↓ TTB-RTL")}</option>
-                                                <option value="ttb-ltr">{tx("↓ TTB-LTR")}</option>
-                                                <option value="boustrophedon">{tx("↔ Boustrophedon")}</option>
-                                            </select>
-                                            <button 
-                                                onClick={() => {
-                                                    if (typeof ReadingOrder !== 'undefined' && ReadingOrder.generateOrder) {
-                                                        pushUndo('readingOrder', [...readingOrder]);
-                                                        const newOrder = ReadingOrder.generateOrder(recognitionResults, readingDirection);
-                                                        setReadingOrder(newOrder);
-                                                    }
-                                                }}
-                                                className="px-2 py-1 bg-ancient-purple text-white rounded text-xs"
-                                            >{tx("🔄 Sort")}</button>
-                                            <button 
-                                                onClick={() => {
-                                                    pushUndo('readingOrder', [...readingOrder]);
-                                                    setReadingOrder([...readingOrder].reverse());
-                                                }}
-                                                className="px-2 py-1 bg-gray-200 text-gray-700 rounded text-xs"
-                                            >
-                                                ⇅
-                                            </button>
-                                        </div>
-                                    )}
-                                    
-                                    {/* Detection cards - enhanced for mobile */}
-                                    {recognitionResults.length === 0 ? (
-                                        <div className="text-center text-gray-400 py-8" dir={isRTL ? 'rtl' : 'ltr'}>
-                                            <span className="text-3xl">🔍</span>
-                                            <p className="text-sm mt-2">{t('runRecognition')}</p>
-                                        </div>
-                                    ) : (
-                                        <div className="space-y-2">
-                                            {(() => {
-                                              const cards = (viewMode === 'reading' 
-                                                ? readingOrder.filter(i => !excludedDetections.has(i) && Math.round(recognitionResults[i]?.confidence * 100) >= confidenceThreshold)
-                                                : recognitionResults.map((_, i) => i).filter(i => Math.round(recognitionResults[i]?.confidence * 100) >= confidenceThreshold));
-                                              return cards.map((idx, displayIdx) => {
-                                                const result = recognitionResults[idx];
-                                                if (!result || displayIdx < 0) return null;
-                                                return (
-                                                    <DetectionCard
-                                                        key={`m-card-${idx}-${result.position.x}-${result.position.y}`}
-                                                        result={result}
-                                                        idx={idx}
-                                                        displayIdx={displayIdx}
-                                                        totalCards={cards.length}
-                                                        isOverlapping={overlappingDetections.has(idx) && !dismissedOverlaps.has(idx)} onDismissOverlap={dismissOverlap}
-                                                        t={t}
-                                                        isRTL={isRTL}
-                                                        viewMode={viewMode}
-                                                        showArabicLabels={showArabicLabels}
-                                                        isMobile={true}
-                                                        validations={validations}
-                                                        selectedRegions={selectedRegions}
-                                                        expandedCards={expandedCards}
-                                                        excludedDetections={excludedDetections}
-                                                        wordBoundaries={wordBoundaries}
-                                                        columnBreaks={columnBreaks}
-                                                        lineBreaks={lineBreaks}
-                                                        glyphThumbnails={glyphThumbnails}
-                                                        setSelectedRegions={setSelectedRegions}
-                                                        lastSelectedIdx={lastSelectedIdx}
-                                                        setLastSelectedIdx={setLastSelectedIdx} flashBox={flashBox} flashCardIdx={flashCardIdx}
-                                                        isMoreOpen={openMoreCards.has(idx)}
-                                                        onToggleMore={() => toggleMoreCard(idx)}
-                                                        onCloseMore={() => closeMoreCard(idx)}
-                                                        breaksMenuCardIdx={breaksMenuCardIdx}
-                                                        setBreaksMenuCardIdx={setBreaksMenuCardIdx}
-                                                        historyCardIdx={historyCardIdx}
-                                                        setHistoryCardIdx={setHistoryCardIdx}
-                                                        noteCardIdx={noteCardIdx}
-                                                        setNoteCardIdx={setNoteCardIdx}
-                                                        setDetectionNote={setDetectionNote}
-                                                        onMoveCard={(from, to) => { pushUndo('readingOrder', [...readingOrder]); setReadingOrder(prev => { const n = [...prev]; const [m] = n.splice(from, 1); n.splice(to, 0, m); return n; }); }}
-                                                        validateDetection={validateDetection}
-                                                        setValidations={setValidations}
-                                                        toggleExcludeDetection={toggleExcludeDetection}
-                                                        toggleCardExpansion={toggleCardExpansion}
-                                                        deleteDetection={deleteDetection}
-                                                        changeGlyphAssignment={changeGlyphAssignment}
-                                                        toggleWordBoundary={toggleWordBoundary}
-                                                        toggleColumnBreak={toggleColumnBreak}
-                                                        toggleLineBreak={toggleLineBreak}
-                                                        openRegionEditor={openRegionEditor}
-                                                        openChartSelector={openChartSelector}
-                                                        shrinkBox={shrinkBox}
-                                                        expandBox={expandBox}
-                                                        setRegionEditorIdx={setRegionEditorIdx}
-                                                        openGlyphSelector={(detectionIdx) => { setShowGlyphSelector({ mode: 'relabel', detectionIndex: detectionIdx }); setGlyphSelectorSearch(''); }}
-                                                        addToChart={(detectionIdx) => { setSelectedRegions(new Set([detectionIdx])); setShowChartManager(true); setTemplateTrainingMode(true); }}
-                                                        archiveUserEmail={archiveUserEmail}
-                                                        changeLog={changeLog}
-                                                    />
-                                                );
-                                              });
-                                            })()}
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-                            <div className="flex-1 bg-black/50" onClick={() => setMobilePanel(null)} />
-                        </div>
-                    )}
-                    
                     {/* Main Content */}
-                    <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-4 overflow-hidden">
-                        {/* Desktop: 3-column grid */}
-                        <div className="hidden lg:grid grid-cols-12 gap-4 h-[calc(100vh-140px)]">
+                    <main className="flex-1 max-w-7xl lg:max-w-[120rem] w-full mx-auto px-4 py-4 lg:overflow-hidden">
+                        {/* Desktop: narrow clean-up column; the image and detections share the rest */}
+                        <div className="hidden lg:flex gap-4 h-[calc(100vh-140px)]">
                             {/* Left Panel Toggle (shown when panel is hidden) */}
                             {isLeftPanelHidden && (
                                 <button 
@@ -4961,7 +4457,7 @@
                             )}
                             
                             {/* Left Sidebar - Independent Scroll */}
-                            <aside className={`${isLeftPanelHidden ? 'hidden' : 'col-span-3'} overflow-y-auto space-y-3 pr-1`}>
+                            <aside className={`${isLeftPanelHidden ? 'hidden' : 'w-[clamp(13rem,17vw,16rem)] flex-shrink-0'} overflow-y-auto space-y-3 pr-1`}>
                                 {/* Hide panel button */}
                                 <button 
                                     onClick={() => setIsLeftPanelHidden(true)}
@@ -5010,21 +4506,21 @@
                                             }
                                         }}
                                     />
-                                    <div className="flex gap-2">
+                                    <div className="flex flex-wrap gap-2">
                                         <button 
                                             onClick={startNewInscription}
-                                            className="px-3 py-2 bg-rust text-white rounded-lg hover:bg-rust/80 text-sm font-medium"
+                                            className="order-2 flex-1 px-2 py-2 bg-rust text-white rounded-lg hover:bg-rust/80 text-sm font-medium"
                                             title={tx("Start new inscription (clears all data)")}
                                         >
                                             🆕 {t('newInscription')}
                                         </button>
                                         <button onClick={() => fileInputRef.current?.click()} disabled={isImageLoading}
-                                            className="flex-1 px-3 py-2 bg-ancient-purple text-white rounded-lg hover:bg-[#4a3d5a] text-sm font-medium disabled:bg-gray-300">
+                                            className="order-1 w-full px-3 py-2 bg-ancient-purple text-white rounded-lg hover:bg-[#4a3d5a] text-sm font-medium disabled:bg-gray-300">
                                             {isImageLoading ? t('loadingEllipsis') : (originalImage ? ('🔄 ' + t('changeImage')) : ('📤 ' + t('uploadImage')))}
                                         </button>
                                         <button
                                             onClick={() => document.getElementById('hkiFileInput')?.click()}
-                                            className="px-3 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 text-sm font-medium"
+                                            className="order-3 flex-1 px-2 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 text-sm font-medium"
                                             title={tx("Open a saved inscription (.hki file)")}
                                             aria-label={tx("Open a saved inscription file")}
                                         >
@@ -5041,207 +4537,18 @@
                                     )}
                                 </div>
                                 
-                                {/* Preprocessing */}
+                                {/* Clean up: Auto and its versions; everything else is folded away */}
                                 {originalImage && (
-                                    <div className="bg-white rounded-lg shadow overflow-hidden">
-                                        <div className="px-3 py-2 bg-gray-50 flex items-center justify-between cursor-pointer hover:bg-gray-100"
-                                            onClick={() => setIsPreprocessingCollapsed(!isPreprocessingCollapsed)}>
-                                            <div className="flex items-center gap-2">
-                                                <span className="text-sm">🔧</span>
-                                                <span className="font-semibold text-gray-700 text-sm">{tx("Preprocessing")}</span>
-                                                {(preprocessing.autoEnhance || preprocessing.useAdaptiveThreshold) && <span className="px-1.5 py-0.5 bg-ancient-purple text-white text-xs rounded">{tx("Active")}</span>}
-                                            </div>
-                                            <svg className={`w-4 h-4 transition-transform ${isPreprocessingCollapsed ? '' : 'rotate-180'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                                            </svg>
-                                        </div>
-                                        
-                                        {!isPreprocessingCollapsed && (
-                                            <div className="p-3 space-y-3 text-sm">
-                                                {renderAutoControls()}
-
-                                                {/* Rotation */}
-                                                <div>
-                                                    <div className="flex justify-between text-gray-600 mb-1"><span>{tx("🔄 Rotation")}</span><span>{preprocessing.rotation}°</span></div>
-                                                    <input type="range" name="rotation" min="-180" max="180" value={preprocessing.rotation}
-                                                        onChange={(e) => setPreprocessing(p => ({ ...p, rotation: parseInt(e.target.value) }))} className="w-full" />
-                                                </div>
-                                                
-                                                <details>
-                                                <summary className="cursor-pointer text-gray-600">{tx("Advanced")}</summary>
-                                                <div className="space-y-3 pt-3">
-                                                {preprocessing.autoEnhance && <p className="text-xs text-gray-500">{tx("Auto handles blur, color and threshold. Turn it off to set them yourself.")}</p>}
-                                                {!preprocessing.autoEnhance && (<>
-                                                {/* Blur */}
-                                                <div>
-                                                    <div className="flex justify-between text-gray-600 mb-1"><span>{tx("🌫️ Blur")}</span><span>{preprocessing.gaussianBlur}</span></div>
-                                                    <input type="range" name="gaussianBlur" min="0" max="15" step="2" value={preprocessing.gaussianBlur}
-                                                        onChange={(e) => setPreprocessing(p => ({ ...p, gaussianBlur: parseInt(e.target.value) }))} className="w-full" />
-                                                </div>
-                                                
-                                                {/* Color Isolation (decorrelation stretch) — for red-pigment field photos */}
-                                                <div className="p-2 bg-gray-50 rounded space-y-2">
-                                                    <div className="flex items-center justify-between">
-                                                        <span className="text-gray-700" title={tx("Isolate red pigment (ochre) from textured rock using a decorrelation stretch — for colour field photos")}>{tx("🎨 Color Isolation")}</span>
-                                                        <button onClick={() => setPreprocessing(p => ({ ...p, colorIsolation: !p.colorIsolation }))}
-                                                            className={`w-10 h-5 rounded-full ${preprocessing.colorIsolation ? 'bg-ancient-purple' : 'bg-gray-300'}`}>
-                                                            <div className={`w-4 h-4 bg-white rounded-full shadow transform ${preprocessing.colorIsolation ? 'translate-x-5' : 'translate-x-0.5'}`} />
-                                                        </button>
-                                                    </div>
-                                                    {preprocessing.colorIsolation && (
-                                                        <div>
-                                                            <div className="flex justify-between text-xs text-gray-500 mb-1"><span>{tx("Strength")}</span><span>{preprocessing.colorStrength}</span></div>
-                                                            <input type="range" name="colorStrength" min="0" max="100" value={preprocessing.colorStrength}
-                                                                onChange={(e) => setPreprocessing(p => ({ ...p, colorStrength: parseInt(e.target.value) }))} className="w-full" />
-                                                            <p className="text-xs text-gray-400 mt-0.5">{tx("Separates red glyphs from rock. Then add Morphology → Open to clean speckle (leave Adaptive off).")}</p>
-                                                        </div>
-                                                    )}
-                                                </div>
-                                                
-                                                {/* Adaptive Threshold */}
-                                                <div className="p-2 bg-gray-50 rounded space-y-2">
-                                                    <div className="flex items-center justify-between">
-                                                        <span className="text-gray-700">{tx("📊 Adaptive Threshold")}</span>
-                                                        <button onClick={() => setPreprocessing(p => ({ ...p, useAdaptiveThreshold: !p.useAdaptiveThreshold }))}
-                                                            className={`w-10 h-5 rounded-full ${preprocessing.useAdaptiveThreshold ? 'bg-ancient-purple' : 'bg-gray-300'}`}>
-                                                            <div className={`w-4 h-4 bg-white rounded-full shadow transform ${preprocessing.useAdaptiveThreshold ? 'translate-x-5' : 'translate-x-0.5'}`} />
-                                                        </button>
-                                                    </div>
-                                                    {preprocessing.useAdaptiveThreshold && (
-                                                        <>
-                                                            <div>
-                                                                <div className="flex justify-between text-xs text-gray-500 mb-1"><span>{tx("Block Size")}</span><span>{preprocessing.blockSize}</span></div>
-                                                                <input type="range" name="blockSize" min="3" max="51" step="2" value={preprocessing.blockSize}
-                                                                    onChange={(e) => setPreprocessing(p => ({ ...p, blockSize: parseInt(e.target.value) }))} className="w-full" />
-                                                            </div>
-                                                            <div>
-                                                                <div className="flex justify-between text-xs text-gray-500 mb-1"><span>{tx("Offset")}</span><span>{preprocessing.constantOffset}</span></div>
-                                                                <input type="range" name="constantOffset" min="-20" max="20" value={preprocessing.constantOffset}
-                                                                    onChange={(e) => setPreprocessing(p => ({ ...p, constantOffset: parseInt(e.target.value) }))} className="w-full" />
-                                                            </div>
-                                                        </>
-                                                    )}
-                                                </div>
-                                                
-                                                </>)}
-
-                                                {/* Morphology */}
-                                                <div>
-                                                    <span className="text-gray-600 block mb-1">{tx("🔲 Morphology")}</span>
-                                                    <select name="morphologyOperation" value={preprocessing.morphologyOperation}
-                                                        onChange={(e) => setPreprocessing(p => ({ ...p, morphologyOperation: e.target.value }))}
-                                                        className="w-full px-2 py-1 border border-gray-300 rounded text-sm">
-                                                        <option value="none">{tx("None")}</option>
-                                                        <option value="erode">{tx("Erode")}</option>
-                                                        <option value="dilate">{tx("Dilate")}</option>
-                                                        <option value="open">{tx("Open")}</option>
-                                                        <option value="close">{tx("Close")}</option>
-                                                    </select>
-                                                </div>
-                                                
-                                                {/* Invert */}
-                                                <div className="flex items-center justify-between">
-                                                    <span className="text-gray-700">{tx("◐ Invert")}</span>
-                                                    <button onClick={() => setPreprocessing(p => ({ ...p, invertColors: !p.invertColors }))}
-                                                        className={`w-10 h-5 rounded-full ${preprocessing.invertColors ? 'bg-ancient-purple' : 'bg-gray-300'}`}>
-                                                        <div className={`w-4 h-4 bg-white rounded-full shadow transform ${preprocessing.invertColors ? 'translate-x-5' : 'translate-x-0.5'}`} />
-                                                    </button>
-                                                </div>
-                                                
-                                                </div>
-                                                </details>
-
-                                                {/* Crop */}
-                                                <div className="pt-2 border-t border-gray-200">
-                                                    <div className="flex items-center justify-between">
-                                                        <span className="text-gray-700">{tx("✂️ Crop Image")}</span>
-                                                        <button onClick={() => {
-                                                            setCropMode(!cropMode);
-                                                            if (!cropMode) setEraserMode(false); // Disable eraser when enabling crop
-                                                        }}
-                                                            className={`w-10 h-5 rounded-full ${cropMode ? 'bg-stone' : 'bg-gray-300'}`}>
-                                                            <div className={`w-4 h-4 bg-white rounded-full shadow transform ${cropMode ? 'translate-x-5' : 'translate-x-0.5'}`} />
-                                                        </button>
-                                                    </div>
-                                                    {cropMode && (
-                                                        <div className="text-xs text-gray-500 mt-2">{tx("Click and drag on image to select crop area. Image will crop automatically when you release.")}</div>
-                                                    )}
-                                                </div>
-                                                
-                                                {/* Eraser Tool */}
-                                                <div className="pt-2 border-t border-gray-200">
-                                                    <div className="flex items-center justify-between mb-2">
-                                                        <span className="text-gray-700">{tx("🧹 Eraser")}</span>
-                                                        <button onClick={() => {
-                                                            setEraserMode(!eraserMode);
-                                                            if (!eraserMode) setCropMode(false); // Disable crop when enabling eraser
-                                                        }}
-                                                            className={`w-10 h-5 rounded-full ${eraserMode ? 'bg-ochre' : 'bg-gray-300'}`}>
-                                                            <div className={`w-4 h-4 bg-white rounded-full shadow transform ${eraserMode ? 'translate-x-5' : 'translate-x-0.5'}`} />
-                                                        </button>
-                                                    </div>
-                                                    {eraserMode && (
-                                                        <div className="space-y-2">
-                                                            <div>
-                                                                <div className="flex justify-between text-xs text-gray-500 mb-1">
-                                                                    <span>{tx("Brush Size")}</span><span>{eraserSize}{tx("px")}</span>
-                                                                </div>
-                                                                <input type="range" name="eraserSize" min="5" max="50" value={eraserSize}
-                                                                    onChange={(e) => setEraserSize(parseInt(e.target.value))} className="w-full" />
-                                                            </div>
-                                                            <div className="flex gap-2">
-                                                                <button onClick={cancelEraser}
-                                                                    className="flex-1 px-2 py-1 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded text-xs">{tx("Cancel")}</button>
-                                                                <button onClick={applyEraser}
-                                                                    className="flex-1 px-2 py-1 bg-patina hover:bg-[#5a7d6e] text-white rounded text-xs">{tx("Apply Eraser")}</button>
-                                                            </div>
-                                                            <p className="text-xs text-gray-400">{tx("Draw on image to erase unwanted marks")}</p>
-                                                        </div>
-                                                    )}
-                                                </div>
-                                                
-                                                {/* Revert — restores the original uploaded image (filters apply live, so no Apply needed) */}
-                                                {!eraserMode && (
-                                                <div className="pt-2">
-                                                    <button onClick={resetPreprocessing}
-                                                        className="w-full px-2 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-500 hover:text-gray-700 rounded text-sm border border-gray-200 flex items-center justify-center gap-1.5 transition-colors"
-                                                        title={tx("Restore the original uploaded image — undoes crop, erase, and filters")}>
-                                                        <span className="text-base leading-none">↺</span>{' '}{tx("Revert to original")}</button>
-                                                    {revertSnapshot && (
-                                                        <div className="mt-1.5 flex items-center justify-between gap-2 text-xs bg-amber-50 border border-amber-200 rounded px-2 py-1.5">
-                                                            <span className="text-amber-700">{tx("↺ Reverted to original")}</span>
-                                                            <button onClick={undoRevert} className="font-semibold text-ancient-purple hover:underline">{tx("Undo")}</button>
-                                                        </div>
-                                                    )}
-                                                </div>
-                                                )}
-                                                
-                                                {/* Confidence Filter */}
-                                                <div className="pt-3 border-t border-gray-200 mt-3">
-                                                    <div className="flex items-center justify-between mb-2">
-                                                        <span className="text-gray-700">{tx("🎯 Confidence Filter")}</span>
-                                                        <span className={`text-xs font-medium ${confidenceThreshold > 0 ? 'text-ancient-purple' : 'text-gray-400'}`}>
-                                                            {confidenceThreshold > 0 ? `≥${confidenceThreshold}%` : tx("Show All")}
-                                                        </span>
-                                                    </div>
-                                                    <input 
-                                                        type="range" name="confidenceThreshold" 
-                                                        min="0" 
-                                                        max="99" 
-                                                        value={confidenceThreshold}
-                                                        onChange={(e) => setConfidenceThreshold(parseInt(e.target.value))}
-                                                        className="w-full h-1.5 accent-ancient-purple"
-                                                    />
-                                                    <p className="text-xs text-gray-400 mt-1">{tx("Hide low-confidence detections")}</p>
-                                                </div>
-                                            </div>
-                                        )}
+                                    <div className="bg-white rounded-lg shadow p-3 space-y-3 text-sm">
+                                        <h3 className="font-bold text-gray-700 text-sm">{tx("🔧 Clean up")}</h3>
+                                        {renderAutoControls()}
+                                        {renderAdjustments()}
                                     </div>
                                 )}
                             </aside>
                             
                             {/* Center - Image (Independent Scroll) */}
-                            <div className={`${isLeftPanelHidden && isRightPanelHidden ? 'col-span-12' : isLeftPanelHidden || isRightPanelHidden ? 'col-span-9' : 'col-span-6'} overflow-hidden flex flex-col`}>
+                            <div className="flex-1 min-w-0 overflow-hidden flex flex-col">
                                 <div className="bg-white rounded-lg shadow p-3 flex-1 flex flex-col min-h-0">
                                     {/* Eraser mode indicator */}
                                     {eraserMode && (
@@ -5249,7 +4556,7 @@
                                     )}
                                     
                                     {displayImage ? (
-                                        <div ref={imageContainerRef} dir="ltr"
+                                        <div ref={isWide ? imageContainerRef : null} dir="ltr"
                                             className="relative flex-1 overflow-auto"
                                             style={{ cursor: (manualBoxMode || cropMode) ? 'crosshair' : 'default', userSelect: (manualBoxMode || cropMode || eraserMode) ? 'none' : undefined, WebkitUserSelect: (manualBoxMode || cropMode || eraserMode) ? 'none' : undefined }}
                                             onMouseDown={cropMode ? (e) => { e.preventDefault(); handleCropStart(e); } : (manualBoxMode ? (e) => { e.preventDefault(); handleManualBoxStart(e); } : undefined)}
@@ -5299,11 +4606,11 @@
                                             </div>
                                             
                                             {/* Zoomable content wrapper with padding for labels */}
-                                            <div className="flex items-center justify-center min-h-full" style={{ padding: canvasZoom > 1 ? `${(canvasZoom - 1) * 100}px` : '0' }}>
+                                            <div className="flex items-center justify-center min-h-[calc(100%-2.5rem)]" style={{ padding: canvasZoom > 1 ? `${(canvasZoom - 1) * 100}px` : '0' }}>
                                                 <div className="relative inline-block" style={{ transform: `scale(${canvasZoom})`, transformOrigin: 'center center', transition: 'transform 0.15s ease' }}>
                                                     {/* Regular image display (hidden when eraser active) */}
-                                                    <img ref={imageRef} src={displayImage} alt={tx("Inscription")} 
-                                                        className="max-w-full max-h-full object-contain block"
+                                                    <img ref={isWide ? imageRef : null} src={displayImage} alt={tx("Inscription")} 
+                                                        className="max-w-full max-h-[calc(100vh-215px)] object-contain block"
                                                         style={{ pointerEvents: eraserMode || manualBoxMode || cropMode ? 'none' : 'auto' }}
                                                     />
                                             
@@ -5495,7 +4802,7 @@
                             )}
                             
                             {/* Right Sidebar - Independent Scroll */}
-                            <aside className={`${isRightPanelHidden ? 'hidden' : isLeftPanelHidden ? 'col-span-3' : 'col-span-3'} flex flex-col gap-3 overflow-y-auto pl-1`}>
+                            <aside className={`${isRightPanelHidden ? 'hidden' : 'w-[clamp(17rem,27vw,28rem)] flex-shrink-0 flex'} flex-col gap-3 overflow-y-auto pl-1`}>
                                 {/* Hide panel button */}
                                 <button 
                                     onClick={() => setIsRightPanelHidden(true)}
@@ -5509,10 +4816,10 @@
                                 {/* Recognition Section - Collapsible */}
                                 <div className="bg-white rounded-lg shadow p-3">
                                     <div className="flex gap-2 items-center">
-                                        <button onClick={recognizeGlyphs} disabled={isProcessing || chartStatus !== 'loaded' || !displayImage}
+                                        <button onClick={startRecognition} disabled={isProcessing || chartStatus !== 'loaded' || !displayImage}
                                             className="flex-1 px-3 py-2.5 bg-patina text-white rounded-lg hover:bg-[#5a7d6e] text-sm font-medium disabled:bg-gray-300"
                                             title={chartStatus !== 'loaded' ? tx("Waiting for chart to load...") : ''}>
-                                            {isProcessing ? `⏳ ${processingStatus || 'Processing...'}` : chartStatus !== 'loaded' ? tx("⏳ Loading chart...") : t('recognizeGlyphs')}
+                                            {isProcessing ? `⏳ ${txMsg(processingStatus || 'Processing...')}` : chartStatus !== 'loaded' ? tx("⏳ Loading chart...") : t('recognizeGlyphs')}
                                         </button>
                                         <button 
                                             onClick={() => setIsToolsCollapsed(!isToolsCollapsed)}
@@ -5523,28 +4830,9 @@
                                         </button>
                                     </div>
                                     
-                                    {/* Expanded: Manual Box & Template Training */}
+                                    {/* Expanded: manual box and confidence filter */}
                                     {!isToolsCollapsed && (
-                                        <div className="mt-2 pt-2 border-t border-gray-100 space-y-2">
-                                            <button 
-                                                onClick={() => {
-                                                    setManualBoxMode(!manualBoxMode);
-                                                    if (eraserMode) setEraserMode(false);
-                                                }}
-                                                disabled={!displayImage}
-                                                className={`w-full px-3 py-1.5 rounded text-sm font-medium transition-colors ${
-                                                    manualBoxMode 
-                                                        ? 'bg-ochre text-white' 
-                                                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                                                } disabled:bg-gray-100 disabled:text-gray-400`}
-                                            >
-                                                {manualBoxMode ? tx("✋ Exit Manual Mode") : tx("➕ Add Manual Box")}
-                                            </button>
-                                            
-                                            {manualBoxMode && (
-                                                <div className="p-2 bg-ochre/10 rounded text-xs text-ochre">{tx("🖱️ Click and drag on image to draw a box")}</div>
-                                            )}
-                                        </div>
+                                        <div className="mt-2 pt-2 border-t border-gray-100">{renderDetectionTools()}</div>
                                     )}
                                 </div>
                                 
@@ -5707,7 +4995,7 @@
                                             )}
                                             
                                             <div className={`flex-1 overflow-y-auto pb-48 ${isLeftPanelHidden && viewMode !== 'reading' ? 'grid grid-cols-2 gap-2 auto-rows-max' : 'space-y-2'}`}>
-                                                {(() => {
+                                                {isWide && (() => {
                                                   const cards = (viewMode === 'reading' 
                                                     ? readingOrder.filter(i => !excludedDetections.has(i) && Math.round(recognitionResults[i]?.confidence * 100) >= confidenceThreshold)
                                                     : recognitionResults.map((_, i) => i).filter(i => Math.round(recognitionResults[i]?.confidence * 100) >= confidenceThreshold));
@@ -5784,41 +5072,50 @@
                             </aside>
                         </div>
                         
-                        {/* Mobile: Canvas Only View */}
-                        <div className="lg:hidden h-[calc(100vh-180px)] flex flex-col">
-                            <div className="bg-white rounded-lg shadow p-2 flex-1 flex flex-col min-h-0">
-                                {/* Mobile Recognize Button */}
-                                <div className="mb-2 flex gap-2">
-                                    <button onClick={recognizeGlyphs} disabled={isProcessing || chartStatus !== 'loaded' || !displayImage}
-                                        className="flex-1 px-3 py-2 bg-patina text-white rounded-lg text-sm font-medium disabled:bg-gray-300"
-                                        title={chartStatus !== 'loaded' ? tx("Waiting for chart to load...") : ''}>
-                                        {isProcessing ? `⏳ ${processingStatus || 'Processing...'}` : chartStatus !== 'loaded' ? tx("⏳ Chart...") : tx("🔍 Recognize")}
-                                    </button>
-                                    {recognitionResults.length > 0 && (
-                                        <button onClick={() => setMobilePanel('detections')}
-                                            className="px-3 py-2 bg-gray-100 rounded-lg text-sm font-medium">
-                                            📋 {recognitionResults.length}
-                                        </button>
-                                    )}
-                                </div>
-                                
-                                {displayImage ? (
-                                    <div ref={imageContainerRef} dir="ltr"
-                                        className="relative flex-1 flex items-center justify-center overflow-hidden"
+                        {/* Phone: one step at a time — Clean up > Recognize > Review. The image stays in
+                            view at the top while the step's controls scroll beneath it. */}
+                        <div ref={mobileStageRef} className="lg:hidden">
+                            {displayImage ? (() => {
+                                const count = recognitionResults.length;
+                                const drawing = cropMode || eraserMode || manualBoxMode;
+                                const recognizeDisabled = isProcessing || autoBusy || chartStatus !== 'loaded' || !opencvReady;
+                                const recognizeLabel = isProcessing ? `⏳ ${txMsg(processingStatus || 'Processing...')}`
+                                    : chartStatus !== 'loaded' ? tx("⏳ Loading chart...")
+                                    : !opencvReady ? tx("Getting ready…")
+                                    : count > 0 ? tx("🔍 Recognize again") : tx("🔍 Recognize");
+                                const steps = [['clean', tx("Clean up")], ['recognize', tx("Recognize")], ['review', tx("Review")]];
+                                return (<>
+                                <div className="sticky top-0 z-30 -mx-4 px-4 pt-2 pb-2 bg-gray-100">
+                                    <div className="flex gap-1.5 mb-2" role="group" aria-label={tx("Steps")}>
+                                        {steps.map(([id, label], i) => {
+                                            const active = mobileStep === id;
+                                            return (
+                                                <button key={id} onClick={() => { pickTool(null); goToStep(id); }}
+                                                    disabled={isProcessing || eraserMode || (id === 'review' && count === 0)}
+                                                    aria-current={active ? 'step' : undefined}
+                                                    className={`flex-1 min-w-0 px-1.5 py-2.5 rounded-lg text-sm font-medium flex items-center justify-center gap-1.5 ${active ? 'bg-ancient-purple text-white' : 'bg-white text-gray-700 disabled:text-gray-400'}`}>
+                                                    <span className={`w-5 h-5 flex-shrink-0 rounded-full text-xs font-bold flex items-center justify-center ${active ? 'bg-white/25' : 'bg-gray-200'}`}>{i + 1}</span>
+                                                    <span className="truncate">{label}</span>
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                    <div className={`bg-white rounded-lg shadow p-2 ${drawing ? 'h-[56vh]' : mobileStep === 'review' ? 'h-[36vh]' : 'h-[44vh]'}`}>
+                                    <div ref={isWide ? null : imageContainerRef} dir="ltr"
+                                        className="relative h-full flex items-center justify-center overflow-hidden"
                                         style={{ 
-                                            cursor: (manualBoxMode || cropMode) ? 'crosshair' : 'default',
                                             touchAction: (manualBoxMode || cropMode) ? 'none' : 'auto',
-                                            userSelect: (manualBoxMode || cropMode || eraserMode) ? 'none' : undefined,
-                                            WebkitUserSelect: (manualBoxMode || cropMode || eraserMode) ? 'none' : undefined
+                                            userSelect: drawing ? 'none' : undefined,
+                                            WebkitUserSelect: drawing ? 'none' : undefined
                                         }}
                                         onMouseDown={cropMode ? (e) => { e.preventDefault(); handleCropStart(e); } : (manualBoxMode ? (e) => { e.preventDefault(); handleManualBoxStart(e); } : undefined)}
                                         onMouseMove={cropMode ? handleCropMove : (manualBoxMode ? handleManualBoxMove : undefined)}
                                         onMouseUp={cropMode ? handleCropEnd : (manualBoxMode ? handleManualBoxEnd : undefined)}
-                                        onTouchStart={cropMode ? (e) => { e.preventDefault(); handleCropStart(e.touches[0]); } : (manualBoxMode ? (e) => { e.preventDefault(); handleManualBoxStart(e.touches[0]); } : undefined)}
-                                        onTouchMove={cropMode ? (e) => { e.preventDefault(); handleCropMove(e.touches[0]); } : (manualBoxMode ? (e) => { e.preventDefault(); handleManualBoxMove(e.touches[0]); } : undefined)}
+                                        onTouchStart={cropMode ? (e) => handleCropStart(e.touches[0]) : (manualBoxMode ? (e) => handleManualBoxStart(e.touches[0]) : undefined)}
+                                        onTouchMove={cropMode ? (e) => handleCropMove(e.touches[0]) : (manualBoxMode ? (e) => handleManualBoxMove(e.touches[0]) : undefined)}
                                         onTouchEnd={cropMode ? handleCropEnd : (manualBoxMode ? handleManualBoxEnd : undefined)}
                                     >
-                                        <img src={displayImage} alt={tx("Inscription")} className="max-w-full max-h-full object-contain" style={{ visibility: eraserMode ? 'hidden' : 'visible', pointerEvents: (eraserMode || manualBoxMode || cropMode) ? 'none' : 'auto' }} />
+                                        <img ref={isWide ? null : imageRef} src={displayImage} alt={tx("Inscription")} className="max-w-full max-h-full object-contain" style={{ visibility: eraserMode ? 'hidden' : 'visible', pointerEvents: drawing ? 'none' : 'auto' }} />
                                         
                                         {/* Eraser canvas for mobile - activeEraserCanvasRef will find whichever is visible */}
                                         {eraserMode && (() => {
@@ -5849,8 +5146,8 @@
                                                     <div 
                                                         className="absolute pointer-events-none"
                                                         style={{
-                                                            left: brushPreviewPos.x - eraserSize,
-                                                            top: brushPreviewPos.y - eraserSize,
+                                                            left: (activeEraserCanvasRef.current?.offsetLeft || 0) + brushPreviewPos.x - eraserSize,
+                                                            top: (activeEraserCanvasRef.current?.offsetTop || 0) + brushPreviewPos.y - eraserSize,
                                                             width: eraserSize * 2,
                                                             height: eraserSize * 2,
                                                             borderRadius: '50%',
@@ -5864,51 +5161,19 @@
                                             );
                                         })()}
                                         
-                                        {/* Manual Box Drawing Overlay - mobile */}
-                                        {manualBoxMode && drawingBox && (() => {
-                                            const container = imageContainerRef.current;
-                                            if (!container) return null;
-                                            
-                                            // Find the image element
-                                            const img = container.querySelector('img');
-                                            if (!img) return null;
-                                            
-                                            // Use offsetLeft/Top for actual image position within the centered container
-                                            const offsetX = img.offsetLeft || 0;
-                                            const offsetY = img.offsetTop || 0;
-                                            
-                                            const left = offsetX + Math.min(drawingBox.startX, drawingBox.currentX);
-                                            const top = offsetY + Math.min(drawingBox.startY, drawingBox.currentY);
-                                            const width = Math.abs(drawingBox.currentX - drawingBox.startX);
-                                            const height = Math.abs(drawingBox.currentY - drawingBox.startY);
-                                            
-                                            return (
-                                                <div 
-                                                    className="absolute border-2 border-dashed border-amber-500 bg-amber-500/20 pointer-events-none"
-                                                    style={{ left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` }}
-                                                />
-                                            );
-                                        })()}
-                                        
-                                        {/* Crop Selection Overlay - mobile */}
-                                        {cropMode && cropSelection && (() => {
+                                        {/* Crop / manual box being drawn */}
+                                        {(cropMode ? cropSelection : manualBoxMode ? drawingBox : null) && (() => {
+                                            const box = cropMode ? cropSelection : drawingBox;
                                             const img = imageRef.current;
                                             if (!img) return null;
-                                            
-                                            const imgRect = img.getBoundingClientRect();
-                                            const containerRect = imageContainerRef.current?.getBoundingClientRect();
-                                            if (!containerRect) return null;
-                                            
-                                            const left = Math.min(cropSelection.startX, cropSelection.currentX);
-                                            const top = Math.min(cropSelection.startY, cropSelection.currentY);
-                                            const width = Math.abs(cropSelection.currentX - cropSelection.startX);
-                                            const height = Math.abs(cropSelection.currentY - cropSelection.startY);
-                                            
                                             return (
-                                                <div 
-                                                    className="absolute border-2 border-dashed border-stone bg-stone/20 pointer-events-none"
-                                                    style={{ left, top, width, height }}
-                                                />
+                                                <div className={`absolute border-2 border-dashed pointer-events-none ${cropMode ? 'border-stone bg-stone/20' : 'border-amber-500 bg-amber-500/20'}`}
+                                                    style={{
+                                                        left: img.offsetLeft + Math.min(box.startX, box.currentX),
+                                                        top: img.offsetTop + Math.min(box.startY, box.currentY),
+                                                        width: Math.abs(box.currentX - box.startX),
+                                                        height: Math.abs(box.currentY - box.startY)
+                                                    }} />
                                             );
                                         })()}
                                         
@@ -5978,24 +5243,278 @@
                                             );
                                         })}
                                     </div>
-                                ) : (
-                                    <div className="flex-1 flex flex-col items-center justify-center text-gray-400 px-4 text-center">
-                                        <span className="text-5xl mb-3">📷</span>
-                                        <p className="mb-1">{tx("Tap \"Image\" to upload")}</p>
-                                        <p className="text-xs text-gray-400 mb-4">{tx("…or see how it works with a sample inscription")}</p>
-                                        <button
-                                            onClick={loadExampleInscription}
-                                            disabled={isImageLoading}
-                                            className="px-4 py-2 bg-rust text-white rounded-lg hover:bg-rust/80 text-sm font-medium shadow disabled:opacity-50 flex items-center gap-2"
-                                            title={tx("Load a sample Dhofari inscription and run recognition automatically")}
-                                        >
-                                            {isImageLoading ? tx("⏳ Loading…") : tx("✨ Try an example")}
-                                        </button>
+                                    </div>
+                                </div>
+
+                                {mobileStep === 'clean' && (
+                                    <div className="bg-white rounded-lg shadow p-3 space-y-3">
+                                        {renderAutoControls()}
+                                        {!eraserMode && (
+                                            <button onClick={startRecognition} disabled={recognizeDisabled}
+                                                className={`w-full px-3 py-2.5 rounded-lg text-sm font-semibold border ${preprocessing.autoEnhance && !autoBusy ? 'bg-ancient-purple text-white border-ancient-purple' : 'bg-white text-ancient-purple border-ancient-purple/40'} disabled:opacity-50`}>
+                                                {recognizeLabel}
+                                            </button>
+                                        )}
+                                        {renderAdjustments()}
+                                        <div className="border-t border-gray-200 pt-3 flex items-stretch gap-2 text-sm font-medium">
+                                            {originalImage && (
+                                                <button onClick={() => setShowSourceLightbox(true)} title={tx("View the original color source image")} aria-label={tx("View the original color source image")}
+                                                    className="flex-shrink-0 rounded-lg border border-gray-200 overflow-hidden">
+                                                    <img src={originalImage} alt="" className="w-10 h-10 object-cover" />
+                                                </button>
+                                            )}
+                                            <button onClick={() => fileInputRef.current?.click()} disabled={isImageLoading}
+                                                className="flex-1 px-2 py-2 bg-gray-100 text-gray-700 rounded-lg disabled:opacity-50">
+                                                {isImageLoading ? t('loadingEllipsis') : '🔄 ' + t('changeImage')}</button>
+                                            <button onClick={startNewInscription} title={tx("Start new inscription (clears all data)")}
+                                                className="px-3 py-2 bg-gray-100 text-gray-700 rounded-lg">🆕 {t('newInscription')}</button>
+                                            <button onClick={() => document.getElementById('hkiFileInput')?.click()} title={tx("Open a saved inscription (.hki file)")}
+                                                className="px-3 py-2 bg-gray-100 text-gray-700 rounded-lg">📂 {t('open')}</button>
+                                        </div>
                                     </div>
                                 )}
-                            </div>
+
+                                {mobileStep === 'recognize' && (
+                                    <div className="bg-white rounded-lg shadow p-3 space-y-2">
+                                        <button onClick={startRecognition} disabled={recognizeDisabled}
+                                            className="w-full px-3 py-3 bg-patina text-white rounded-lg text-sm font-semibold disabled:bg-gray-400">
+                                            {recognizeLabel}
+                                        </button>
+                                        <p className="text-xs text-gray-500">{tx("Finds each glyph in the image above and suggests its name.")}</p>
+                                    </div>
+                                )}
+
+                                {!isWide && mobileStep === 'review' && count > 0 && (
+                                    <div className="bg-white rounded-lg shadow p-3 space-y-2">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <h3 className="font-bold text-gray-700 text-sm">
+                                                🔍 {recognitionResults.filter(r => Math.round(r.confidence * 100) >= confidenceThreshold).length}{confidenceThreshold > 0 ? `/${count}` : ''} {tx("Detections")}</h3>
+                                            <button onClick={() => finishRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })}
+                                                className="px-3 py-1.5 bg-gray-100 text-ancient-purple rounded-lg text-sm font-medium">{tx("Notes and save ↓")}</button>
+                                        </div>
+                            {/* Multi-selection actions */}
+                            {selectedRegions.size > 0 && (
+                                <div className="bg-ochre/10 rounded p-2 border border-ochre/30">
+                                    <div className="text-xs text-gray-600 mb-1.5 font-medium">
+                                        {selectedRegions.size}{' '}{tx("selected")}</div>
+                                    <div className="flex gap-1 flex-wrap">
+                                        {selectedRegions.size === 2 && (
+                                            <button onClick={mergeSelectedDetections}
+                                                className="px-2 py-1 bg-ochre text-white rounded text-xs">{tx("🔗 Merge")}</button>
+                                        )}
+                                        <button
+                                            onClick={async () => {
+                                                const indices = Array.from(selectedRegions);
+                                                const glyphIds = new Set(indices.map(i => recognitionResults[i]?.glyph?.id));
+                                                if (glyphIds.size > 1) {
+                                                    showToast('Selected detections are for different glyphs.');
+                                                    return;
+                                                }
+                                                if (await uiConfirm(`Save ${indices.length} as VARIANTS?`, { confirmLabel: 'Save' })) {
+                                                    indices.forEach(idx => saveAsTemplate(idx, 'variant'));
+                                                    setSelectedRegions(new Set());
+                                                }
+                                            }}
+                                            className="px-2 py-1 bg-patina text-white rounded text-xs"
+                                        >{tx("⭐ Variants")}</button>
+                                        <button
+                                            onClick={async () => {
+                                                const indices = Array.from(selectedRegions);
+                                                const glyphIds = new Set(indices.map(i => recognitionResults[i]?.glyph?.id));
+                                                if (glyphIds.size > 1) {
+                                                    showToast('Selected detections are for different glyphs.');
+                                                    return;
+                                                }
+                                                if (await uiConfirm(`Save ${indices.length} as EXAMPLES?`, { confirmLabel: 'Save' })) {
+                                                    indices.forEach(idx => saveAsTemplate(idx, 'example'));
+                                                    setSelectedRegions(new Set());
+                                                }
+                                            }}
+                                            className="px-2 py-1 bg-ochre text-white rounded text-xs"
+                                        >{tx("📚 Examples")}</button>
+                                        <button
+                                            onClick={() => deleteDetections(Array.from(selectedRegions))}
+                                            className="px-2 py-1 bg-rust text-white rounded text-xs hover:opacity-90"
+                                            title={tx("Delete selected detections")}
+                                        >{tx("🗑 Delete")}</button>
+                                        <button onClick={() => setSelectedRegions(new Set())}
+                                            className="ml-auto px-2 py-1 bg-gray-200 text-gray-700 rounded text-xs">{tx("Clear")}</button>
+                                    </div>
+                                </div>
+                            )}
+                            
+                            {/* Top controls - Arabic toggle and Clear all */}
+                            {recognitionResults.length > 0 && (
+                                <>
+                                    <div className="flex gap-2">
+                                        <div className="flex-1 flex rounded overflow-hidden border border-gray-300 text-sm font-medium">
+                                            <button onClick={() => setShowArabicLabels(false)}
+                                                className={`flex-1 px-3 py-2 ${!showArabicLabels ? 'bg-ancient-purple text-white' : 'bg-gray-100 text-gray-600'}`}
+                                                title={tx("Show Latin transliteration")}>{tx("ABC")}</button>
+                                            <button onClick={() => setShowArabicLabels(true)}
+                                                className={`flex-1 px-3 py-2 border-l border-gray-300 ${showArabicLabels ? 'bg-ancient-purple text-white' : 'bg-gray-100 text-gray-600'}`}
+                                                title={tx("Show Arabic script")}>عربي</button>
+                                        </div>
+                                        <button onClick={() => { if (manualBoxMode) pickTool(null); setIsToolsCollapsed(!isToolsCollapsed); }} aria-expanded={!isToolsCollapsed}
+                                                className="px-3 py-2 bg-gray-100 text-gray-600 rounded text-sm" title={isToolsCollapsed ? tx("Show tools") : tx("Hide tools")} aria-label={isToolsCollapsed ? tx("Show tools") : tx("Hide tools")}>{isToolsCollapsed ? '▼' : '▲'}</button>
+                                            <button onClick={clearAllDetections}
+                                            className="px-3 py-2 bg-red-100 text-red-600 rounded text-sm hover:bg-red-200" title={tx("Clear all detections")}>{tx("🗑 Clear")}</button>
+                                    </div>
+                                    
+                                    {!isToolsCollapsed && renderDetectionTools()}
+                                </>
+                            )}
+                            
+                            {/* Detection/Reading toggle + compact bulk "⋯ All" (opens every card's More menu) */}
+                            {recognitionResults.length > 0 && (
+                                <div className="flex gap-1 items-stretch">
+                                    <div className="flex-1 flex gap-1 bg-gray-100 p-1 rounded">
+                                        <button onClick={() => setViewMode('detection')}
+                                            className={`flex-1 px-2 py-1 rounded text-xs ${viewMode === 'detection' ? 'bg-ancient-purple text-white' : ''}`}>{t('viewDetection')}</button>
+                                        <button onClick={() => setViewMode('reading')}
+                                            className={`flex-1 px-2 py-1 rounded text-xs ${viewMode === 'reading' ? 'bg-ancient-purple text-white' : ''}`}>{t('viewReading')}</button>
+                                    </div>
+                                    <button onClick={toggleShowAllMore}
+                                        className={`px-2.5 rounded text-xs font-medium whitespace-nowrap ${allMoreOpen ? 'bg-ancient-purple text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
+                                        title={allMoreOpen ? t('hideAllOpts') : t('showAllOpts')}
+                                        aria-pressed={allMoreOpen}>
+                                        {t('optsAll')}
+                                    </button>
+                                </div>
+                            )}
+
+                            {/* Reading mode sort controls - mobile */}
+                            {viewMode === 'reading' && recognitionResults.length > 0 && (
+                                <div className="flex gap-1 flex-wrap">
+                                    <select name="readingDirection" 
+                                        value={readingDirection}
+                                        onChange={(e) => setReadingDirection(e.target.value)}
+                                        className="text-xs px-2 py-1 rounded border border-gray-300 bg-white flex-1"
+                                    >
+                                        <option value="rtl">{tx("← RTL")}</option>
+                                        <option value="ltr">{tx("→ LTR")}</option>
+                                        <option value="ttb-rtl">{tx("↓ TTB-RTL")}</option>
+                                        <option value="ttb-ltr">{tx("↓ TTB-LTR")}</option>
+                                        <option value="boustrophedon">{tx("↔ Boustrophedon")}</option>
+                                    </select>
+                                    <button 
+                                        onClick={() => {
+                                            if (typeof ReadingOrder !== 'undefined' && ReadingOrder.generateOrder) {
+                                                pushUndo('readingOrder', [...readingOrder]);
+                                                const newOrder = ReadingOrder.generateOrder(recognitionResults, readingDirection);
+                                                setReadingOrder(newOrder);
+                                            }
+                                        }}
+                                        className="px-2 py-1 bg-ancient-purple text-white rounded text-xs"
+                                    >{tx("🔄 Sort")}</button>
+                                    <button 
+                                        onClick={() => {
+                                            pushUndo('readingOrder', [...readingOrder]);
+                                            setReadingOrder([...readingOrder].reverse());
+                                        }}
+                                        className="px-2 py-1 bg-gray-200 text-gray-700 rounded text-xs"
+                                    >
+                                        ⇅
+                                    </button>
+                                </div>
+                            )}
+                            
+                            {/* Detection cards - enhanced for mobile */}
+                            {recognitionResults.length === 0 ? (
+                                <div className="text-center text-gray-400 py-8" dir={isRTL ? 'rtl' : 'ltr'}>
+                                    <span className="text-3xl">🔍</span>
+                                    <p className="text-sm mt-2">{t('runRecognition')}</p>
+                                </div>
+                            ) : (
+                                <div className="space-y-2">
+                                    {(() => {
+                                      const cards = (viewMode === 'reading' 
+                                        ? readingOrder.filter(i => !excludedDetections.has(i) && Math.round(recognitionResults[i]?.confidence * 100) >= confidenceThreshold)
+                                        : recognitionResults.map((_, i) => i).filter(i => Math.round(recognitionResults[i]?.confidence * 100) >= confidenceThreshold));
+                                      return cards.map((idx, displayIdx) => {
+                                        const result = recognitionResults[idx];
+                                        if (!result || displayIdx < 0) return null;
+                                        return (
+                                            <DetectionCard
+                                                key={`m-card-${idx}-${result.position.x}-${result.position.y}`}
+                                                result={result}
+                                                idx={idx}
+                                                displayIdx={displayIdx}
+                                                totalCards={cards.length}
+                                                isOverlapping={overlappingDetections.has(idx) && !dismissedOverlaps.has(idx)} onDismissOverlap={dismissOverlap}
+                                                t={t}
+                                                isRTL={isRTL}
+                                                viewMode={viewMode}
+                                                showArabicLabels={showArabicLabels}
+                                                isMobile={true}
+                                                validations={validations}
+                                                selectedRegions={selectedRegions}
+                                                expandedCards={expandedCards}
+                                                excludedDetections={excludedDetections}
+                                                wordBoundaries={wordBoundaries}
+                                                columnBreaks={columnBreaks}
+                                                lineBreaks={lineBreaks}
+                                                glyphThumbnails={glyphThumbnails}
+                                                setSelectedRegions={setSelectedRegions}
+                                                lastSelectedIdx={lastSelectedIdx}
+                                                setLastSelectedIdx={setLastSelectedIdx} flashBox={flashBox} flashCardIdx={flashCardIdx}
+                                                isMoreOpen={openMoreCards.has(idx)}
+                                                onToggleMore={() => toggleMoreCard(idx)}
+                                                onCloseMore={() => closeMoreCard(idx)}
+                                                breaksMenuCardIdx={breaksMenuCardIdx}
+                                                setBreaksMenuCardIdx={setBreaksMenuCardIdx}
+                                                historyCardIdx={historyCardIdx}
+                                                setHistoryCardIdx={setHistoryCardIdx}
+                                                noteCardIdx={noteCardIdx}
+                                                setNoteCardIdx={setNoteCardIdx}
+                                                setDetectionNote={setDetectionNote}
+                                                onMoveCard={(from, to) => { pushUndo('readingOrder', [...readingOrder]); setReadingOrder(prev => { const n = [...prev]; const [m] = n.splice(from, 1); n.splice(to, 0, m); return n; }); }}
+                                                validateDetection={validateDetection}
+                                                setValidations={setValidations}
+                                                toggleExcludeDetection={toggleExcludeDetection}
+                                                toggleCardExpansion={toggleCardExpansion}
+                                                deleteDetection={deleteDetection}
+                                                changeGlyphAssignment={changeGlyphAssignment}
+                                                toggleWordBoundary={toggleWordBoundary}
+                                                toggleColumnBreak={toggleColumnBreak}
+                                                toggleLineBreak={toggleLineBreak}
+                                                openRegionEditor={openRegionEditor}
+                                                openChartSelector={openChartSelector}
+                                                shrinkBox={shrinkBox}
+                                                expandBox={expandBox}
+                                                setRegionEditorIdx={setRegionEditorIdx}
+                                                openGlyphSelector={(detectionIdx) => { setShowGlyphSelector({ mode: 'relabel', detectionIndex: detectionIdx }); setGlyphSelectorSearch(''); }}
+                                                addToChart={(detectionIdx) => { setSelectedRegions(new Set([detectionIdx])); setShowChartManager(true); setTemplateTrainingMode(true); }}
+                                                archiveUserEmail={archiveUserEmail}
+                                                changeLog={changeLog}
+                                            />
+                                        );
+                                      });
+                                    })()}
+                                </div>
+                            )}
+
+                                    </div>
+                                )}
+                                </>);
+                            })() : (
+                                <div className="bg-white rounded-lg shadow px-4 py-12 flex flex-col items-center text-center">
+                                    <span className="text-5xl mb-3">📷</span>
+                                    <p className="text-gray-700 font-semibold mb-1">{t('startWithInscription')}</p>
+                                    <p className="text-sm text-gray-500 mb-4">{t('startBlurb')}</p>
+                                    <div className="w-full max-w-xs space-y-2 text-sm font-semibold">
+                                        <button onClick={() => fileInputRef.current?.click()} disabled={isImageLoading}
+                                            className="w-full px-4 py-2.5 bg-ancient-purple text-white rounded-lg disabled:opacity-50">{isImageLoading ? t('loadingEllipsis') : t('uploadAnImage')}</button>
+                                        <button onClick={loadExampleInscription} disabled={isImageLoading} title={t('tryExampleTitle')}
+                                            className="w-full px-4 py-2.5 bg-rust text-white rounded-lg disabled:opacity-50">{t('tryExample')}</button>
+                                        <button onClick={() => document.getElementById('hkiFileInput')?.click()}
+                                            className="w-full px-4 py-2.5 bg-gray-100 text-gray-700 rounded-lg" title={tx("Open a saved inscription (.hki file)")}>📂 {t('open')}</button>
+                                    </div>
+                                </div>
+                            )}
                         </div>
                         
+                        <div ref={finishRef} />
                         {/* ===== TRANSCRIPTION DISPLAY ===== */}
                         {viewMode === 'reading' && recognitionResults.length > 0 && (
                             <div className="mt-6 border border-gray-200 rounded-lg overflow-hidden">
