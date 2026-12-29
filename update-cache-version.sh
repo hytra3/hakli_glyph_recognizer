@@ -1,8 +1,12 @@
 #!/bin/bash
 # Cache Version Updater
 # Usage: ./update-cache-version.sh v260728a
-# Stamps the SAME version into BOTH index.html (APP_VERSION + ?v= tags)
-# AND sw.js (CACHE_VERSION), so the two can never drift apart again.
+# Stamps the SAME version into src/app.jsx (APP_VERSION), index.html (?v= tags)
+# AND sw.js (CACHE_VERSION), so they can never drift apart again, then compiles
+# src/ into dist/, which is what the site loads. Needs Node (npm).
+
+set -e
+cd "$(dirname "$0")"
 
 if [ -z "$1" ]; then
     echo "Usage: ./update-cache-version.sh <new_version>"
@@ -17,17 +21,15 @@ NEW_VERSION=${NEW_VERSION#v}
 
 echo "Updating version to: v$NEW_VERSION"
 
-# --- index.html ---------------------------------------------------------
+# --- src/app.jsx --------------------------------------------------------
 # APP_VERSION constant
-sed -i "s/const APP_VERSION = 'v[0-9a-z]*'/const APP_VERSION = 'v$NEW_VERSION'/" index.html
+sed -i "s/const APP_VERSION = 'v[0-9a-z]*'/const APP_VERSION = 'v$NEW_VERSION'/" src/app.jsx
+echo "  src/app.jsx -> APP_VERSION v$NEW_VERSION"
 
-# Cache-busting comment (if present)
-sed -i "s/Current version: v[0-9a-z]*/Current version: v$NEW_VERSION/" index.html
-
-# Any ?v= query tags on .jsx and .js script src attributes
-sed -i "s/\.jsx?v=[0-9a-z]*/\.jsx?v=$NEW_VERSION/g" index.html
-sed -i "s/\.js?v=[0-9a-z]*/\.js?v=$NEW_VERSION/g" index.html
-echo "  index.html  -> APP_VERSION v$NEW_VERSION"
+# --- index.html ---------------------------------------------------------
+# The ?v= tags on the compiled files in dist/
+sed -i "s/\(dist\/app\.[a-z]*\)?v=[0-9a-z]*/\1?v=$NEW_VERSION/g" index.html
+echo "  index.html  -> dist/ files ?v=$NEW_VERSION"
 
 # --- sw.js --------------------------------------------------------------
 # CACHE_VERSION constant (this is the line that used to be forgotten)
@@ -37,6 +39,10 @@ sed -i "s/const CACHE_VERSION = 'v[0-9a-z]*'/const CACHE_VERSION = 'v$NEW_VERSIO
 sed -i "s|// Version [0-9a-z]*|// Version $NEW_VERSION|" sw.js
 echo "  sw.js       -> CACHE_VERSION v$NEW_VERSION"
 
+# --- dist/ --------------------------------------------------------------
+[ -d tools/build/node_modules/esbuild ] || npm ci --prefix tools/build --no-audit --no-fund
+node tools/build/build.js
+
 echo ""
-echo "Both files stamped v$NEW_VERSION. Now:"
-echo "  git add index.html sw.js && git commit -m \"v$NEW_VERSION\" && git push"
+echo "Stamped and compiled v$NEW_VERSION. Now:"
+echo "  git add src index.html sw.js dist && git commit -m \"v$NEW_VERSION\" && git push"
