@@ -206,53 +206,53 @@
     </div>
 
     <!-- Core modules (must load first) -->
-    <script src="src/core/config.js"></script>
-    <script src="src/core/i18n.js?v=261229d"></script>
-    <script src="src/utils/helpers.js"></script>
+    <script src="src/core/config.js?v=261229e"></script>
+    <script src="src/core/i18n.js?v=261229e"></script>
+    <script src="src/utils/helpers.js?v=261229e"></script>
     
     <!-- Storage modules -->
-    <script src="src/storage/hki.js"></script>
-    <script src="src/storage/cache.js"></script>
-    <script src="src/storage/corrections.js"></script>
-    <script src="src/storage/change-tracker.js"></script>
+    <script src="src/storage/hki.js?v=261229e"></script>
+    <script src="src/storage/cache.js?v=261229e"></script>
+    <script src="src/storage/corrections.js?v=261229e"></script>
+    <script src="src/storage/change-tracker.js?v=261229e"></script>
     <!-- Firebase Authentication (loads the Firebase SDK itself at runtime). Must precede archive-sync. -->
-    <script src="src/auth/firebase-auth.js?v=261229d"></script>
-    <script src="src/storage/archive-sync.js?v=261229d"></script>
-    <script src="src/storage/access-control.js"></script>
-    <script src="src/storage/sync-manager.js"></script>
-    <script src="src/storage/local-autosave.js?v=261229d"></script>
+    <script src="src/auth/firebase-auth.js?v=261229e"></script>
+    <script src="src/storage/archive-sync.js?v=261229e"></script>
+    <script src="src/storage/access-control.js?v=261229e"></script>
+    <script src="src/storage/sync-manager.js?v=261229e"></script>
+    <script src="src/storage/local-autosave.js?v=261229e"></script>
     
     <!-- ============================================ -->
     <!-- CACHE-BUSTING: When updating, change v=XXXXXX in ALL script tags below to match APP_VERSION -->
-    <!-- Current version: v261229d --> 
+    <!-- Current version: v261229e --> 
     <!-- ============================================ -->
     
     <!-- Recognition modules -->
-    <script src="src/recognition/enhance.js"></script>
-    <script src="src/recognition/preprocessing.js"></script>
-    <script src="src/recognition/isolation.js"></script>
-    <script src="src/recognition/matching.js"></script>
-    <script src="src/recognition/nms.js"></script>
-    <script src="src/recognition/validation.js"></script>
-    <script src="src/recognition/template-learning.js"></script>
+    <script src="src/recognition/enhance.js?v=261229e"></script>
+    <script src="src/recognition/preprocessing.js?v=261229e"></script>
+    <script src="src/recognition/isolation.js?v=261229e"></script>
+    <script src="src/recognition/matching.js?v=261229e"></script>
+    <script src="src/recognition/nms.js?v=261229e"></script>
+    <script src="src/recognition/validation.js?v=261229e"></script>
+    <script src="src/recognition/template-learning.js?v=261229e"></script>
     
     <!-- Reading modules -->
-    <script src="src/reading/reading.js"></script>
-    <script src="src/reading/transcription.js"></script>
-    <script src="src/reading/dhofari-unicode.js"></script>
+    <script src="src/reading/reading.js?v=261229e"></script>
+    <script src="src/reading/transcription.js?v=261229e"></script>
+    <script src="src/reading/dhofari-unicode.js?v=261229e"></script>
     
     <!-- UI Components (loaded as Babel) -->
-    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261229d"></script>
-    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261229d"></script>
-    <script type="text/babel" src="src/components/common/FloatingTextOverlay.jsx?v=261229d"></script>
-    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261229d"></script>
-    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261229d"></script>
-    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261229d"></script>
-    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261229d"></script>
+    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261229e"></script>
+    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261229e"></script>
+    <script type="text/babel" src="src/components/common/FloatingTextOverlay.jsx?v=261229e"></script>
+    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261229e"></script>
+    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261229e"></script>
+    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261229e"></script>
+    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261229e"></script>
 
     <!-- Main Application -->
     <script type="text/babel">
-        const APP_VERSION = 'v261229d';
+        const APP_VERSION = 'v261229e';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
