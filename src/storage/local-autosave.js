@@ -10,6 +10,8 @@ const LocalAutoSave = (() => {
     const STORE_NAME = 'autosave';
     const AUTOSAVE_KEY = 'current_work';
     const BACKUP_PREFIX = 'backup_';
+    const RESUME_PREFIX = 'resume_';      // one-shot copies carried across an update reload
+    const RESUME_MAX_AGE_MS = 24 * 60 * 60 * 1000;
     const MAX_BACKUPS = 5;
     const SAVE_DEBOUNCE_MS = 30000; // Save 30 seconds after last change
     
@@ -248,6 +250,11 @@ const LocalAutoSave = (() => {
      * Clear autosaved work (after successful cloud save)
      */
     const clearAutosave = async () => {
+        // A save still waiting to run would write the cleared work straight back
+        if (saveTimeout) {
+            clearTimeout(saveTimeout);
+            saveTimeout = null;
+        }
         try {
             await deleteFromDb(AUTOSAVE_KEY);
             lastSaveTime = null;
@@ -256,6 +263,38 @@ const LocalAutoSave = (() => {
             console.warn('LocalAutoSave: Clear failed', err);
         }
     };
+    
+    /**
+     * Keep the current work for the reload that follows an app update.
+     * Each window gets its own key, so two open windows can't swap work.
+     * Returns the key to pass to loadResume() after the reload.
+     */
+    const saveForResume = async (data) => {
+        const now = Date.now();
+        const key = `${RESUME_PREFIX}${now}_${Math.random().toString(36).slice(2, 8)}`;
+        await saveToDb(key, data);
+        try {
+            // Drop copies whose window never came back for them
+            for (const k of await getAllKeys()) {
+                if (k.startsWith(RESUME_PREFIX) && now - parseInt(k.slice(RESUME_PREFIX.length), 10) > RESUME_MAX_AGE_MS) {
+                    await deleteFromDb(k);
+                }
+            }
+        } catch (err) {
+            console.warn('LocalAutoSave: Resume cleanup failed', err);
+        }
+        return key;
+    };
+    
+    /**
+     * Load the work kept by saveForResume (null if it is gone)
+     */
+    const loadResume = async (key) => {
+        const record = await loadFromDb(key);
+        return record ? { data: record.data, timestamp: record.timestamp } : null;
+    };
+    
+    const clearResume = (key) => deleteFromDb(key);
     
     /**
      * Get last save time
@@ -294,6 +333,9 @@ const LocalAutoSave = (() => {
         loadLastWork,
         hasSavedWork,
         clearAutosave,
+        saveForResume,
+        loadResume,
+        clearResume,
         getLastSaveTime,
         getTimeSinceLastSave,
         onSave

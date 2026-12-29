@@ -11,10 +11,20 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     
     <!-- Favicons (optimized square icons; the 1.1MB favicon.svg / 730KB favicon.png are no longer used as app icons) -->
-    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-    <link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
-    <link rel="icon" href="favicon.ico" sizes="any">
-    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
+    <link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png?v=2">
+    <link rel="icon" href="favicon.ico?v=2" sizes="any">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+
+    <!-- Link preview (WhatsApp, Facebook, X...) -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Hakli Glyph Recognizer">
+    <meta property="og:description" content="Ancient South Arabian script recognition tool">
+    <meta property="og:url" content="https://hudhud.dev/">
+    <meta property="og:image" content="https://hudhud.dev/og-image.jpg">
+    <meta property="og:image:width" content="800">
+    <meta property="og:image:height" content="800">
+    <meta name="twitter:card" content="summary">
     
     <!-- React & Babel -->
     <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
@@ -197,7 +207,7 @@
 
     <!-- Core modules (must load first) -->
     <script src="src/core/config.js"></script>
-    <script src="src/core/i18n.js?v=261216d"></script>
+    <script src="src/core/i18n.js?v=261229b"></script>
     <script src="src/utils/helpers.js"></script>
     
     <!-- Storage modules -->
@@ -206,15 +216,15 @@
     <script src="src/storage/corrections.js"></script>
     <script src="src/storage/change-tracker.js"></script>
     <!-- Firebase Authentication (loads the Firebase SDK itself at runtime). Must precede archive-sync. -->
-    <script src="src/auth/firebase-auth.js?v=261216d"></script>
-    <script src="src/storage/archive-sync.js?v=261216d"></script>
+    <script src="src/auth/firebase-auth.js?v=261229b"></script>
+    <script src="src/storage/archive-sync.js?v=261229b"></script>
     <script src="src/storage/access-control.js"></script>
     <script src="src/storage/sync-manager.js"></script>
-    <script src="src/storage/local-autosave.js"></script>
+    <script src="src/storage/local-autosave.js?v=261229b"></script>
     
     <!-- ============================================ -->
     <!-- CACHE-BUSTING: When updating, change v=XXXXXX in ALL script tags below to match APP_VERSION -->
-    <!-- Current version: v261216d --> 
+    <!-- Current version: v261229b --> 
     <!-- ============================================ -->
     
     <!-- Recognition modules -->
@@ -231,17 +241,17 @@
     <script src="src/reading/dhofari-unicode.js"></script>
     
     <!-- UI Components (loaded as Babel) -->
-    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261216d"></script>
-    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261216d"></script>
-    <script type="text/babel" src="src/components/common/FloatingTextOverlay.jsx?v=261216d"></script>
-    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261216d"></script>
-    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261216d"></script>
-    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261216d"></script>
-    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261216d"></script>
+    <script type="text/babel" src="src/components/common/CommonComponents.jsx?v=261229b"></script>
+    <script type="text/babel" src="src/components/common/DetectionCard.jsx?v=261229b"></script>
+    <script type="text/babel" src="src/components/common/FloatingTextOverlay.jsx?v=261229b"></script>
+    <script type="text/babel" src="src/components/panels/InscriptionPanel.jsx?v=261229b"></script>
+    <script type="text/babel" src="src/components/panels/ExportPanel.jsx?v=261229b"></script>
+    <script type="text/babel" src="src/components/common/AccessControlUI.jsx?v=261229b"></script>
+    <script type="text/babel" src="src/components/modals/CollaboratorManager.jsx?v=261229b"></script>
 
     <!-- Main Application -->
     <script type="text/babel">
-        const APP_VERSION = 'v261216d';
+        const APP_VERSION = 'v261229b';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
@@ -929,6 +939,8 @@
             }, []);
 
             // ========== LOCAL AUTO-SAVE SETUP ==========
+            const restoreDeclinedRef = useRef(false); // "Not now" was tapped in this window
+            const reloadSafeRef = useRef(false);      // work is saved for an update reload; don't warn on leaving
             useEffect(() => {
                 if (typeof LocalAutoSave !== 'undefined') {
                     // Set up callback to update UI when save completes
@@ -940,6 +952,39 @@
                     
                     // Check for saved work on page load
                     const checkSavedWork = async () => {
+                        const applySaved = (saved) => {
+                            applyHkiToState(saved.data);
+                            setLocalSaveTime(new Date(saved.timestamp));
+                            console.log('✅ Restored saved work');
+                            
+                            // Force box recalculation after image settles
+                            // Multiple delays to catch different settling times
+                            [100, 300, 600, 1000].forEach(delay => {
+                                setTimeout(() => setBoxLayoutKey(k => k + 1), delay);
+                            });
+                        };
+                        
+                        // This load is the reload after an app update: carry on where
+                        // the user was instead of asking the same question again.
+                        try {
+                            const resume = sessionStorage.getItem('hgr_update_resume');
+                            sessionStorage.removeItem('hgr_update_resume');
+                            if (resume === 'declined') {
+                                restoreDeclinedRef.current = true;
+                                return;
+                            }
+                            if (resume) {
+                                const kept = await LocalAutoSave.loadResume(resume);
+                                if (kept) {
+                                    applySaved(kept);
+                                    LocalAutoSave.clearResume(resume).catch(() => {});
+                                    return;
+                                }
+                            }
+                        } catch (err) {
+                            console.warn('Could not resume after update:', err);
+                        }
+                        
                         try {
                             const saved = await LocalAutoSave.loadLastWork();
                             if (saved && saved.data && saved.data.recognitionResults && saved.data.recognitionResults.length > 0) {
@@ -949,24 +994,16 @@
                                 
                                 const restore = await uiConfirm(
                                     `📂 Found unsaved work from ${timeStr} ago.\n\n` +
-                                    `Title: ${saved.data.title || 'Untitled'}\n` +
+                                    `Title: ${saved.data.inscriptionTitle || saved.data.title || 'Untitled'}\n` +
                                     `Glyphs: ${saved.data.recognitionResults.length}\n\n` +
                                     `Would you like to restore it?`,
                                     { confirmLabel: 'Restore', cancelLabel: 'Not now' }
                                 );
                                 
                                 if (restore) {
-                                    // Restore the saved data
-                                    const data = saved.data;
-                                    applyHkiToState(data);
-                                    setLocalSaveTime(savedDate);
-                                    console.log('✅ Restored saved work');
-                                    
-                                    // Force box recalculation after image settles
-                                    // Multiple delays to catch different settling times
-                                    [100, 300, 600, 1000].forEach(delay => {
-                                        setTimeout(() => setBoxLayoutKey(k => k + 1), delay);
-                                    });
+                                    applySaved(saved);
+                                } else {
+                                    restoreDeclinedRef.current = true;
                                 }
                             }
                         } catch (err) {
@@ -982,7 +1019,7 @@
             // ========== UNSAVED CHANGES WARNING ==========
             useEffect(() => {
                 const handleBeforeUnload = (e) => {
-                    if (hasUnsavedChanges) {
+                    if (hasUnsavedChanges && !reloadSafeRef.current) {
                         e.preventDefault();
                         e.returnValue = 'You have unsaved changes. Are you sure you want to leave?';
                         return e.returnValue;
@@ -1079,6 +1116,22 @@
                             : e));
                 }
             }, [recognitionResults, changeLog]);
+
+            // ========== KEEP WORK ACROSS AN UPDATE RELOAD ==========
+            // The service worker script at the bottom of this file awaits this just
+            // before it reloads the page for a new version.
+            useEffect(() => {
+                window.hgrPrepareReload = async () => {
+                    if (recognitionResults.length > 0) {
+                        const key = await LocalAutoSave.saveForResume(buildHkiData());
+                        sessionStorage.setItem('hgr_update_resume', key);
+                        reloadSafeRef.current = true;
+                    } else if (restoreDeclinedRef.current) {
+                        sessionStorage.setItem('hgr_update_resume', 'declined');
+                    }
+                };
+                return () => { delete window.hgrPrepareReload; };
+            }, [buildHkiData, recognitionResults]);
 
             // ========== LOCAL AUTO-SAVE TRIGGER ==========
             useEffect(() => {
@@ -1648,6 +1701,11 @@
                     if (!(await uiConfirm(message, { title: 'Start a new inscription?', confirmLabel: 'Discard & start new', cancelLabel: 'Keep working', danger: hasUnsavedChanges }))) {
                         return; // User cancelled
                     }
+                }
+                
+                // Delete the autosaved copy too, or the discarded work is offered again next time
+                if (recognitionResults.length > 0 && typeof LocalAutoSave !== 'undefined') {
+                    LocalAutoSave.clearAutosave();
                 }
                 
                 // Clear everything
@@ -7491,10 +7549,21 @@
         if ('serviceWorker' in navigator) {
             let refreshing = false;
             
-            // When a new SW takes over, reload
-            navigator.serviceWorker.addEventListener('controllerchange', () => {
+            // When a new SW takes over, reload — in every open window, not just the one
+            // where Refresh was tapped, so each window first keeps its own work.
+            navigator.serviceWorker.addEventListener('controllerchange', async () => {
                 if (refreshing) return;
                 refreshing = true;
+                try {
+                    if (window.hgrPrepareReload) {
+                        await Promise.race([
+                            window.hgrPrepareReload(),
+                            new Promise((resolve) => setTimeout(resolve, 5000))
+                        ]);
+                    }
+                } catch (err) {
+                    console.warn('Could not keep work for the update reload:', err);
+                }
                 window.location.reload();
             });
             
