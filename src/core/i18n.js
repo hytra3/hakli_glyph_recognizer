@@ -481,6 +481,7 @@ var HGR_AR_MSG_RE = [
     [/^Preprocessing failed: ([\s\S]*)$/, 'فشلت المعالجة: $1'],
     [/^Crop failed: ([\s\S]*)$/, 'فشل القصّ: $1'],
     [/^✅ Loaded: ([\s\S]*)$/, '✅ حُمّل: $1'],
+    [/^✅ Recognition complete! Found (\d+) glyphs\. Left out (\d+) faint marks$/, '✅ اكتمل التعرّف! وُجد $1 رمزًا، واستُبعدت $2 من العلامات الباهتة'],
     [/^✅ Recognition complete! Found (\d+) glyphs$/, '✅ اكتمل التعرّف! وُجد $1 رمزًا'],
     [/^🗑 Deleted (\d+) detections?$/, '🗑 حُذف $1 من الرموز المكتشفة'],
     [/^🗑️ Deleted glyph "(.*)"$/, '🗑️ حُذف الرمز «$1»'],
