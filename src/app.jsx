@@ -4,7 +4,7 @@
 // show up on the site until that has been run and dist/ is committed.
 // ============================================
 
-        const APP_VERSION = 'v261230b';
+        const APP_VERSION = 'v261230c';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
@@ -2751,15 +2751,16 @@
             
             // ========== BOOKLET GENERATION ==========
             const generateHtmlBooklet = useCallback(() => {
+                const esc = Utils.escapeHtml;
                 const results = getReadingOrderedPairs();
                 let translitText = '';
                 let arabicText = '';
                 
                 results.forEach(({ result: r, idx }) => {
-                    translitText += r.glyph.transliteration || r.glyph.name;
+                    translitText += esc(r.glyph.transliteration || r.glyph.name);
                     // Wrap each Arabic glyph in <bdi> so Latin 'x' placeholders don't get
                     // bidi-reordered out of reading sequence in the RTL booklet.
-                    arabicText += '<bdi>' + (r.glyph.arabic || r.glyph.name) + '</bdi>';
+                    arabicText += '<bdi>' + esc(r.glyph.arabic || r.glyph.name) + '</bdi>';
                     if (wordBoundaries.has(idx)) {
                         translitText += ' ';
                         arabicText += ' ';
@@ -2776,7 +2777,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hakli Inscription Booklet - ${inscriptionTitle || inscriptionSource || 'Untitled'}</title>
+    <title>Hakli Inscription Booklet - ${esc(inscriptionTitle || inscriptionSource || 'Untitled')}</title>
     <style>
         @page { size: A5 portrait; margin: 1.5cm; }
         body { 
@@ -2881,11 +2882,11 @@
 </head>
 <body>
     <div class="cover">
-        <h1>📜 ${inscriptionTitle || 'Hakli Inscription'}</h1>
-        ${inscriptionSource ? `<p style="font-size:0.85em;color:#666;font-style:italic;">Source: ${inscriptionSource}</p>` : ''}
-        <p>${inscriptionNotes || ''}</p>
+        <h1>📜 ${esc(inscriptionTitle || 'Hakli Inscription')}</h1>
+        ${inscriptionSource ? `<p style="font-size:0.85em;color:#666;font-style:italic;">Source: ${esc(inscriptionSource)}</p>` : ''}
+        <p>${esc(inscriptionNotes || '')}</p>
         <p class="metadata">
-            ID: ${currentInscriptionId || 'Unknown'}<br>
+            ID: ${esc(currentInscriptionId || 'Unknown')}<br>
             Date: ${new Date().toLocaleDateString()}<br>
             Total Glyphs: ${results.length}
         </p>
@@ -2896,7 +2897,7 @@
     ${originalImage ? `
     <div class="section">
         <div class="section-title">Original Inscription</div>
-        <img src="${originalImage}" alt="Inscription" class="inscription-image">
+        <img src="${esc(originalImage)}" alt="Inscription" class="inscription-image">
     </div>
     ` : ''}
     
@@ -2913,14 +2914,14 @@
     ${translationEnglish ? `
     <div class="section">
         <div class="section-title">English Translation</div>
-        <div class="translation">${translationEnglish.replace(/\n/g, '<br>')}</div>
+        <div class="translation">${esc(translationEnglish).replace(/\n/g, '<br>')}</div>
     </div>
     ` : ''}
     
     ${translationArabic ? `
     <div class="section">
         <div class="section-title">الترجمة العربية (Arabic Translation)</div>
-        <div class="translation arabic">${translationArabic.replace(/\n/g, '<br>')}</div>
+        <div class="translation arabic">${esc(translationArabic).replace(/\n/g, '<br>')}</div>
     </div>
     ` : ''}
     
@@ -6063,9 +6064,9 @@
                     
                     return `
                         <tr>
-                            <td>${imgSrc ? `<img src="${imgSrc}" class="glyph-img" alt="${glyph.name}">` : '—'}</td>
-                            <td class="transliteration">${translit}</td>
-                            <td class="arabic">${arabic}</td>
+                            <td>${imgSrc ? `<img src="${Utils.escapeHtml(imgSrc)}" class="glyph-img" alt="${Utils.escapeHtml(glyph.name)}">` : '—'}</td>
+                            <td class="transliteration">${Utils.escapeHtml(translit)}</td>
+                            <td class="arabic">${Utils.escapeHtml(arabic)}</td>
                         </tr>
                     `;
                 }).join('')}
@@ -6087,9 +6088,9 @@
                     
                     return `
                         <tr>
-                            <td>${imgSrc ? `<img src="${imgSrc}" class="glyph-img" alt="${glyph.name}">` : '—'}</td>
-                            <td class="transliteration">${translit}</td>
-                            <td class="arabic">${arabic}</td>
+                            <td>${imgSrc ? `<img src="${Utils.escapeHtml(imgSrc)}" class="glyph-img" alt="${Utils.escapeHtml(glyph.name)}">` : '—'}</td>
+                            <td class="transliteration">${Utils.escapeHtml(translit)}</td>
+                            <td class="arabic">${Utils.escapeHtml(arabic)}</td>
                         </tr>
                     `;
                 }).join('')}

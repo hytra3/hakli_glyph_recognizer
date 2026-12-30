@@ -4,10 +4,20 @@
 // (OpenCV.js, chart+templates, libraries) so offline recognition survives
 // both a fresh install and every deploy.
 
-const CACHE_VERSION = 'v261230b';
+const CACHE_VERSION = 'v261230c';
 const CACHE_NAME = `hakli-${CACHE_VERSION}`;          // app shell (versioned)
 const RUNTIME_CACHE = `hakli-runtime-${CACHE_VERSION}`; // same-origin app code (versioned)
 const STABLE_CACHE = 'hakli-stable-v1';               // heavy immutable deps (NOT purged on deploy)
+const ARCHIVE_CACHE = 'hakli-archive-v1';             // published inscriptions and letter sounds (NOT purged on deploy)
+
+// The public archive, as the Viewer, Sounds and Record pages read it.
+const ARCHIVE_LISTS = {
+  inscriptions: 'https://us-central1-tawkin-blue.cloudfunctions.net/listInscriptions',
+  sounds: 'https://us-central1-tawkin-blue.cloudfunctions.net/listGlyphSounds'
+};
+const ARCHIVE_FILES = 'https://storage.googleapis.com/hakli-archive-tawkin-blue/';
+const ARCHIVE_MAX_ENTRIES = 150; // newest first, so a growing archive can't fill a phone
+const SLOW_MS = 4000;            // on a weak signal, use the stored copy after this long
 
 // The app itself. Without all of these it can't open offline, so if one fails to
 // download the install fails too: the previous version stays in charge and the
@@ -18,6 +28,13 @@ const ESSENTIAL_ASSETS = [
   `./dist/app.js?v=${CACHE_VERSION.slice(1)}`,
   `./dist/app.css?v=${CACHE_VERSION.slice(1)}`
 ];
+
+// Scripts of the standalone pages, tagged with the same version as the app
+const PAGE_SCRIPTS = [
+  'src/utils/photo.js',
+  'src/utils/offline.js',
+  'src/auth/firebase-auth.js'
+].map((p) => `./${p}?v=${CACHE_VERSION.slice(1)}`);
 
 // Small shell files to cache on install (resilient, per-item).
 const CORE_ASSETS = [
@@ -30,6 +47,10 @@ const CORE_ASSETS = [
   './manifest.json',
   './manifest-viewer.json',
   './script.html',
+  './hakli-viewer.html',
+  './sounds.html',
+  './record.html',
+  './examples/KMH_9-10.png',
   './fonts/DhofariHakli-Regular.woff2'
 ];
 
@@ -93,6 +114,88 @@ async function warmStable() {
   }
 }
 
+// Store the published archive: both lists, then every file they name that isn't stored
+// yet or has changed since. Files no longer listed (hidden or deleted) are removed.
+async function warmArchive() {
+  await stableFile(new URL('./Hakli_glyphs.JSON', self.location.href).href); // letters for Sounds and Record
+  const cache = await caches.open(ARCHIVE_CACHE);
+  const list = async (url) => {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`bad status ${res.status} for ${url}`);
+    const data = await res.clone().json();
+    await cache.put(url, res);
+    return data;
+  };
+  const items = (await list(ARCHIVE_LISTS.inscriptions)).items;
+  const sounds = (await list(ARCHIVE_LISTS.sounds)).sounds;
+  if (!Array.isArray(items) || !sounds) return;
+
+  const wanted = new Map(); // address -> when that entry last changed
+  const want = (url, stamp) => { if (String(url).startsWith(ARCHIVE_FILES)) wanted.set(url, String(stamp || '')); };
+  Object.values(sounds).forEach((takes) => takes.forEach((take) => want(take.url, take.createdAt)));
+  items.slice(0, ARCHIVE_MAX_ENTRIES).forEach((it) => {
+    const stamp = it.updatedAt || it.createdAt;
+    want(it.blobUrl, stamp);
+    want(`${ARCHIVE_FILES}inscriptions/${encodeURIComponent(it.id)}.img`, stamp);
+  });
+
+  for (const request of await cache.keys()) {
+    if (request.url.startsWith(ARCHIVE_FILES) && !wanted.has(request.url)) await cache.delete(request);
+  }
+  for (const [url, stamp] of wanted) {
+    try {
+      const stored = await cache.match(url, { ignoreVary: true });
+      if (stored && stored.headers.get('x-archive-stamp') === stamp) continue;
+      const res = await fetch(url, { cache: 'no-cache' });
+      if (!res.ok) continue; // some older entries have no small picture
+      await cache.put(url, new Response(await res.blob(), {
+        headers: { 'Content-Type': res.headers.get('Content-Type') || '', 'x-archive-stamp': stamp }
+      }));
+    } catch (e) { console.warn('[SW] not stored for offline yet:', url, e.message); }
+  }
+}
+
+// Offline preparation runs one job at a time, so the recognizer's own files come first.
+let warming = Promise.resolve();
+function warmNext(job) {
+  warming = warming.then(job).catch((e) => console.warn('[SW] offline preparation stopped:', e.message));
+  return warming;
+}
+
+// The network's answer, or the stored copy when there is no connection, the server
+// fails, or the signal is so weak that nothing has come after SLOW_MS.
+async function networkFirst(event, { save, saved }) {
+  const { request } = event;
+  const network = fetch(request).then((res) => {
+    if (res.status === 200) {
+      event.waitUntil(save(res.clone()).catch((e) => console.warn('[SW] not stored:', request.url, e.message)));
+    }
+    return res;
+  });
+  const settled = network.catch(() => null);
+  event.waitUntil(settled);
+  const first = await Promise.race([settled, new Promise((done) => setTimeout(done, SLOW_MS, null))]);
+  if (first && first.status < 500) return first;
+  return (await saved()) || network;
+}
+
+// Audio players ask for part of a file and some refuse the whole one.
+async function partOf(request, res) {
+  const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.get('range') || '');
+  if (!res || !range) return res;
+  const bytes = await res.arrayBuffer();
+  const from = Number(range[1]);
+  const to = range[2] ? Math.min(Number(range[2]), bytes.byteLength - 1) : bytes.byteLength - 1;
+  return new Response(bytes.slice(from, to + 1), {
+    status: 206,
+    headers: {
+      'Content-Type': res.headers.get('Content-Type') || '',
+      'Content-Range': `bytes ${from}-${to}/${bytes.byteLength}`,
+      'Accept-Ranges': 'bytes'
+    }
+  });
+}
+
 // Install - cache the app and its small shell files. The heavy files are stored
 // after the page asks for them (WARM_STABLE), once the app is on screen.
 self.addEventListener('install', (event) => {
@@ -102,7 +205,7 @@ self.addEventListener('install', (event) => {
       if (!await cacheEachInto(CACHE_NAME, ESSENTIAL_ASSETS)) {
         throw new Error('app files did not download');
       }
-      await cacheEachInto(CACHE_NAME, CORE_ASSETS);
+      await cacheEachInto(CACHE_NAME, [...PAGE_SCRIPTS, ...CORE_ASSETS]);
       await stableFile(new URL('./dist/react-18.3.1.js', self.location.href).href);
       console.log('[SW] Install complete');
       // Don't skipWaiting - let the page decide when to activate the update.
@@ -129,7 +232,8 @@ self.addEventListener('activate', (event) => {
           .filter((n) => n.startsWith('hakli-') &&
                          n !== CACHE_NAME &&
                          n !== RUNTIME_CACHE &&
-                         n !== STABLE_CACHE)      // keep the stable deps across deploys
+                         n !== STABLE_CACHE &&    // keep the stable deps across deploys
+                         n !== ARCHIVE_CACHE)
           .map((n) => { console.log('[SW] Deleting old cache:', n); return caches.delete(n); })
       ))
       .then(dropUnusedStable)
@@ -141,9 +245,9 @@ function isStableRequest(url) {
   return STABLE_SAME_ORIGIN.some((p) => url.href === new URL(p, self.location.href).href);
 }
 
-// This version's own dist/ files: the ?v= in the address changes on every deploy
+// This version's own scripts and styles: the ?v= in the address changes on every deploy
 function isVersionedApp(url) {
-  return ESSENTIAL_ASSETS.some((p) => p.includes('?v=') && url.href === new URL(p, self.location.href).href);
+  return [...ESSENTIAL_ASSETS, ...PAGE_SCRIPTS].some((p) => p.includes('?v=') && url.href === new URL(p, self.location.href).href);
 }
 
 function isSwr(url) {
@@ -157,6 +261,26 @@ self.addEventListener('fetch', (event) => {
 
   if (request.method !== 'GET') return;
   if (url.protocol === 'chrome-extension:') return;
+
+  // 0. The public archive - Network First, stored copy offline.
+  const isList = Object.values(ARCHIVE_LISTS).includes(url.href);
+  if (isList || url.href.startsWith(ARCHIVE_FILES)) {
+    event.respondWith(networkFirst(event, {
+      save: async (res) => {
+        const cache = await caches.open(ARCHIVE_CACHE);
+        // Files already stored are kept up to date by warmArchive
+        if (isList || !await cache.match(url.href, { ignoreVary: true })) await cache.put(url.href, res);
+      },
+      saved: async () => {
+        const cache = await caches.open(ARCHIVE_CACHE);
+        return partOf(request, await cache.match(url.href, { ignoreVary: true }));
+      }
+    }));
+    return;
+  }
+
+  // The rest of our own backend (sign-in only answers) - never stored.
+  if (url.hostname.endsWith('.cloudfunctions.net')) return;
 
   // Google APIs (Drive, OAuth) - always network, never intercept.
   if (url.hostname.includes('googleapis.com') ||
@@ -197,37 +321,26 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // The stored copy, ignoring ?v= tags if that exact address isn't stored
+  const savedPage = async () => (await caches.match(request)) || caches.match(request, { ignoreSearch: true });
+
   // 3. HTML / navigation - Network First (always get the latest shell online,
   //    fall back to cache offline).
   if (request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
-    event.respondWith(
-      fetch(request)
-        .then((res) => {
-          if (res && res.status === 200) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(request, copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match(request))
-    );
+    event.respondWith(networkFirst(event, {
+      save: async (res) => (await caches.open(CACHE_NAME)).put(request, res),
+      saved: savedPage
+    }));
     return;
   }
 
   // 4. Same-origin app code (.jsx, src/*.js) - Network First into versioned
   //    runtime, so code updates take effect on deploy; offline falls back to cache.
   if (url.origin === self.location.origin) {
-    event.respondWith(
-      fetch(request)
-        .then((res) => {
-          if (res && res.status === 200) {
-            const copy = res.clone();
-            caches.open(RUNTIME_CACHE).then((c) => c.put(request, copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match(request))
-    );
+    event.respondWith(networkFirst(event, {
+      save: async (res) => (await caches.open(RUNTIME_CACHE)).put(request, res),
+      saved: savedPage
+    }));
     return;
   }
 
@@ -255,7 +368,10 @@ self.addEventListener('message', (event) => {
   // Belt-and-suspenders: let the app ask the SW to store the heavy deps
   // into the stable cache, e.g. right after a successful online load.
   if (event.data && event.data.type === 'WARM_STABLE') {
-    event.waitUntil(warmStable());
+    event.waitUntil(warmNext(warmStable));
+  }
+  if (event.data && event.data.type === 'WARM_ARCHIVE') {
+    event.waitUntil(warmNext(warmArchive));
   }
 });
 
