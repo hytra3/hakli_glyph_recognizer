@@ -1,6 +1,6 @@
 {
   "name": "Hakli Glyph Recognizer",
-  "short_name": "Hakli",
+  "short_name": "Hakli Glyphs",
   "description": "Ancient South Arabian script recognition tool for field documentation",
   "id": "https://hudhud.dev/",
   "start_url": "/",
