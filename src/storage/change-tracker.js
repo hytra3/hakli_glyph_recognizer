@@ -85,49 +85,27 @@ const ChangeTracker = {
      * @returns {string} Human-readable description
      */
     formatEntry: (entry) => {
-        const user = entry.user?.split('@')[0] || 'Someone'; // Show just username part
-        const time = ChangeTracker.formatRelativeTime(entry.timestamp);
+        const say = Reports.say;
+        const user = entry.user?.split('@')[0] || say('Someone', 'مساهم'); // Show just username part
+        const time = Reports.ago(entry.timestamp);
+        const did = (en, ar) => say(`${user} ${en} ${time}`, `${user}: ${ar} ${time}`);
 
         switch (entry.type) {
-            case 'correction':
-                return `${user} changed ${entry.before.glyphName || '?'} → ${entry.after.glyphName || '?'} ${time}`;
+            case 'correction': {
+                const change = `${entry.before.glyphName || '?'} → ${entry.after.glyphName || '?'}`;
+                return did(`changed ${change}`, `غيّر \u2068${change}\u2069`);
+            }
             case 'validation':
-                const status = entry.after === true ? 'correct ✓' : 'incorrect ✗';
-                return `${user} marked as ${status} ${time}`;
+                return entry.after === true ? did('marked as correct ✓', 'علّمه صحيحًا ✓') : did('marked as incorrect ✗', 'علّمه خطأ ✗');
             case 'transcription':
-                return `${user} edited transcription ${time}`;
+                return did('edited transcription', 'عدّل النسخ');
             case 'translation':
-                return `${user} edited translation ${time}`;
+                return did('edited translation', 'عدّل الترجمة');
             case 'note':
-                return `${user} added a note ${time}`;
+                return did('added a note', 'أضاف ملاحظة');
             default:
-                return `${user} made a change ${time}`;
+                return did('made a change', 'أجرى تغييرًا');
         }
-    },
-
-    /**
-     * Format timestamp as relative time
-     * @param {string} timestamp - ISO timestamp
-     * @returns {string} Relative time string
-     */
-    formatRelativeTime: (timestamp) => {
-        const now = new Date();
-        const then = new Date(timestamp);
-        const diffMs = now - then;
-        const diffMins = Math.floor(diffMs / 60000);
-        const diffHours = Math.floor(diffMs / 3600000);
-        const diffDays = Math.floor(diffMs / 86400000);
-
-        if (diffMins < 1) return 'just now';
-        if (diffMins < 60) return `${diffMins}m ago`;
-        if (diffHours < 24) return `${diffHours}h ago`;
-        if (diffDays < 7) return `${diffDays}d ago`;
-        
-        return then.toLocaleDateString('en-US', { 
-            month: 'short', 
-            day: 'numeric',
-            year: then.getFullYear() !== now.getFullYear() ? 'numeric' : undefined
-        });
     }
 };
 

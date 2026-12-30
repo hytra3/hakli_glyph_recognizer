@@ -21,7 +21,9 @@ const Reports = {
         const minutes = Math.floor((Date.now() - new Date(time)) / 60000);
         if (minutes < 1) return Reports.say('just now', 'الآن');
         const format = new Intl.RelativeTimeFormat(Reports.say('en', 'ar'));
-        return minutes < 60 ? format.format(-minutes, 'minute') : format.format(-Math.floor(minutes / 60), 'hour');
+        if (minutes < 60) return format.format(-minutes, 'minute');
+        if (minutes < 60 * 24) return format.format(-Math.floor(minutes / 60), 'hour');
+        return format.format(-Math.floor(minutes / 60 / 24), 'day');
     },
 
     title: (data) => data.title || data.source || data.id || Reports.say('Hakli Inscription', 'نقش حكلي'),

@@ -4,7 +4,7 @@
 // show up on the site until that has been run and dist/ is committed.
 // ============================================
 
-        const APP_VERSION = 'v261230i';
+        const APP_VERSION = 'v261230j';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
@@ -4439,7 +4439,7 @@
                                     : count > 0 ? tx("🔍 Recognize again") : tx("🔍 Recognize");
                                 const steps = [['clean', tx("Clean up")], ['recognize', tx("Recognize")], ['review', tx("Review")]];
                                 return (<>
-                                <div className="sticky top-0 z-30 -mx-4 px-4 pt-2 pb-2 bg-gray-100">
+                                <div className="sticky top-0 z-30 -mx-4 px-4 pt-2 pb-2 bg-[#f7f3ed]">
                                     <div className="flex gap-1.5 mb-2" role="group" aria-label={tx("Steps")}>
                                         {steps.map(([id, label], i) => {
                                             const active = mobileStep === id;
@@ -5468,10 +5468,10 @@
                                             
                                             const html = `
 <!DOCTYPE html>
-<html>
+<html lang="${Reports.say('en', 'ar')}" dir="${Reports.say('ltr', 'rtl')}">
 <head>
     <meta charset="UTF-8">
-    <title>Hakli Glyph Equivalence Chart</title>
+    <title>${Reports.say('Hakli Glyph Chart', 'جدول رموز الحكلي')}</title>
     <style>
         @page { size: A4; margin: 1cm; }
         body { 
@@ -5498,8 +5498,8 @@
             gap: 40px;
         }
         .chart-columns > table:first-child {
-            border-right: 2px solid #ddd;
-            padding-right: 20px;
+            border-inline-end: 2px solid #ddd;
+            padding-inline-end: 20px;
         }
         table { 
             width: 100%; 
@@ -5509,7 +5509,7 @@
             background: #4a3d5a; 
             color: white; 
             padding: 8px 6px; 
-            text-align: left;
+            text-align: start;
             font-weight: bold;
             font-size: 12px;
         }
@@ -5552,25 +5552,25 @@
     </style>
 </head>
 <body>
-    <h1>📜 Hakli Glyph Equivalence Chart</h1>
+    <h1>📜 ${Reports.say('Hakli Glyph Equivalence Chart', 'جدول رموز الحكلي ومقابلاتها')}</h1>
     <div class="meta">
-        <p>Based on Ahmad Al-Jallad (2025), <em>The Decipherment of the Dhofari Script</em></p>
-        <p>Generated: ${new Date().toLocaleDateString()} · ${glyphs.length} glyphs</p>
-        <button class="no-print" onclick="window.print()" style="padding: 10px 20px; background: #4a3d5a; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px;">🖨️ Print</button>
+        <p>${Reports.say('Based on Ahmad Al-Jallad (2025),', 'استنادًا إلى أحمد الجلّاد (2025)،')} <em>The Decipherment of the Dhofari Script</em></p>
+        <p>${Reports.date()} · ${glyphs.length} ${Reports.say('glyphs', 'رمزًا')}</p>
+        <button class="no-print" onclick="window.print()" style="padding: 10px 20px; background: #4a3d5a; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px;">🖨️ ${Reports.say('Print', 'طباعة')}</button>
     </div>
     
     <div class="chart-columns">
         <table>
             <thead>
                 <tr>
-                    <th style="width: 50px;">Glyph</th>
-                    <th>Trans.</th>
-                    <th style="width: 50px;">Arabic</th>
+                    <th style="width: 50px;">${Reports.say('Glyph', 'الرمز')}</th>
+                    <th>${Reports.say('Trans.', 'النقل')}</th>
+                    <th style="width: 50px;">${Reports.say('Arabic', 'العربي')}</th>
                 </tr>
             </thead>
             <tbody>
                 ${glyphs.slice(0, Math.ceil(glyphs.length / 2)).map(glyph => {
-                    const imgSrc = glyph.images?.primary || '';
+                    const imgSrc = typeof glyph.images?.primary === 'string' ? glyph.images.primary : '';
                     const translit = glyph.transliteration || glyph.name || '';
                     const arabic = glyph.arabic || '';
                     
@@ -5587,14 +5587,14 @@
         <table>
             <thead>
                 <tr>
-                    <th style="width: 50px;">Glyph</th>
-                    <th>Trans.</th>
-                    <th style="width: 50px;">Arabic</th>
+                    <th style="width: 50px;">${Reports.say('Glyph', 'الرمز')}</th>
+                    <th>${Reports.say('Trans.', 'النقل')}</th>
+                    <th style="width: 50px;">${Reports.say('Arabic', 'العربي')}</th>
                 </tr>
             </thead>
             <tbody>
                 ${glyphs.slice(Math.ceil(glyphs.length / 2)).map(glyph => {
-                    const imgSrc = glyph.images?.primary || '';
+                    const imgSrc = typeof glyph.images?.primary === 'string' ? glyph.images.primary : '';
                     const translit = glyph.transliteration || glyph.name || '';
                     const arabic = glyph.arabic || '';
                     
@@ -5611,7 +5611,7 @@
     </div>
     
     <div class="footer">
-        <p>© Azeeb · Hakli Glyph Recognizer · ${new Date().getFullYear()} · hudhud.dev</p>
+        <p>© ${Reports.say('Azeeb · Hakli Glyph Recognizer', 'عزيب · مُعرِّف رموز الحكلي')} · ${new Date().getFullYear()} · hudhud.dev</p>
     </div>
 </body>
 </html>`;

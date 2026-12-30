@@ -308,21 +308,6 @@ const LocalAutoSave = (() => {
         onSaveCallback = callback;
     };
     
-    /**
-     * Get time since last save (human readable)
-     */
-    const getTimeSinceLastSave = () => {
-        if (!lastSaveTime) return null;
-        
-        const seconds = Math.floor((new Date() - lastSaveTime) / 1000);
-        
-        if (seconds < 60) return 'just now';
-        if (seconds < 120) return '1 min ago';
-        if (seconds < 3600) return Math.floor(seconds / 60) + ' min ago';
-        if (seconds < 7200) return '1 hour ago';
-        return Math.floor(seconds / 3600) + ' hours ago';
-    };
-    
     // Initialize on load
     init().catch(err => console.warn('LocalAutoSave init deferred:', err));
     
@@ -337,7 +322,6 @@ const LocalAutoSave = (() => {
         loadResume,
         clearResume,
         getLastSaveTime,
-        getTimeSinceLastSave,
         onSave
     };
 })();
