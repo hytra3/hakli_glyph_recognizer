@@ -291,9 +291,6 @@ var HGR_AR = {
     '⭐ Variant (': '⭐ بديل (',
     '📚 Example (': '📚 مثال (',
 
-    // ---- Keyword lock ----
-    'this inscription': 'هذا النقش',
-
     // ---- Welcome / quick start ----
     '🏺 Welcome': '🏺 أهلًا بك',
     'A tool for documenting ancient Dhofari (Hakli) script inscriptions.': 'أداة لتوثيق نقوش الخط الظفاري (الحكلي) القديم.',
@@ -424,7 +421,6 @@ var HGR_AR_MSG = {
     '❌ Please load an image and wait for the glyph chart to load': '❌ حمّل صورة وانتظر تحميل مخطط الرموز',
     '❌ OpenCV not ready yet': '❌ محرّك الرؤية لم يجهز بعد',
     '❌ Nothing to publish yet — recognize some glyphs first.': '❌ لا شيء للنشر بعد — تعرّف على بعض الرموز أولًا.',
-    '❌ Invalid keyword': '❌ كلمة مفتاحية غير صحيحة',
     '❌ Failed to copy': '❌ فشل النسخ',
     '❌ Could not load the example inscription. Please try uploading your own image.': '❌ تعذّر تحميل النقش النموذجي. جرّب رفع صورتك.',
     '❌ Cannot save: no file loaded or not signed in': '❌ تعذّر الحفظ: لا ملف محمّل أو لم تسجّل الدخول',

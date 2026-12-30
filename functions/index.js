@@ -227,7 +227,6 @@ functions.http('listInscriptions', async (req, res) => {
     const seen = new Set();
     const items = [];
     for (const r of rows) {
-      if (r.hidden === true) continue;
       // Phone accounts have no email, so fall back to the account id. Untitled entries
       // can be different stones, so they are never merged.
       const id = r[datastore.KEY].name;
@@ -236,6 +235,8 @@ functions.http('listInscriptions', async (req, res) => {
       const key = owner + '|' + (title && title !== 'Untitled' ? title : id);
       if (seen.has(key)) continue;
       seen.add(key);
+      // Checked after the merge, so hiding the newest version doesn't bring back an older one.
+      if (r.hidden === true) continue;
       items.push({
         id,
         title: r.title,
