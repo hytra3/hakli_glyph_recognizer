@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>عزيب · Azeeb</title>
+<title data-ar="عزيب" data-en="Azeeb">عزيب · Azeeb</title>
+    <script src="src/core/lang.js?v=261230i"></script>
 <meta name="description" content="عزيب — الشركة التي تبني مُعرِّف رموز الحكلي وأدواته الشقيقة لتوثيق لغات ظفار وتراثها المكتوب. — Azeeb, the company behind the Hakli Glyph Recognizer.">
 <link rel="icon" href="favicon.ico?v=2" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
@@ -27,6 +28,7 @@
   .ar{ font-family:"Traditional Arabic","Arabic Typesetting","Scheherazade New","Scheherazade","Noto Naskh Arabic",serif; }
   .en{ font-family:"Segoe UI",system-ui,-apple-system,"Noto Sans",serif; direction:ltr; unicode-bidi:isolate; }
 
+  .switch{ text-align:end; }
   main{ max-width:680px; margin:0 auto; padding:52px 22px 44px; text-align:center; }
 
   .coin-wrap{
@@ -63,28 +65,28 @@
 </head>
 <body>
 <main>
+  <div class="switch" data-lang-switch></div>
   <div class="coin-wrap">
     <img class="coin" src="azeeb-coin.png" alt="شعار عزيب — ميدالية برونزية عليها ذئب يعوي فوق اسم Azeeb، تمتد منه جذور على هيئة دارة إلكترونية">
   </div>
 
-  <h1 class="name ar">عزيب</h1>
-  <div class="name-en en">Azeeb</div>
+  <h1 class="name"><span class="ar t-ar">عزيب</span><span class="en t-en">Azeeb</span></h1>
 
   <div class="divider"></div>
 
   <!-- What "azeeb" means -->
-  <p class="passage ar">عزيبٌ هو المكانُ المنعزلُ عن الضوضاء، يألفُه الإنسانُ ويستريحُ فيه، ويعودُ إليه كلّما أرهقَه التّعب، حتّى يُصبحَ جزءًا لا يتجزّأُ منه — مثلَ لغتِه الأمّ التي، مهما ابتعدَ عنها، تبقى جذورُه مرتبطةً بها، فيعودُ إليها دائمًا.</p>
-  <p class="passage-en en">An <span class="emph">azeeb</span> is a place apart from the noise — one you come to know, rest in, and return to whenever you are weary, until it becomes a part of you. So it is with your mother tongue: however far you wander from it, your roots stay bound to it, and you always return.</p>
+  <p class="passage ar t-ar">عزيبٌ هو المكانُ المنعزلُ عن الضوضاء، يألفُه الإنسانُ ويستريحُ فيه، ويعودُ إليه كلّما أرهقَه التّعب، حتّى يُصبحَ جزءًا لا يتجزّأُ منه — مثلَ لغتِه الأمّ التي، مهما ابتعدَ عنها، تبقى جذورُه مرتبطةً بها، فيعودُ إليها دائمًا.</p>
+  <p class="passage t-en en">An <span class="emph">azeeb</span> is a place apart from the noise — one you come to know, rest in, and return to whenever you are weary, until it becomes a part of you. So it is with your mother tongue: however far you wander from it, your roots stay bound to it, and you always return.</p>
 
   <div class="divider sm"></div>
 
   <!-- The company -->
-  <p class="passage ar">تبني عزيب برمجياتٍ في خدمة مجتمعات اللغات المهدَّدة بالاندثار — تتعرّف على النقوش الظُّفارية القديمة وتُؤرشِفها، وتُبقي السِّجلَّ النّاتجَ في أيدي المجتمع الذي يملكه. ومُعرِّف رموز الحكلي واحدٌ من تلك الأدوات.</p>
-  <p class="passage-en en">Azeeb builds software in service of endangered-language communities — recognizing and archiving ancient Dhofari inscriptions, and keeping the resulting record in the hands of the community it belongs to. The Hakli Glyph Recognizer is one of those tools.</p>
+  <p class="passage ar t-ar">تبني عزيب برمجياتٍ في خدمة مجتمعات اللغات المهدَّدة بالاندثار — تتعرّف على النقوش الظُّفارية القديمة وتُؤرشِفها، وتُبقي السِّجلَّ النّاتجَ في أيدي المجتمع الذي يملكه. ومُعرِّف رموز الحكلي واحدٌ من تلك الأدوات.</p>
+  <p class="passage t-en en">Azeeb builds software in service of endangered-language communities — recognizing and archiving ancient Dhofari inscriptions, and keeping the resulting record in the hands of the community it belongs to. The Hakli Glyph Recognizer is one of those tools.</p>
 
   <footer>
-    <a class="back" href="./"><span class="ar">العودة إلى المُعرِّف</span><span class="en">Back to the Recognizer</span></a>
-    <div class="meta en">© <span id="yr"></span> Azeeb · <a href="./">hudhud.dev</a></div>
+    <a class="back" href="./"><span class="ar t-ar">العودة إلى المُعرِّف</span><span class="en t-en">Back to the Recognizer</span></a>
+    <div class="meta en">© <span id="yr"></span> <span class="t-ar">عزيب</span><span class="t-en">Azeeb</span> · <a href="./">hudhud.dev</a></div>
   </footer>
 </main>
 <script>document.getElementById('yr').textContent=new Date().getFullYear();</script>

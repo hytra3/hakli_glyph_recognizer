@@ -41,8 +41,8 @@ echo "  sw.js       -> CACHE_VERSION v$NEW_VERSION"
 
 # --- standalone pages ---------------------------------------------------
 # Their version labels and the ?v= tags on the src/ scripts they load
-sed -i "s/\(src\/[a-z\/-]*\.js\)?v=[0-9a-z]*/\1?v=$NEW_VERSION/g" hakli-viewer.html record.html sounds.html script.html audit.html
-sed -i "s/\(VIEWER_VERSION = '\|REC_VERSION = '\|sounds \)v[0-9]\{6\}[a-z]*/\1v$NEW_VERSION/" hakli-viewer.html record.html sounds.html
+sed -i "s/\(src\/[a-z\/-]*\.js\)?v=[0-9a-z]*/\1?v=$NEW_VERSION/g" index.html hakli-viewer.html record.html sounds.html script.html audit.html azeeb.html intro/index.html
+sed -i "s/<span class=\"ver\">v[0-9a-z]*/<span class=\"ver\">v$NEW_VERSION/" hakli-viewer.html record.html sounds.html script.html intro/index.html
 echo "  pages       -> v$NEW_VERSION"
 
 # --- dist/ --------------------------------------------------------------

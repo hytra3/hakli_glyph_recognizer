@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="referrer" content="origin">
-    <title>نقوش الحكلي · Hakli Inscriptions</title>
+    <title data-ar="نقوش الحكلي" data-en="Hakli Inscriptions">نقوش الحكلي · Hakli Inscriptions</title>
+    <script src="src/core/lang.js?v=261230i"></script>
     <meta name="description" content="تصفّح واستمع إلى نقوش الحكلي المنشورة من ظفار، عُمان. بدون حساب. — Browse and listen to published Hakli inscriptions from Dhofar, Oman.">
     <link rel="icon" href="favicon.ico?v=2" sizes="any">
     <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
@@ -60,7 +61,6 @@
         .header-titles h1 { margin: 0; font-size: 1.6rem; font-weight: 700; letter-spacing: .2px; }
         .header-titles .sub-en { margin: 0; font-size: .95rem; color: rgba(255,255,255,.9); }
         .header-titles .place { margin: 2px 0 0; font-size: 1rem; color: rgba(255,255,255,.82); }
-        .header-titles .place .en-muted { color: inherit; }
         /* ---------- Layout ---------- */
         main { max-width: 960px; margin: 0 auto; padding: 18px 16px 48px; }
         .intro { text-align: center; margin: 8px 0 24px; }
@@ -81,7 +81,7 @@
             transition: transform .12s ease, box-shadow .12s ease;
             display: flex; flex-direction: column; gap: 8px;
             min-height: 100px;
-            text-align: right;
+            text-align: start;
             width: 100%;
             font: inherit; color: inherit;
         }
@@ -175,7 +175,7 @@
         }
         .voice-cta:hover { background: var(--rust); color: #fff; }
         .voice-cta .en-muted { color: rgba(255,255,255,.8); }
-        .footer-cta { margin: 0 0 18px; }
+        .footer-cta { margin: 32px 0 0; text-align: center; }
         /* Small transient toast (e.g. "link copied") */
         .toast {
             position: fixed; inset-inline: 0; bottom: 24px; margin: 0 auto;
@@ -240,13 +240,6 @@
         }
         .retry-btn .en-muted { color: rgba(255,255,255,.75); }
         /* Footer */
-        footer {
-            max-width: 960px; margin: 0 auto; padding: 28px 16px 36px;
-            text-align: center; color: var(--muted); font-size: .85rem; line-height: 1.8;
-            border-top: 1px solid var(--sand-deep);
-        }
-        footer a { color: var(--stone); }
-        footer .en { display: block; font-size: .78rem; }
         .hidden { display: none !important; }
         /* Maturity badges — every entry is public; this only shows how settled it is */
         .st { border-radius: 20px; padding: 2px 10px; font-size: .82rem; font-weight: 600; }
@@ -315,27 +308,29 @@
         .pnav a { color:rgba(255,255,255,.85); text-decoration:none; font-size:14px; padding:5px 12px; border-radius:999px; white-space:nowrap; font-family:system-ui,-apple-system,sans-serif; }
         .pnav a:hover, .pnav a:focus-visible { background:rgba(255,255,255,.14); outline:none; }
         .pnav a[aria-current="page"] { background:rgba(255,255,255,.22); color:#fff; font-weight:700; }
-        .pnav .pen { opacity:.7; font-size:13px; margin-left:4px; }
         .pnav-row { max-width:960px; margin:0 auto 10px; display:flex; justify-content:flex-end; }
-        .fnav { text-align:center; font-size:14px; margin-bottom:10px; font-family:system-ui,-apple-system,sans-serif; }
-        .fnav a { color:var(--patina); text-decoration:none; font-weight:600; }
-        .fnav a:hover { text-decoration:underline; }
-        .fnav .pen { color:var(--muted); font-size:13px; margin-left:3px; font-weight:400; }
-    </style>
+    .site-footer { max-width:980px; margin:32px auto 0; padding:16px 16px 24px; border-top:1px solid #e5e7eb; text-align:center; font:12px/1.65 "Segoe UI",system-ui,-apple-system,"Noto Sans",Roboto,sans-serif; color:#8a7f73; }
+    .site-footer nav { font-size:14px; margin-bottom:8px; }
+    .site-footer nav a { color:var(--purple); text-decoration:none; }
+    .site-footer nav a:hover { text-decoration:underline; }
+    .site-footer nav a[aria-current="page"] { font-weight:700; }
+    .site-footer nav a + a::before { content:"·"; display:inline-block; margin:0 7px; color:#c9c2b8; font-weight:400; }
+    .site-footer .ar { font-family:inherit; }
+    .site-footer div a { color:inherit; text-decoration:none; }
+</style>
 
     <header>
         <div class="pnav-row">
-            <nav class="pnav" aria-label="Main" dir="ltr">
-                <a href="hakli-viewer.html" aria-current="page">نقوش<span class="pen">Viewer</span></a>
-                <a href="index.html">التعرّف<span class="pen">Recognizer</span></a>
+            <nav class="pnav" aria-label="Main" data-lang-switch>
+                <a href="hakli-viewer.html" aria-current="page"><span class="t-ar">نقوش</span><span class="t-en">Viewer</span></a>
+                <a href="index.html"><span class="t-ar">التعرّف</span><span class="t-en">Recognizer</span></a>
             </nav>
         </div>
         <div class="header-inner">
             <img src="header-logo.webp" alt="" onerror="this.style.display='none'">
             <div class="header-titles">
-                <h1 class="ar">نقوش الحكلي</h1>
-                <p class="sub-en en">Hakli Inscriptions</p>
-                <p class="place ar">ظفار، عُمان <span class="en-muted en">· Dhofar, Oman</span></p>
+                <h1><span class="ar t-ar">نقوش الحكلي</span><span class="en t-en">Hakli Inscriptions</span></h1>
+                <p class="place"><span class="ar t-ar">ظفار، عُمان</span><span class="en t-en">Dhofar, Oman</span></p>
             </div>
         </div>
     </header>
@@ -344,56 +339,57 @@
         <!-- GALLERY VIEW -->
         <section id="gallery-view">
             <p class="intro">
-                <span class="ar">تصفّح أرشيف النقوش التي شاركها المجتمع. اضغط على نقش لمشاهدته والاستماع إليه.</span>
-                <span class="en">Browse the community archive of shared inscriptions. Tap one to see it and listen.</span>
+                <span class="ar t-ar">تصفّح أرشيف النقوش التي شاركها المجتمع. اضغط على نقش لمشاهدته والاستماع إليه.</span>
+                <span class="en t-en">Browse the community archive of shared inscriptions. Tap one to see it and listen.</span>
             </p>
             <div class="gallery-tools">
                 <button id="select-toggle" class="sel-toggle" type="button">
                     <span>📖</span>
-                    <span class="ar">اختيار لإنشاء كُتيّب</span>
-                    <span class="en-muted en">Select for booklet</span>
+                    <span class="ar t-ar">اختيار لإنشاء كُتيّب</span>
+                    <span class="en t-en">Select for booklet</span>
                 </button>
             </div>
             <div id="gallery" class="gallery"></div>
             <div id="gallery-state" class="state">
                 <div class="spinner"></div>
-                <div><span class="ar">جارِ التحميل…</span><span class="en">Loading inscriptions…</span></div>
+                <div><span class="ar t-ar">جارِ التحميل…</span><span class="en t-en">Loading inscriptions…</span></div>
             </div>
         </section>
 
         <!-- DETAIL VIEW -->
         <section id="detail-view" class="hidden">
             <div class="detail-top">
-                <button class="back-btn" onclick="goBack()"><span class="ar">رجوع</span> <span class="en-muted en">Back</span> →</button>
-                <button class="share-btn" id="share-btn" type="button"><span>🔗</span> <span class="ar">مشاركة</span> <span class="en-muted en">Share</span></button>
-                <button class="edit-btn" id="edit-btn" type="button"><span>✏️</span> <span class="ar">حرّر</span> <span class="en-muted en">Edit in recognizer</span></button>
+                <button class="back-btn" onclick="goBack()"><span class="ar t-ar">رجوع →</span><span class="en t-en">← Back</span></button>
+                <button class="share-btn" id="share-btn" type="button"><span>🔗</span> <span class="ar t-ar">مشاركة</span> <span class="en t-en">Share</span></button>
+                <button class="edit-btn" id="edit-btn" type="button"><span>✏️</span> <span class="ar t-ar">حرّر</span> <span class="en t-en">Edit in recognizer</span></button>
             </div>
             <div id="detail-content"></div>
         </section>
+        <p class="footer-cta"><a class="voice-cta" href="record.html"><span>🎙️</span> <span class="ar t-ar">أضِف صوتك</span> <span class="en t-en">Add your voice</span></a></p>
     </main>
 
-    <footer>
-        <p class="footer-cta"><a class="voice-cta" href="record.html"><span>🎙️</span> <span class="ar">أضِف صوتك</span> <span class="en-muted en">Add your voice</span></a></p>
-        <nav class="fnav" aria-label="Reference" dir="ltr">
-            <a href="script.html">الخط<span class="pen">Script</span></a> <span aria-hidden="true">·</span>
-            <a href="sounds.html">الأصوات<span class="pen">Sounds</span></a>
+    <!-- Same footer as the recognizer (src/app.jsx) -->
+    <footer class="site-footer">
+        <nav aria-label="Reference">
+            <a href="script.html"><span class="t-ar">الخط</span><span class="t-en">Script</span></a>
+            <a href="sounds.html"><span class="t-ar">الأصوات</span><span class="t-en">Sounds</span></a>
+            <a href="intro/"><span class="t-ar">عن الأداة</span><span class="t-en">About</span></a>
         </nav>
-        <div class="ar">أرشيف مجتمعي · © 2026</div>
-        <div class="en">Based on Ahmad Al-Jallad (2025), <em>The Decipherment of the Dhofari Script</em> · A community archive</div>
-        <div class="en-muted en" id="viewer-ver"></div>
+        <div><span class="t-ar">استنادًا إلى أحمد الجلّاد (2025)، </span><span class="t-en">Based on Ahmad Al-Jallad (2025), </span><em><bdi>The Decipherment of the Dhofari Script</bdi></em></div>
+        <div><span class="t-ar">تجريبي</span><span class="t-en">beta</span> <span class="ver">v261230i</span> · © <span class="year">2026</span> · <a href="azeeb.html"><span class="t-ar">عزيب</span><span class="t-en">Azeeb</span></a></div>
     </footer>
 
     <div class="booklet-tray hidden" id="booklet-tray">
         <span class="bt-count" id="bt-count">0</span>
-        <span class="ar">نقش مُختار</span><span class="en-muted en">selected</span>
-        <button class="bt-go" id="bt-generate" type="button" disabled>📖 <span class="ar">إنشاء كُتيّب</span> <span class="en-muted en">Generate booklet</span></button>
-        <button class="bt-clear" id="bt-clear" type="button"><span class="ar">مسح</span> <span class="en-muted en">Clear</span></button>
-        <button class="bt-cancel" id="bt-cancel" type="button"><span class="ar">تم</span> <span class="en-muted en">Done</span></button>
+        <span class="ar t-ar">نقش مُختار</span><span class="en t-en">selected</span>
+        <button class="bt-go" id="bt-generate" type="button" disabled>📖 <span class="ar t-ar">إنشاء كُتيّب</span> <span class="en t-en">Generate booklet</span></button>
+        <button class="bt-clear" id="bt-clear" type="button"><span class="ar t-ar">مسح</span> <span class="en t-en">Clear</span></button>
+        <button class="bt-cancel" id="bt-cancel" type="button"><span class="ar t-ar">تم</span> <span class="en t-en">Done</span></button>
     </div>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <script src="src/utils/photo.js?v=261230h"></script>
+    <script src="src/utils/photo.js?v=261230i"></script>
     <script>
     (function () {
         'use strict';
@@ -404,7 +400,6 @@
         var LIST_URL = 'https://us-central1-tawkin-blue.cloudfunctions.net/listInscriptions';
         var BUCKET_BASE = 'https://storage.googleapis.com/hakli-archive-tawkin-blue';
         var SOUNDS_URL = 'https://us-central1-tawkin-blue.cloudfunctions.net/listGlyphSounds';
-        var VIEWER_VERSION = 'v261230h';
         var _glyphSounds = {}; // glyphId -> [ {url, speaker, voice}, ... ]
 
         var galleryView = document.getElementById('gallery-view');
@@ -412,6 +407,9 @@
         var galleryEl = document.getElementById('gallery');
         var galleryState = document.getElementById('gallery-state');
         var detailContent = document.getElementById('detail-content');
+
+        var say = HgrLang.say, both = HgrLang.html;
+        window.addEventListener('hgr-lang', function () { renderVoicePicker(); });
 
         function esc(s) {
             return String(s == null ? '' : s)
@@ -421,8 +419,14 @@
 
         function fmtDate(iso) {
             if (!iso) return '';
-            try { return new Date(iso).toLocaleDateString('ar', { year: 'numeric', month: 'long', day: 'numeric' }); }
+            try { return new Date(iso).toLocaleDateString(say('ar', 'en-GB'), { year: 'numeric', month: 'long', day: 'numeric' }); }
             catch (e) { return ''; }
+        }
+        // The date in both languages, as HTML that follows the switch
+        function dateHtml(iso) {
+            if (!iso) return '';
+            var part = function (loc) { return esc(new Date(iso).toLocaleDateString(loc, { year: 'numeric', month: 'long', day: 'numeric' })); };
+            try { return both(part('ar'), part('en-GB')); } catch (e) { return ''; }
         }
 
         // Reading maturity (all public): draft -> review -> final
@@ -459,7 +463,7 @@
         // ---- Load the published list from the archive catalog ----
         function loadGallery() {
             galleryState.classList.remove('hidden');
-            galleryState.innerHTML = '<div class="spinner"></div><div><span class="ar">جارِ التحميل…</span><span class="en">Loading inscriptions…</span></div>';
+            galleryState.innerHTML = '<div class="spinner"></div><div><span class="ar t-ar">جارِ التحميل…</span><span class="en t-en">Loading inscriptions…</span></div>';
             galleryEl.innerHTML = '';
 
             fetch(LIST_URL)
@@ -467,7 +471,7 @@
                 .then(function (data) {
                     var items = (data && data.items) || [];
                     if (!items.length) {
-                        galleryState.innerHTML = '<div class="big">📜</div><div><span class="ar">لا توجد نقوش منشورة بعد.</span><span class="en">No published inscriptions yet.</span></div>';
+                        galleryState.innerHTML = '<div class="big">📜</div><div><span class="ar t-ar">لا توجد نقوش منشورة بعد.</span><span class="en t-en">No published inscriptions yet.</span></div>';
                         return;
                     }
                     // Server already returns published, non-hidden, newest-first.
@@ -483,17 +487,17 @@
                 .catch(function (err) {
                     galleryState.innerHTML =
                         '<div class="big">🌐</div>' +
-                        '<div><span class="ar">تعذّر تحميل النقوش. يرجى التحقق من الاتصال.</span>' +
-                        '<span class="en">Could not load inscriptions. Please check your connection.</span></div>' +
-                        '<button class="retry-btn" onclick="HGRViewer.loadGallery()"><span class="ar">حاول مجددًا</span> <span class="en-muted en">Try again</span></button>';
+                        '<div><span class="ar t-ar">تعذّر تحميل النقوش. يرجى التحقق من الاتصال.</span>' +
+                        '<span class="en t-en">Could not load inscriptions. Please check your connection.</span></div>' +
+                        '<button class="retry-btn" onclick="HGRViewer.loadGallery()"><span class="ar t-ar">حاول مجددًا</span> <span class="en t-en">Try again</span></button>';
                     console.error('Gallery load failed:', err);
                 });
         }
 
         function renderCard(item) {
-            var title = item.title || 'بدون عنوان';
+            var title = item.title || say('بدون عنوان', 'Untitled');
             var glyphCount = (typeof item.glyphCount === 'number') ? item.glyphCount : null;
-            var date = fmtDate(item.createdAt);
+            var date = dateHtml(item.createdAt);
 
             var si = statusInfo(item.status);
             var imgUrl = BUCKET_BASE + '/inscriptions/' + encodeURIComponent(item.id) + '.img';
@@ -507,12 +511,12 @@
                 '<img class="card-thumb" src="' + imgUrl + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' +
                 '<div class="title">' + esc(title) + '</div>' +
                 '<div class="meta">' +
-                    '<span class="chip st ' + si.cls + '">' + si.ar + '</span>' +
-                    (glyphCount ? '<span class="chip">' + glyphCount + ' ' + (glyphCount === 1 ? 'حرف' : 'حروف') + '</span>' : '') +
+                    '<span class="chip st ' + si.cls + '">' + both(si.ar, si.en) + '</span>' +
+                    (glyphCount ? '<span class="chip">' + both(glyphCount + (glyphCount === 1 ? ' حرف' : ' حروف'), glyphCount + (glyphCount === 1 ? ' letter' : ' letters')) + '</span>' : '') +
                     (item.hasAudio ? '<span class="chip">🔊</span>' : '') +
-                    (date ? '<span>' + esc(date) + '</span>' : '') +
+                    (date ? '<span>' + date + '</span>' : '') +
                 '</div>' +
-                '<div class="go">عرض واستماع <span class="en-muted en">View &amp; listen</span> ←</div>';
+                '<div class="go">' + both('عرض واستماع ←', 'View &amp; listen →') + '</div>';
             // In select mode a tap toggles booklet selection; otherwise navigate by URL
             // hash so the inscription is shareable and Back returns to the gallery.
             card.addEventListener('click', function () {
@@ -535,13 +539,13 @@
             detailView.classList.remove('hidden');
             window.scrollTo(0, 0);
             detailContent.innerHTML =
-                '<div class="state"><div class="spinner"></div><div><span class="ar">جارِ الفتح…</span><span class="en">Opening…</span></div></div>';
+                '<div class="state"><div class="spinner"></div><div><span class="ar t-ar">جارِ الفتح…</span><span class="en t-en">Opening…</span></div></div>';
 
             if (!blobUrl) {
                 detailContent.innerHTML =
                     '<div class="state"><div class="big">🌐</div>' +
-                    '<div><span class="ar">تعذّر فتح هذا النقش.</span>' +
-                    '<span class="en">Could not open this inscription.</span></div></div>';
+                    '<div><span class="ar t-ar">تعذّر فتح هذا النقش.</span>' +
+                    '<span class="en t-en">Could not open this inscription.</span></div></div>';
                 return;
             }
 
@@ -552,8 +556,8 @@
                 .catch(function (err) {
                     detailContent.innerHTML =
                         '<div class="state"><div class="big">🌐</div>' +
-                        '<div><span class="ar">تعذّر فتح هذا النقش.</span>' +
-                        '<span class="en">Could not open this inscription.</span></div></div>';
+                        '<div><span class="ar t-ar">تعذّر فتح هذا النقش.</span>' +
+                        '<span class="en t-en">Could not open this inscription.</span></div></div>';
                     console.error('Open failed:', err);
                 });
         }
@@ -616,7 +620,7 @@
             if (total > 1 || r.label) {
                 h += '<div class="reading-head">' +
                     (total > 1 ? '<span class="reading-n">' + n + '</span>' : '') +
-                    '<span class="reading-by">' + (r.label ? esc(r.label) : '<span class="en-muted">مجهول · Anonymous</span>') + '</span></div>';
+                    '<span class="reading-by">' + (r.label ? esc(r.label) : '<span class="en-muted">' + both('مجهول', 'Anonymous') + '</span>') + '</span></div>';
             }
             if ((r.ar || '').trim()) h += '<div class="translation-ar ar" dir="rtl">' + esc(r.ar) + '</div>';
             if ((r.ar || '').trim() && (r.en || '').trim()) h += '<hr class="divider">';
@@ -626,7 +630,7 @@
         }
 
         function renderDetail(hki, fallbackTitle, status, date) {
-            var title = hki.inscriptionTitle || fallbackTitle || 'بدون عنوان';
+            var title = hki.inscriptionTitle || fallbackTitle || say('بدون عنوان', 'Untitled');
             var source = hki.inscriptionSource || '';
             var rtl = hki.readingDirection !== 'ltr'; // Hakli defaults RTL
             var si = statusInfo(status);
@@ -634,13 +638,13 @@
             var html = '';
             html += '<h1 class="detail-title" translate="no">' + esc(title) + '</h1>';
             if (source) html += '<p class="detail-source">' + esc(source) + '</p>';
-            html += '<div class="detail-stage"><span class="chip st ' + si.cls + '">' + si.ar + ' · <span class="en">' + si.en + '</span></span>' +
-                (date ? ' <span class="detail-date en-muted" translate="no">' + fmtDate(date) + '</span>' : '') +
+            html += '<div class="detail-stage"><span class="chip st ' + si.cls + '">' + both(si.ar, si.en) + '</span>' +
+                (date ? ' <span class="detail-date en-muted" translate="no">' + dateHtml(date) + '</span>' : '') +
                 '</div>';
             if (status && status !== 'final') {
                 html += '<div class="status-note">' +
-                    '<span class="ar">هذه قراءة قيد الإنجاز — الملاحظات والتصحيحات مُرحَّب بها.</span>' +
-                    '<span class="en">This reading is still in progress — comments and corrections are welcome.</span>' +
+                    '<span class="ar t-ar">هذه قراءة قيد الإنجاز — الملاحظات والتصحيحات مُرحَّب بها.</span>' +
+                    '<span class="en t-en">This reading is still in progress — comments and corrections are welcome.</span>' +
                     '</div>';
             }
 
@@ -650,11 +654,11 @@
                     '<div class="img-wrap" id="imgwrap">' +
                         '<img class="source-img" id="srcimg" src="' + esc(hki.image) + '" alt="' + esc(title) + '">' +
                     '</div>' +
-                    '<p class="img-hint"><span class="ar">اضغط على رمز لرؤية قراءته</span> ' +
-                    '<span class="en-muted en">Tap a symbol to see its reading</span></p>' +
+                    '<p class="img-hint"><span class="ar t-ar">اضغط على رمز لرؤية قراءته</span> ' +
+                    '<span class="en t-en">Tap a symbol to see its reading</span></p>' +
                     '<div class="readalong-bar">' +
-                        '<button class="readalong-btn" id="ra-btn" type="button">▶ <span class="ar">تهجَّ معي</span> <span class="en-muted en">Spell along</span></button>' +
-                        '<label class="voice-pick" id="voice-pick" hidden><span class="ar">الصوت</span> <span class="en-muted en">Voice</span>' +
+                        '<button class="readalong-btn" id="ra-btn" type="button">▶ <span class="ar t-ar">تهجَّ معي</span> <span class="en t-en">Spell along</span></button>' +
+                        '<label class="voice-pick" id="voice-pick" hidden><span class="ar t-ar">الصوت</span> <span class="en t-en">Voice</span>' +
                             '<select id="voice-sel" aria-label="Voice for the letter sounds"></select></label>' +
                         '<span class="readalong-progress" id="ra-prog"></span>' +
                     '</div>' +
@@ -665,13 +669,13 @@
             html += '<div class="panel audio-panel">' +
                 '<div class="audio-lead">' +
                     '<span class="icon">🔊</span>' +
-                    '<span class="label-ar ar">استمع</span>' +
-                    '<span class="label-en en">Listen</span>' +
+                    '<span class="label-ar ar t-ar">استمع</span>' +
+                    '<span class="label-en en t-en">Listen</span>' +
                 '</div>';
             if (hki.audioData) {
                 html += '<audio controls preload="none" src="' + esc(hki.audioData) + '"></audio>';
             } else {
-                html += '<div class="no-audio"><span class="ar">لا يوجد تسجيل بعد</span> <span class="en-muted en">No recording yet</span></div>';
+                html += '<div class="no-audio"><span class="ar t-ar">لا يوجد تسجيل بعد</span> <span class="en t-en">No recording yet</span></div>';
             }
             html += '</div>';
 
@@ -681,11 +685,11 @@
             var arabicTr = buildTranscription(hki, 'arabic');
             if (translit || arabicTr) {
                 html += '<div class="panel reading-sticky">' +
-                    '<h2><span class="lbl-ar ar">النسخ</span><span class="lbl-en en">Reading</span></h2>';
+                    '<h2><span class="lbl-ar ar t-ar">النسخ</span><span class="lbl-en en t-en">Reading</span></h2>';
                 if (arabicTr) html += '<div class="trans-ar ar" translate="no" dir="' + (rtl ? 'rtl' : 'ltr') + '">' + arabicTr + '</div>';
                 if (arabicTr && translit) html += '<hr class="divider">';
                 if (translit) {
-                    html += '<p class="sub-head">Transliteration</p>';
+                    html += '<p class="sub-head">' + both('النقل الحرفي', 'Transliteration') + '</p>';
                     html += '<div class="translit" translate="no" dir="ltr">' + translit + '</div>';
                 }
                 html += '</div>';
@@ -707,8 +711,8 @@
                         ? '<a class="sym-voice" href="record.html#' + gKey + '"' +
                             ' aria-label="' + esc('Add your voice for ' + (tr || ('symbol ' + (i + 1)))) + '">' +
                             '<span aria-hidden="true">🎙️</span>' +
-                            '<span class="ar">أضِف صوتك</span>' +
-                            '<span class="en-muted en">Add voice</span></a>'
+                            '<span class="ar t-ar">أضِف صوتك</span>' +
+                            '<span class="en t-en">Add voice</span></a>'
                         : '';
                     legend += '<div class="sym sym-link" data-idx="' + i + '" role="button" tabindex="0"' +
                         ' aria-label="' + esc('Symbol ' + (i + 1) + (tr ? ': ' + tr : '') + (ar ? ' ' + ar : '')) + '" style="cursor:pointer">' +
@@ -721,7 +725,7 @@
                         '</div>';
                 });
                 html += '<div class="panel">' +
-                    '<h2><span class="lbl-ar ar">الرموز</span><span class="lbl-en en">Symbols</span></h2>' +
+                    '<h2><span class="lbl-ar ar t-ar">الرموز</span><span class="lbl-en en t-en">Symbols</span></h2>' +
                     '<div class="sym-grid">' + legend + '</div></div>';
             }
 
@@ -730,8 +734,8 @@
             if (readings.length) {
                 var multi = readings.length > 1;
                 html += '<div class="panel">' +
-                    '<h2><span class="lbl-ar ar">' + (multi ? 'الترجمات' : 'الترجمة') + '</span>' +
-                    '<span class="lbl-en en">' + (multi ? 'Interpretations (' + readings.length + ')' : 'Translation') + '</span></h2>';
+                    '<h2><span class="lbl-ar ar t-ar">' + (multi ? 'الترجمات' : 'الترجمة') + '</span>' +
+                    '<span class="lbl-en en t-en">' + (multi ? 'Interpretations (' + readings.length + ')' : 'Translation') + '</span></h2>';
                 readings.forEach(function (r, i) { html += readingCardHtml(r, i + 1, readings.length); });
                 html += '</div>';
             }
@@ -739,7 +743,7 @@
             // Notes
             if (hki.inscriptionNotes && hki.inscriptionNotes.trim()) {
                 html += '<div class="panel">' +
-                    '<h2><span class="lbl-ar ar">ملاحظات</span><span class="lbl-en en">Notes</span></h2>' +
+                    '<h2><span class="lbl-ar ar t-ar">ملاحظات</span><span class="lbl-en en t-en">Notes</span></h2>' +
                     '<div class="notes">' + esc(hki.inscriptionNotes) + '</div>' +
                     '</div>';
             }
@@ -890,10 +894,10 @@
                     if (t.voice === 'female' || t.voice === 'male') voices[t.voice] = 1;
                 });
             });
-            var opts = [{ value: '', label: 'أحدث تسجيل · Newest recording' }];
+            var opts = [{ value: '', label: say('أحدث تسجيل', 'Newest recording') }];
             if (voices.female && voices.male) {
-                opts.push({ value: 'v:female', label: 'صوت نسائي · Female voice' });
-                opts.push({ value: 'v:male', label: 'صوت رجالي · Male voice' });
+                opts.push({ value: 'v:female', label: say('صوت نسائي', 'Female voice') });
+                opts.push({ value: 'v:male', label: say('صوت رجالي', 'Male voice') });
             }
             var names = Object.keys(speakers).sort(function (a, b) {
                 return Object.keys(speakers[b].glyphs).length - Object.keys(speakers[a].glyphs).length || a.localeCompare(b);
@@ -950,8 +954,8 @@
             var btn = document.getElementById('ra-btn');
             if (!btn) return;
             btn.innerHTML = playing
-                ? '⏸ <span class="ar">إيقاف</span> <span class="en-muted en">Pause</span>'
-                : '▶ <span class="ar">تهجَّ معي</span> <span class="en-muted en">Spell along</span>';
+                ? '⏸ <span class="ar t-ar">إيقاف</span> <span class="en t-en">Pause</span>'
+                : '▶ <span class="ar t-ar">تهجَّ معي</span> <span class="en t-en">Spell along</span>';
         }
         function raStop() {
             _ra.playing = false;
@@ -1021,11 +1025,11 @@
                 navigator.share({ title: title, url: url }).catch(function () {});
             } else if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(url).then(
-                    function () { toast('تم نسخ الرابط · Link copied'); },
+                    function () { toast(say('تم نسخ الرابط', 'Link copied')); },
                     function () { toast(url); }
                 );
             } else {
-                window.prompt('انسخ الرابط · Copy link', url);
+                window.prompt(say('انسخ الرابط', 'Copy link'), url);
             }
         }
 
@@ -1221,23 +1225,22 @@
 
         function buildBookletHtml(entries) {
             var today = '';
-            try { today = new Date().toLocaleDateString('ar', { year: 'numeric', month: 'long', day: 'numeric' }); } catch (e) {}
+            try { today = new Date().toLocaleDateString(say('ar', 'en-GB'), { year: 'numeric', month: 'long', day: 'numeric' }); } catch (e) {}
             var sectionsData = [];
             var soundsData = {}; // "s-i" -> recording URL (for tap-to-hear)
             var body = '';
 
             body += '<div class="bk-cover">' +
-                '<h1>نقوش الحكلي</h1>' +
-                '<p class="bk-sub">Hakli Inscriptions · كُتيّب</p>' +
-                '<span class="bk-count">' + entries.length + ' ' + (entries.length === 1 ? 'نقش' : 'نقوش') + '</span>' +
+                '<h1>' + say('نقوش الحكلي', 'Hakli Inscriptions') + '</h1>' +
+                '<span class="bk-count">' + entries.length + ' ' + (entries.length === 1 ? say('نقش', 'inscription') : say('نقوش', 'inscriptions')) + '</span>' +
                 (today ? '<div class="bk-attr">' + esc(today) + '</div>' : '') +
-                '<div class="bk-attr">Based on Ahmad Al-Jallad (2025), The Decipherment of the Dhofari Script · A community archive</div>' +
+                '<div class="bk-attr">' + say('استنادًا إلى أحمد الجلّاد (2025)، ', 'Based on Ahmad Al-Jallad (2025), ') + '<bdi>The Decipherment of the Dhofari Script</bdi> · ' + say('أرشيف مجتمعي', 'A community archive') + '</div>' +
                 '</div>';
 
             if (entries.length > 1) {
-                var toc = '<nav class="bk-toc"><h2>المحتويات · Contents</h2><ol>';
+                var toc = '<nav class="bk-toc"><h2>' + say('المحتويات', 'Contents') + '</h2><ol>';
                 entries.forEach(function (e, s) {
-                    var t = (e.hki.inscriptionTitle || e.item.title || 'بدون عنوان');
+                    var t = (e.hki.inscriptionTitle || e.item.title || say('بدون عنوان', 'Untitled'));
                     toc += '<li><a href="#sec' + s + '">' + esc(t) + '</a></li>';
                 });
                 toc += '</ol></nav>';
@@ -1246,7 +1249,7 @@
 
             entries.forEach(function (e, s) {
                 var hki = e.hki;
-                var title = hki.inscriptionTitle || e.item.title || 'بدون عنوان';
+                var title = hki.inscriptionTitle || e.item.title || say('بدون عنوان', 'Untitled');
                 var source = hki.inscriptionSource || '';
                 var status = e.item.status;
                 var si = statusInfo(status);
@@ -1264,9 +1267,9 @@
                 sectionsData.push({ boxes: boxes });
 
                 var sec = '<section class="bk-insc" id="sec' + s + '">';
-                sec += '<h2 class="bk-title" dir="rtl" translate="no">' + esc(title) + '</h2>';
+                sec += '<h2 class="bk-title" dir="auto" translate="no">' + esc(title) + '</h2>';
                 if (source) sec += '<p class="bk-source" translate="no">' + esc(source) + '</p>';
-                sec += '<p class="bk-meta"><span class="bk-chip ' + si.cls + '">' + si.ar + ' · ' + si.en + '</span>' +
+                sec += '<p class="bk-meta"><span class="bk-chip ' + si.cls + '">' + say(si.ar, si.en) + '</span>' +
                     (date ? ' · <span translate="no">' + esc(date) + '</span>' : '') + '</p>';
 
                 if (hki.image) {
@@ -1293,7 +1296,7 @@
                         if (snd) soundsData[s + '-' + i] = snd;
                         leg += '<div class="bk-sym' + (snd ? ' has-sound' : '') + '" data-g="' + s + '-' + i + '">' +
                             '<span class="bk-symn">' + (i + 1) + '</span>' +
-                            (snd ? '<span class="bk-snd" title="Tap to hear">🔊</span>' : '') +
+                            (snd ? '<span class="bk-snd" title="' + say('اضغط للاستماع', 'Tap to hear') + '">🔊</span>' : '') +
                             (thumb ? '<img class="bk-symimg" src="' + esc(thumb) + '" alt="">' : '<div class="bk-symimg">◻</div>') +
                             '<div class="bk-symtr" dir="ltr" translate="no">' + esc(tr) + '</div>' +
                             (ar ? '<div class="bk-symar" translate="no">' + esc(ar) + '</div>' : '') +
@@ -1306,12 +1309,12 @@
                 var readings = e.readings || allReadings(hki);
                 if (readings.length) {
                     var multi = readings.length > 1;
-                    sec += '<div class="bk-trans"><h3>' + (multi ? ('الترجمات · Interpretations (' + readings.length + ')') : 'الترجمة · Translation') + '</h3>';
+                    sec += '<div class="bk-trans"><h3>' + (multi ? say('الترجمات', 'Interpretations') + ' (' + readings.length + ')' : say('الترجمة', 'Translation')) + '</h3>';
                     readings.forEach(function (r, ri) {
                         sec += '<div class="bk-interp">';
                         if (multi || r.label) {
                             sec += '<div class="bk-interp-head">' + (multi ? '<span class="bk-interp-n">' + (ri + 1) + '</span>' : '') +
-                                '<span class="bk-interp-by">' + (r.label ? esc(r.label) : 'Anonymous · مجهول') + '</span></div>';
+                                '<span class="bk-interp-by">' + (r.label ? esc(r.label) : say('مجهول', 'Anonymous')) + '</span></div>';
                         }
                         if ((r.ar || '').trim()) sec += '<div class="bk-trans-ar" dir="rtl">' + esc(r.ar) + '</div>';
                         if ((r.en || '').trim()) sec += '<div class="bk-trans-en" dir="ltr">' + esc(r.en) + '</div>';
@@ -1322,18 +1325,18 @@
                 }
 
                 if (hki.inscriptionNotes && hki.inscriptionNotes.trim()) {
-                    sec += '<div class="bk-notes"><h3>ملاحظات · Notes</h3><div>' + esc(hki.inscriptionNotes) + '</div></div>';
+                    sec += '<div class="bk-notes"><h3>' + say('ملاحظات', 'Notes') + '</h3><div>' + esc(hki.inscriptionNotes) + '</div></div>';
                 }
 
                 sec += '</section>';
                 body += sec;
             });
 
-            var doc = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
+            var doc = '<!doctype html><html lang="' + say('ar', 'en') + '" dir="' + say('rtl', 'ltr') + '"><head><meta charset="utf-8">' +
                 '<meta name="viewport" content="width=device-width, initial-scale=1">' +
-                '<title>نقوش الحكلي · Hakli Inscriptions</title>' +
+                '<title>' + say('نقوش الحكلي', 'Hakli Inscriptions') + '</title>' +
                 '<style>' + BOOKLET_CSS + '</style></head><body>' +
-                '<div class="bk-bar no-print"><button type="button" onclick="window.print()">🖨 طباعة / حفظ PDF · Print / Save as PDF</button></div>' +
+                '<div class="bk-bar no-print"><button type="button" onclick="window.print()">🖨 ' + say('طباعة / حفظ PDF', 'Print / Save as PDF') + '</button></div>' +
                 body +
                 '<scr' + 'ipt>var SECTIONS = ' + scriptJson(sectionsData) + ';' +
                     'var SOUNDS = ' + scriptJson(soundsData) + ';' + BOOKLET_JS + '</scr' + 'ipt>' +
@@ -1355,7 +1358,7 @@
             if (w) {
                 w.document.write('<!doctype html><meta charset="utf-8"><title>…</title>' +
                     '<body style="font-family:system-ui,sans-serif;padding:48px;text-align:center;color:#5d4e6d">' +
-                    '<div style="font-size:2rem">📖</div><p>جارِ إنشاء الكُتيّب…<br>Generating booklet…</p></body>');
+                    '<div style="font-size:2rem">📖</div><p>' + say('جارِ إنشاء الكُتيّب…', 'Generating booklet…') + '</p></body>');
             }
             var go = document.getElementById('bt-generate');
             if (go) go.disabled = true;
@@ -1372,8 +1375,8 @@
                 entries = entries.filter(function (e) { return e.hki; });
                 if (go) go.disabled = false;
                 if (!entries.length) {
-                    if (w) w.document.body.innerHTML = '<p style="font-family:system-ui;padding:48px;text-align:center">تعذّر التحميل · Could not load the selected inscriptions.</p>';
-                    else toast('تعذّر التحميل · Could not load');
+                    if (w) w.document.body.innerHTML = '<p style="font-family:system-ui;padding:48px;text-align:center">' + say('تعذّر تحميل النقوش المختارة.', 'Could not load the selected inscriptions.') + '</p>';
+                    else toast(say('تعذّر التحميل', 'Could not load'));
                     return;
                 }
                 entries.forEach(function (e) { e.readings = allReadings(e.hki); });
@@ -1400,17 +1403,16 @@
             var ov = document.createElement('div');
             ov.className = 'bk-picker-ov';
             var h = '<div class="bk-picker" role="dialog" aria-modal="true">' +
-                '<h3 class="ar">اختر الترجمات المضمّنة</h3>' +
-                '<p class="en-muted en" style="margin:0 0 6px">Choose which interpretations to include</p>' +
+                '<h3>' + both('اختر الترجمات المضمّنة', 'Choose which interpretations to include') + '</h3>' +
                 '<div class="bk-picker-list">';
             entries.forEach(function (e, ei) {
-                var title = esc(e.hki.inscriptionTitle || e.item.title || 'بدون عنوان');
+                var title = esc(e.hki.inscriptionTitle || e.item.title || say('بدون عنوان', 'Untitled'));
                 h += '<div class="bk-picker-insc"><div class="bk-picker-t" translate="no">' + title + '</div>';
                 if (e.readings.length <= 1) {
-                    h += '<div class="en-muted" style="font-size:.82rem">' + (e.readings.length ? '1 reading' : 'no reading') + '</div>';
+                    h += '<div class="en-muted" style="font-size:.82rem">' + (e.readings.length ? both('ترجمة واحدة', '1 reading') : both('بلا ترجمة', 'no reading')) + '</div>';
                 } else {
                     e.readings.forEach(function (r, ri) {
-                        var label = r.label ? esc(r.label) : 'Anonymous · مجهول';
+                        var label = r.label ? esc(r.label) : say('مجهول', 'Anonymous');
                         var snip = esc(((r.en || r.ar || '').trim()).slice(0, 70));
                         h += '<label class="bk-picker-row"><input type="checkbox" data-e="' + ei + '" data-r="' + ri + '" checked>' +
                             '<span class="bk-picker-by">' + label + '</span>' +
@@ -1420,8 +1422,8 @@
                 h += '</div>';
             });
             h += '</div><div class="bk-picker-actions">' +
-                '<button class="bk-picker-cancel" type="button"><span class="ar">إلغاء</span> <span class="en-muted en">Cancel</span></button>' +
-                '<button class="bk-picker-go" type="button">📖 <span class="ar">إنشاء</span> <span class="en-muted en">Create</span></button>' +
+                '<button class="bk-picker-cancel" type="button"><span class="ar t-ar">إلغاء</span> <span class="en t-en">Cancel</span></button>' +
+                '<button class="bk-picker-go" type="button">📖 <span class="ar t-ar">إنشاء</span> <span class="en t-en">Create</span></button>' +
                 '</div></div>';
             ov.innerHTML = h;
             document.body.appendChild(ov);
@@ -1462,7 +1464,7 @@
         // loads it (index.html#edit=<blobUrl>&id=<id>) for editing / Save a copy / publish.
         function editCurrent() {
             var it = _currentItem;
-            if (!it || !it.blobUrl) { toast('تعذّر فتح المحرّر · Cannot open the editor'); return; }
+            if (!it || !it.blobUrl) { toast(say('تعذّر فتح المحرّر', 'Cannot open the editor')); return; }
             var url = 'index.html#edit=' + encodeURIComponent(it.blobUrl) +
                 (it.id != null ? '&id=' + encodeURIComponent(String(it.id)) : '');
             window.location.href = url;
@@ -1488,8 +1490,6 @@
         var _shareBtn = document.getElementById('share-btn');
         if (_shareBtn) _shareBtn.addEventListener('click', shareCurrent);
 
-        var _vEl = document.getElementById('viewer-ver');
-        if (_vEl) _vEl.textContent = 'viewer ' + VIEWER_VERSION;
         // Load the glyph-sound manifest so tap-to-hear / read-along can speak.
         fetch(SOUNDS_URL).then(function (r) { return r.json(); })
             .then(function (d) { _glyphSounds = (d && d.sounds) || {}; renderVoicePicker(); })
@@ -1497,6 +1497,6 @@
         loadGallery();
     })();
     </script>
-    <script src="src/utils/offline.js?v=261230h"></script>
+    <script src="src/utils/offline.js?v=261230i"></script>
 </body>
 </html>

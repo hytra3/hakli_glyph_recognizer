@@ -4,7 +4,7 @@
 // (OpenCV.js, chart+templates, libraries) so offline recognition survives
 // both a fresh install and every deploy.
 
-const CACHE_VERSION = 'v261230h';
+const CACHE_VERSION = 'v261230i';
 const CACHE_NAME = `hakli-${CACHE_VERSION}`;          // app shell (versioned)
 const RUNTIME_CACHE = `hakli-runtime-${CACHE_VERSION}`; // same-origin app code (versioned)
 const STABLE_CACHE = 'hakli-stable-v1';               // heavy immutable deps (NOT purged on deploy)
@@ -31,6 +31,7 @@ const ESSENTIAL_ASSETS = [
 
 // Scripts of the standalone pages, tagged with the same version as the app
 const PAGE_SCRIPTS = [
+  'src/core/lang.js',
   'src/utils/photo.js',
   'src/utils/offline.js',
   'src/auth/firebase-auth.js'

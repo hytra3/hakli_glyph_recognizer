@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>تعرّف على مُعرِّف رموز الحكلي · About the Hakli Glyph Recognizer</title>
+<title data-ar="تعرّف على مُعرِّف رموز الحكلي" data-en="About the Hakli Glyph Recognizer">تعرّف على مُعرِّف رموز الحكلي · About the Hakli Glyph Recognizer</title>
+    <script src="../src/core/lang.js?v=261230i"></script>
 <meta name="description" content="أداة لقراءة نقوش ظفار القديمة وتوثيقها. — A tool for reading and documenting the ancient inscriptions of Dhofar.">
 <meta property="og:title" content="مُعرِّف رموز الحكلي · Hakli Glyph Recognizer">
 <meta property="og:description" content="أداة لقراءة نقوش ظفار القديمة وتوثيقها. — A tool for reading and documenting the ancient inscriptions of Dhofar.">
@@ -16,108 +17,120 @@
     * { box-sizing:border-box; }
     body { margin:0; background:var(--sand); color:var(--ink); font-family:"Noto Naskh Arabic","Segoe UI",system-ui,-apple-system,"Noto Sans",Roboto,sans-serif; font-size:18px; line-height:1.8; }
     .ar { font-family:"Traditional Arabic","Arabic Typesetting","Scheherazade New","Scheherazade","Noto Naskh Arabic",serif; font-size:1.15em; }
-    .en { display:block; direction:ltr; text-align:left; unicode-bidi:isolate; color:var(--muted); font-size:.88em; line-height:1.6; font-family:"Segoe UI",system-ui,-apple-system,"Noto Sans",Roboto,sans-serif; }
+    .en { line-height:1.65; font-family:"Segoe UI",system-ui,-apple-system,"Noto Sans",Roboto,sans-serif; }
     p { margin:0 0 6px; }
     header { background:linear-gradient(135deg,var(--purple) 0%,var(--patina) 140%); color:#fff; padding:14px 16px 18px; }
     .in { max-width:760px; margin:0 auto; }
     .pnav-row { display:flex; justify-content:flex-end; margin-bottom:10px; }
     .pnav a { color:rgba(255,255,255,.85); text-decoration:none; font-size:14px; padding:5px 12px; border-radius:999px; white-space:nowrap; font-family:system-ui,-apple-system,sans-serif; }
     .pnav a:hover, .pnav a:focus-visible { background:rgba(255,255,255,.14); }
-    .pnav .pen { opacity:.7; font-size:13px; margin-left:4px; }
     .brand { display:flex; align-items:center; gap:14px; }
     .brand img { width:48px; height:48px; border-radius:50%; flex-shrink:0; }
     h1 { margin:0; font-size:1.6rem; line-height:1.4; }
-    header .en { color:rgba(255,255,255,.85); text-align:right; }
     main { max-width:760px; margin:0 auto; padding:18px 16px 30px; }
     .hero { display:block; width:100%; height:380px; object-fit:cover; object-position:center 12%; border-radius:14px; box-shadow:var(--shadow); margin-bottom:20px; }
     h2 { color:var(--purple); font-size:1.35rem; margin:32px 0 10px; line-height:1.4; }
-    h2 .en { font-size:.75rem; color:var(--rust); text-align:right; font-weight:600; letter-spacing:.04em; }
     .acts { display:flex; flex-wrap:wrap; gap:10px; margin:18px 0 0; }
     .act { flex:1 1 200px; text-align:center; text-decoration:none; background:var(--purple); color:#fff; border-radius:12px; padding:12px 16px; font-weight:700; line-height:1.5; }
     .act.b { background:var(--rust); } .act.c { background:#fff; color:var(--purple); box-shadow:inset 0 0 0 2px var(--purple); }
     .act:hover { filter:brightness(1.08); }
-    .act .en { text-align:center; color:inherit; font-weight:400; font-size:.82rem; }
     ol, ul { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
     li { background:#fff; border-radius:14px; box-shadow:var(--shadow); padding:14px 16px; }
     ol { counter-reset:s; }
     ol li { counter-increment:s; position:relative; padding-inline-start:62px; }
-    ol li::before { content:counter(s,arabic-indic); position:absolute; inset-inline-start:14px; top:16px; width:34px; height:34px; border-radius:50%; background:var(--patina); color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center; line-height:1; }
+    ol li::before { content:counter(s); position:absolute; inset-inline-start:14px; top:16px; width:34px; height:34px; border-radius:50%; background:var(--patina); color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center; line-height:1; }
+    [data-lang="ar"] ol li::before { content:counter(s,arabic-indic); }
     li a { color:var(--rust); }
     li b { color:var(--purple); }
     .note { margin-top:36px; padding-top:18px; border-top:1px solid #e3dacb; }
-    footer { text-align:center; font-size:14px; color:var(--muted); padding:0 16px 30px; }
-    footer a { color:var(--patina); text-decoration:none; font-weight:600; } footer a:hover { text-decoration:underline; }
     @media (max-width:520px) { .hero { height:220px; } }
+    .site-footer { max-width:980px; margin:32px auto 0; padding:16px 16px 24px; border-top:1px solid #e5e7eb; text-align:center; font:12px/1.65 "Segoe UI",system-ui,-apple-system,"Noto Sans",Roboto,sans-serif; color:#8a7f73; }
+    .site-footer nav { font-size:14px; margin-bottom:8px; }
+    .site-footer nav a { color:var(--purple); text-decoration:none; }
+    .site-footer nav a:hover { text-decoration:underline; }
+    .site-footer nav a[aria-current="page"] { font-weight:700; }
+    .site-footer nav a + a::before { content:"·"; display:inline-block; margin:0 7px; color:#c9c2b8; font-weight:400; }
+    .site-footer .ar { font-family:inherit; }
+    .site-footer div a { color:inherit; text-decoration:none; }
 </style>
 </head>
 <body>
 <header>
     <div class="in">
-        <div class="pnav-row"><nav class="pnav" aria-label="Primary" dir="ltr">
-            <a href="../hakli-viewer.html"><span lang="ar">نقوش</span><span class="pen">Viewer</span></a>
-            <a href="../"><span lang="ar">التعرّف</span><span class="pen">Recognizer</span></a>
+        <div class="pnav-row"><nav class="pnav" aria-label="Main" data-lang-switch>
+            <a href="../hakli-viewer.html"><span class="t-ar">نقوش</span><span class="t-en">Viewer</span></a>
+            <a href="../"><span class="t-ar">التعرّف</span><span class="t-en">Recognizer</span></a>
         </nav></div>
         <div class="brand">
             <img src="../header-logo.webp" alt="">
-            <div><h1 class="ar">مُعرِّف رموز الحكلي</h1><span class="en" lang="en">Hakli Glyph Recognizer</span></div>
+            <div><h1><span class="ar t-ar">مُعرِّف رموز الحكلي</span><span class="t-en">Hakli Glyph Recognizer</span></h1></div>
         </div>
     </div>
 </header>
 <main>
     <img class="hero" src="hudhud.jpg" alt="هدهد يقف على نقش حكلي — A hoopoe perched on a Hakli inscription">
 
-    <p class="ar">في كهوف ظفار وعلى صخورها كتاباتٌ قديمة بالخط الظفاري. تساعدك هذه الأداة على قراءتها وتوثيقها ومشاركتها، من هاتفك أو حاسوبك.</p>
-    <p class="en" lang="en">The caves and rocks of Dhofar carry ancient writing in the Dhofari script. This tool helps you read it, document it and share it, from your phone or computer.</p>
+    <p class="ar t-ar">في كهوف ظفار وعلى صخورها كتاباتٌ قديمة بالخط الظفاري. تساعدك هذه الأداة على قراءتها وتوثيقها ومشاركتها، من هاتفك أو حاسوبك.</p>
+    <p class="en t-en" lang="en">The caves and rocks of Dhofar carry ancient writing in the Dhofari script. This tool helps you read it, document it and share it, from your phone or computer.</p>
 
     <div class="acts">
-        <a class="act" href="../hakli-viewer.html"><span class="ar">تصفّح النقوش</span><span class="en" lang="en">Browse the inscriptions</span></a>
-        <a class="act b" href="../"><span class="ar">تعرّف على نقش</span><span class="en" lang="en">Read an inscription</span></a>
-        <a class="act c" href="https://youtu.be/BLPQpsnSero" target="_blank" rel="noopener"><span class="ar">▶ شاهد المقدّمة</span><span class="en" lang="en">Watch the introduction (YouTube)</span></a>
+        <a class="act" href="../hakli-viewer.html"><span class="ar t-ar">تصفّح النقوش</span><span class="en t-en" lang="en">Browse the inscriptions</span></a>
+        <a class="act b" href="../"><span class="ar t-ar">تعرّف على نقش</span><span class="en t-en" lang="en">Read an inscription</span></a>
+        <a class="act c" href="https://youtu.be/BLPQpsnSero" target="_blank" rel="noopener"><span class="ar t-ar">▶ شاهد المقدّمة</span><span class="en t-en" lang="en">Watch the introduction (YouTube)</span></a>
     </div>
 
-    <h2 class="ar">ماذا يمكنك أن تفعل؟<span class="en" lang="en">WHAT YOU CAN DO</span></h2>
+    <h2><span class="ar t-ar">ماذا يمكنك أن تفعل؟</span><span class="t-en">What you can do</span></h2>
     <ul>
-        <li><b class="ar">تصفّح واستمع</b><p class="ar">شاهد النقوش المنشورة وترجماتها، واستمع إلى <a href="../sounds.html">أصوات الحروف</a>. لا حاجة إلى حساب.</p>
-            <p class="en" lang="en">Browse and listen: see published inscriptions with their translations, and hear the letter sounds. No account needed.</p></li>
-        <li><b class="ar">اكتب بالخط الظفاري</b><p class="ar">تعرّف على الحروف في <a href="../script.html">صفحة الخط</a>، واكتب بها، ونزّل الخط لجهازك.</p>
-            <p class="en" lang="en">Write the script: meet the letters, type with them, and download the font.</p></li>
-        <li><b class="ar">وثّق نقشًا</b><p class="ar">التقط صورة لنقش، ودَع الأداة تقترح حروفه، ثم صحّحها وأضف ترجمتك.</p>
-            <p class="en" lang="en">Document an inscription: photograph it, let the tool suggest the letters, then correct them and add your translation.</p></li>
+        <li><b><span class="ar t-ar">تصفّح واستمع</span><span class="t-en">Browse and listen</span></b><p class="ar t-ar">شاهد النقوش المنشورة وترجماتها، واستمع إلى <a href="../sounds.html">أصوات الحروف</a>. لا حاجة إلى حساب.</p>
+            <p class="en t-en" lang="en">See published inscriptions with their translations, and hear the <a href="../sounds.html">letter sounds</a>. No account needed.</p></li>
+        <li><b><span class="ar t-ar">اكتب بالخط الظفاري</span><span class="t-en">Write the script</span></b><p class="ar t-ar">تعرّف على الحروف في <a href="../script.html">صفحة الخط</a>، واكتب بها، ونزّل الخط لجهازك.</p>
+            <p class="en t-en" lang="en">Meet the letters on the <a href="../script.html">script page</a>, type with them, and download the font.</p></li>
+        <li><b><span class="ar t-ar">وثّق نقشًا</span><span class="t-en">Document an inscription</span></b><p class="ar t-ar">التقط صورة لنقش، ودَع الأداة تقترح حروفه، ثم صحّحها وأضف ترجمتك.</p>
+            <p class="en t-en" lang="en">Photograph it, let the tool suggest the letters, then correct them and add your translation.</p></li>
     </ul>
 
-    <h2 class="ar">كيف تقرأ نقشًا؟<span class="en" lang="en">HOW TO READ AN INSCRIPTION</span></h2>
+    <h2><span class="ar t-ar">كيف تقرأ نقشًا؟</span><span class="t-en">How to read an inscription</span></h2>
     <ol>
-        <li><b class="ar">ارفع صورة</b><p class="ar">صورة واضحة، ملتقطة من الأمام، للنقش وحده. أو جرّب المثال أولًا.</p>
-            <p class="en" lang="en">Upload a photo: clear, taken straight on, showing just the inscription. Or try the example first.</p></li>
-        <li><b class="ar">نظّف الصورة</b><p class="ar">انقر «تنظيف تلقائي». إن لم تعجبك النتيجة فاختر نسخة أخرى.</p>
-            <p class="en" lang="en">Clean it up: tap “Auto clean up”. If it doesn’t look right, pick another version.</p></li>
-        <li><b class="ar">تعرّف على الرموز</b><p class="ar">تقترح الأداة اسمًا لكل رمز، ومعه تقدير: ثقة عالية أو متوسطة أو منخفضة.</p>
-            <p class="en" lang="en">Recognize the glyphs: the tool suggests a name for each one, marked high, medium or low confidence.</p></li>
-        <li><b class="ar">راجع وصحّح</b><p class="ar">الأداة تقترح وأنت تقرّر. أكّد الصحيح، وغيّر الخطأ، واحذف ما ليس حرفًا.</p>
-            <p class="en" lang="en">Check and correct: the tool suggests, you decide. Confirm what is right, change what is wrong, and delete marks that aren’t letters.</p></li>
-        <li><b class="ar">رتّب القراءة وترجم</b><p class="ar">رتّب الرموز وافصل بين الكلمات، ثم اكتب الترجمة، ويمكنك إضافة أكثر من ترجمة.</p>
-            <p class="en" lang="en">Build the reading: put the glyphs in order, separate the words, and write a translation. You can add more than one.</p></li>
-        <li><b class="ar">احفظ أو انشر</b><p class="ar">عملك محفوظ على جهازك. نزّل تقريرًا أو كُتيّبًا، أو سجّل الدخول وانشره ليراه الجميع.</p>
-            <p class="en" lang="en">Save or publish: your work stays on your device. Download a report or booklet, or sign in and publish it for everyone to see.</p></li>
+        <li><b><span class="ar t-ar">ارفع صورة</span><span class="t-en">Upload a photo</span></b><p class="ar t-ar">صورة واضحة، ملتقطة من الأمام، للنقش وحده. أو جرّب المثال أولًا.</p>
+            <p class="en t-en" lang="en">Clear, taken straight on, showing just the inscription. Or try the example first.</p></li>
+        <li><b><span class="ar t-ar">نظّف الصورة</span><span class="t-en">Clean it up</span></b><p class="ar t-ar">انقر «تنظيف تلقائي». إن لم تعجبك النتيجة فاختر نسخة أخرى.</p>
+            <p class="en t-en" lang="en">Tap “Auto clean up”. If it doesn’t look right, pick another version.</p></li>
+        <li><b><span class="ar t-ar">تعرّف على الرموز</span><span class="t-en">Recognize the glyphs</span></b><p class="ar t-ar">تقترح الأداة اسمًا لكل رمز، ومعه تقدير: ثقة عالية أو متوسطة أو منخفضة.</p>
+            <p class="en t-en" lang="en">The tool suggests a name for each one, marked high, medium or low confidence.</p></li>
+        <li><b><span class="ar t-ar">راجع وصحّح</span><span class="t-en">Check and correct</span></b><p class="ar t-ar">الأداة تقترح وأنت تقرّر. أكّد الصحيح، وغيّر الخطأ، واحذف ما ليس حرفًا.</p>
+            <p class="en t-en" lang="en">The tool suggests, you decide. Confirm what is right, change what is wrong, and delete marks that aren’t letters.</p></li>
+        <li><b><span class="ar t-ar">رتّب القراءة وترجم</span><span class="t-en">Build the reading</span></b><p class="ar t-ar">رتّب الرموز وافصل بين الكلمات، ثم اكتب الترجمة، ويمكنك إضافة أكثر من ترجمة.</p>
+            <p class="en t-en" lang="en">Put the glyphs in order, separate the words, and write a translation. You can add more than one.</p></li>
+        <li><b><span class="ar t-ar">احفظ أو انشر</span><span class="t-en">Save or publish</span></b><p class="ar t-ar">عملك محفوظ على جهازك. نزّل تقريرًا أو كُتيّبًا، أو سجّل الدخول وانشره ليراه الجميع.</p>
+            <p class="en t-en" lang="en">Your work stays on your device. Download a report or booklet, or sign in and publish it for everyone to see.</p></li>
     </ol>
 
-    <h2 class="ar">من المفيد أن تعرف<span class="en" lang="en">GOOD TO KNOW</span></h2>
+    <h2><span class="ar t-ar">من المفيد أن تعرف</span><span class="t-en">Good to know</span></h2>
     <ul>
-        <li><p class="ar">لا يُنشر شيء إلا إذا نشرته أنت. ويُحذف موقع التصوير من الصورة قبل النشر.</p>
-            <p class="en" lang="en">Nothing is public unless you publish it. The place where a photo was taken is removed from it before publishing.</p></li>
-        <li><p class="ar">تعمل الأداة دون إنترنت بعد فتحها مرة واحدة والانتظار دقيقة أو دقيقتين. أما النشر وتسجيل الأصوات فيحتاجان إلى اتصال.</p>
-            <p class="en" lang="en">It works offline once you have opened it and left it open for a minute or two. Publishing and recording sounds need a connection.</p></li>
-        <li><p class="ar">القراءات اقتراحات وليست أحكامًا نهائية. ما زال هذا الخط قيد الدراسة.</p>
-            <p class="en" lang="en">Readings are suggestions, not final answers. The script is still being studied.</p></li>
+        <li><p class="ar t-ar">لا يُنشر شيء إلا إذا نشرته أنت. ويُحذف موقع التصوير من الصورة قبل النشر.</p>
+            <p class="en t-en" lang="en">Nothing is public unless you publish it. The place where a photo was taken is removed from it before publishing.</p></li>
+        <li><p class="ar t-ar">تعمل الأداة دون إنترنت بعد فتحها مرة واحدة والانتظار دقيقة أو دقيقتين. أما النشر وتسجيل الأصوات فيحتاجان إلى اتصال.</p>
+            <p class="en t-en" lang="en">It works offline once you have opened it and left it open for a minute or two. Publishing and recording sounds need a connection.</p></li>
+        <li><p class="ar t-ar">القراءات اقتراحات وليست أحكامًا نهائية. ما زال هذا الخط قيد الدراسة.</p>
+            <p class="en t-en" lang="en">Readings are suggestions, not final answers. The script is still being studied.</p></li>
     </ul>
 
     <div class="note">
-        <p class="ar">طُوِّرت الأداة بالتعاون مع مجتمعات الناطقين بالحكلية في ظفار، عُمان. واسمها من الهدهد، الرسول بين العوالم.</p>
-        <p class="en" lang="en">Developed in collaboration with Hakli-speaking communities in Dhofar, Oman. Named for the hudhud, the hoopoe, messenger between worlds.</p>
-        <p class="ar">تستند إلى عمل أحمد الجلّاد في فك رموز الخط الظفاري (2025).</p>
-        <p class="en" lang="en">Based on Ahmad Al-Jallad’s The Decipherment of the Dhofari Script (2025).</p>
+        <p class="ar t-ar">طُوِّرت الأداة بالتعاون مع مجتمعات الناطقين بالحكلية في ظفار، عُمان. واسمها من الهدهد، الرسول بين العوالم.</p>
+        <p class="en t-en" lang="en">Developed in collaboration with Hakli-speaking communities in Dhofar, Oman. Named for the hudhud, the hoopoe, messenger between worlds.</p>
+        <p class="ar t-ar">تستند إلى عمل أحمد الجلّاد في فك رموز الخط الظفاري (2025).</p>
+        <p class="en t-en" lang="en">Based on Ahmad Al-Jallad’s The Decipherment of the Dhofari Script (2025).</p>
     </div>
 </main>
-<footer dir="ltr"><a href="../script.html">الخط Script</a> · <a href="../sounds.html">الأصوات Sounds</a> · <a href="../azeeb.html">عزيب Azeeb</a></footer>
+<!-- Same footer as the recognizer (src/app.jsx) -->
+    <footer class="site-footer">
+        <nav aria-label="Reference">
+            <a href="../script.html"><span class="t-ar">الخط</span><span class="t-en">Script</span></a>
+            <a href="../sounds.html"><span class="t-ar">الأصوات</span><span class="t-en">Sounds</span></a>
+            <a href="./" aria-current="page"><span class="t-ar">عن الأداة</span><span class="t-en">About</span></a>
+        </nav>
+        <div><span class="t-ar">استنادًا إلى أحمد الجلّاد (2025)، </span><span class="t-en">Based on Ahmad Al-Jallad (2025), </span><em><bdi>The Decipherment of the Dhofari Script</bdi></em></div>
+        <div><span class="t-ar">تجريبي</span><span class="t-en">beta</span> <span class="ver">v261230i</span> · © <span class="year">2026</span> · <a href="../azeeb.html"><span class="t-ar">عزيب</span><span class="t-en">Azeeb</span></a></div>
+    </footer>
 </body>
 </html>

@@ -67,7 +67,7 @@ hakli_glyph_recognizer/
 ├── Hakli_glyphs.JSON           # Glyph chart (auto-loads)
 ├── src/
 │   ├── app.jsx                 # Main app (React)
-│   ├── core/                   # Settings, Arabic texts
+│   ├── core/                   # Settings, language choice (lang.js), Arabic texts
 │   ├── auth/                   # Sign-in
 │   ├── utils/                  # Helpers, photo handling, offline registration
 │   ├── storage/                # Archive, autosave, change history, reports and exports
