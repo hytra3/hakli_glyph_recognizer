@@ -211,28 +211,6 @@ const Isolation = {
         return keep;
     },
 
-    /**
-     * Sort regions by position (for natural reading order)
-     * @param {Array} regions - Array of regions
-     * @param {string} direction - 'ltr' or 'rtl'
-     * @returns {Array} Sorted regions
-     */
-    sortRegionsByPosition: (regions, direction = 'ltr') => {
-        const sorted = [...regions].sort((a, b) => {
-            // First sort by row (top to bottom)
-            const rowDiff = a.bounds.y - b.bounds.y;
-            if (Math.abs(rowDiff) > 20) { // If vertical gap > 20px, different rows
-                return rowDiff;
-            }
-            // Same row: sort by column
-            if (direction === 'rtl') {
-                return b.bounds.x - a.bounds.x; // Right to left
-            } else {
-                return a.bounds.x - b.bounds.x; // Left to right
-            }
-        });
-        return sorted;
-    }
 };
 
 // Make globally available

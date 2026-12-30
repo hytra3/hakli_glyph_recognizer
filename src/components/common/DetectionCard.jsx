@@ -107,7 +107,6 @@ const DetectionCard = ({
     const isExpanded = expandedCards.has(idx);
     const isExcluded = excludedDetections.has(idx);
     const hasAlts = result.topMatches && result.topMatches.length > 1;
-    const hasBreaks = wordBoundaries.has(idx) || columnBreaks.has(idx) || lineBreaks.has(idx);
 
     let borderColor = 'border-gray-200';
     if (isExcluded) borderColor = 'border-gray-300';
@@ -118,7 +117,6 @@ const DetectionCard = ({
     const historyEnabled = archiveUserEmail && typeof ChangeTracker !== 'undefined';
     const hasHistory = historyEnabled && ChangeTracker.getDetectionHistory(changeLog, idx, result.detId).length > 0;
     const editOpen = isMoreOpen;
-    const breaksOpen = breaksMenuCardIdx === idx;
     const noteOpen = noteCardIdx === idx;
     const dragEnabled = !isMobile && viewMode === 'reading';
 

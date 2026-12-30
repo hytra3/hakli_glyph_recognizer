@@ -14,37 +14,6 @@ const ReadingOrder = {
     },
 
     /**
-     * Auto-detect reading direction based on glyph positions
-     * Analyzes spatial distribution to suggest most likely direction
-     */
-    detectDirection: (detections) => {
-        if (!detections || detections.length < 2) {
-            return ReadingOrder.DIRECTIONS.RTL; // Default for Hakli
-        }
-
-        // Calculate centroid positions
-        const positions = detections.map(d => ({
-            x: d.position.x + d.position.width / 2,
-            y: d.position.y + d.position.height / 2
-        }));
-
-        // Analyze horizontal vs vertical spread
-        const xValues = positions.map(p => p.x);
-        const yValues = positions.map(p => p.y);
-        
-        const xSpread = Math.max(...xValues) - Math.min(...xValues);
-        const ySpread = Math.max(...yValues) - Math.min(...yValues);
-
-        // If vertical spread dominates, likely columnar
-        if (ySpread > xSpread * 1.5) {
-            return ReadingOrder.DIRECTIONS.TTB_RTL;
-        }
-
-        // Default to RTL for horizontal inscriptions
-        return ReadingOrder.DIRECTIONS.RTL;
-    },
-
-    /**
      * Generate automatic reading order based on direction
      * Returns array of detection indices in reading sequence
      */
@@ -170,16 +139,6 @@ const ReadingOrder = {
         lines.push(currentLine);
         
         return lines;
-    },
-
-    /**
-     * Move glyph in reading order
-     */
-    moveGlyph: (readingOrder, fromIndex, toIndex) => {
-        const order = [...readingOrder];
-        const [moved] = order.splice(fromIndex, 1);
-        order.splice(toIndex, 0, moved);
-        return order;
     },
 
     /**

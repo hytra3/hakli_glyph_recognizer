@@ -34,7 +34,7 @@ const ExportPanel = ({
     shareAudio = true,
     onShareAudioChange,
     hasAudioData = false,
-    syncStatus = null,
+    isOnline = true,
     localSaveTime = null,
     archiveSignedIn = false,
     archiveUserEmail = null,
@@ -83,9 +83,7 @@ const ExportPanel = ({
     
     const getSyncStatusClass = () => {
         if (!archiveSignedIn) return 'text-gray-400';
-        if (!syncStatus || typeof syncStatus !== 'object') return 'text-patina';
-        if (syncStatus.isOnline === false) return 'text-gray-500';
-        if (syncStatus.pending > 0) return 'text-amber-600';
+        if (!isOnline) return 'text-gray-500';
         return 'text-patina';
     };
     

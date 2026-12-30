@@ -63,48 +63,6 @@ const ChangeTracker = {
     },
 
     /**
-     * Log a transcription edit
-     * @param {string} oldTranscription - Previous transcription
-     * @param {string} newTranscription - New transcription
-     * @param {string} userEmail - User making the change
-     * @returns {Object} Change log entry
-     */
-    logTranscription: (oldTranscription, newTranscription, userEmail) => {
-        return ChangeTracker.createEntry('transcription', {
-            before: oldTranscription,
-            after: newTranscription
-        }, userEmail);
-    },
-
-    /**
-     * Log a translation edit
-     * @param {string} oldTranslation - Previous translation
-     * @param {string} newTranslation - New translation
-     * @param {string} userEmail - User making the change
-     * @returns {Object} Change log entry
-     */
-    logTranslation: (oldTranslation, newTranslation, userEmail) => {
-        return ChangeTracker.createEntry('translation', {
-            before: oldTranslation,
-            after: newTranslation
-        }, userEmail);
-    },
-
-    /**
-     * Log a note/comment addition
-     * @param {string} note - The note content
-     * @param {number|null} detectionIndex - Optional detection index if note is for specific glyph
-     * @param {string} userEmail - User making the change
-     * @returns {Object} Change log entry
-     */
-    logNote: (note, detectionIndex, userEmail) => {
-        return ChangeTracker.createEntry('note', {
-            detectionIndex: detectionIndex,
-            content: note
-        }, userEmail);
-    },
-
-    /**
      * Get history for a specific detection
      * @param {Array} changeLog - Full change log array
      * @param {number} detectionIndex - Detection index to filter by
@@ -119,68 +77,6 @@ const ChangeTracker = {
                 ? entry.detectionId === detectionId
                 : entry.detectionIndex === detectionIndex)
             .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
-    },
-
-    /**
-     * Get all changes by a specific user
-     * @param {Array} changeLog - Full change log array
-     * @param {string} userEmail - User email to filter by
-     * @returns {Array} Changes by this user
-     */
-    getUserChanges: (changeLog, userEmail) => {
-        if (!changeLog || !Array.isArray(changeLog)) return [];
-        return changeLog
-            .filter(entry => entry.user === userEmail)
-            .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
-    },
-
-    /**
-     * Get recent changes (last N entries)
-     * @param {Array} changeLog - Full change log array
-     * @param {number} count - Number of entries to return
-     * @returns {Array} Recent changes
-     */
-    getRecentChanges: (changeLog, count = 10) => {
-        if (!changeLog || !Array.isArray(changeLog)) return [];
-        return [...changeLog]
-            .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
-            .slice(0, count);
-    },
-
-    /**
-     * Get summary statistics for a change log
-     * @param {Array} changeLog - Full change log array
-     * @returns {Object} Statistics
-     */
-    getStatistics: (changeLog) => {
-        if (!changeLog || !Array.isArray(changeLog)) {
-            return {
-                totalChanges: 0,
-                corrections: 0,
-                validations: 0,
-                contributors: []
-            };
-        }
-
-        const byType = {};
-        const byUser = {};
-
-        changeLog.forEach(entry => {
-            byType[entry.type] = (byType[entry.type] || 0) + 1;
-            byUser[entry.user] = (byUser[entry.user] || 0) + 1;
-        });
-
-        return {
-            totalChanges: changeLog.length,
-            corrections: byType.correction || 0,
-            validations: byType.validation || 0,
-            transcriptions: byType.transcription || 0,
-            translations: byType.translation || 0,
-            notes: byType.note || 0,
-            contributors: Object.entries(byUser)
-                .map(([user, count]) => ({ user, count }))
-                .sort((a, b) => b.count - a.count)
-        };
     },
 
     /**

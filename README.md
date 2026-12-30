@@ -2,7 +2,6 @@
 
 **Computer vision tool for documenting ancient Dhofari script inscriptions**
 
-![Version](https://img.shields.io/badge/Version-v260218-blue)
 ![Status](https://img.shields.io/badge/Status-Production-green)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 ![PWA](https://img.shields.io/badge/PWA-Enabled-purple)
@@ -11,7 +10,7 @@
 
 ## 🎯 Overview
 
-The Hakli Glyph Recognizer is a browser-based tool for field documentation of ancient South Arabian inscriptions found in Dhofar, Oman. It uses computer vision (OpenCV.js) to detect and identify glyphs in inscription photographs, with full offline capability, Google Drive collaboration, and PDF booklet export for community review.
+The Hakli Glyph Recognizer is a browser-based tool for field documentation of ancient South Arabian inscriptions found in Dhofar, Oman. It uses computer vision (OpenCV.js) to detect and identify glyphs in inscription photographs, with offline use, a public community archive, and printable booklets for community review.
 
 Built on the decipherment work of Ahmad Al-Jallad. Developed during active fieldwork with Hakli-speaking communities in Salalah, Dhofar.
 
@@ -23,32 +22,26 @@ Built on the decipherment work of Ahmad Al-Jallad. Developed during active field
 ## ✅ Features
 
 ### Computer Vision
-- Template matching via OpenCV.js (multi-scale, rotation-aware)
-- Glyph isolation and segmentation
-- Non-maximum suppression for duplicate removal
-- Image preprocessing pipeline (contrast, threshold, denoise)
-- Template learning from validated corrections
+- Glyph isolation and segmentation (OpenCV.js)
+- Naming glyphs by comparing their shapes with the chart
+- Splitting joined glyphs, and duplicate removal
+- Automatic photo clean up, adjustable by hand
 
 ### Inscription Management
 - `.hki` file format — complete inscription packages with metadata
-- Sequential inscription IDs (e.g. `DH-2026-001`)
-- Version history and change tracking
+- Change history for each glyph
 - Local autosave with IndexedDB
 - Undo/redo support
 
-### Collaboration (Google Drive)
-- Sign in with Google to sync `.hki` files to a shared Drive folder
-- Access control — owner/collaborator/public read roles
-- Change tracking with attribution (`addedBy`, `addedAt`)
-- Cloud chart sync — shared glyph chart for team training
-- Warehouse: browse and load community inscriptions
+### Community archive
+- Sign in with Google or a phone number to publish
+- Browse published inscriptions in the Viewer (`hakli-viewer.html`)
+- Letter recordings: `record.html` and `sounds.html`
 
 ### Export
-- PDF booklets for tribal elder review
-- HTML reports
-- JSON detection data
+- Booklets and HTML reports, in Arabic or English (print them to save a PDF)
 - Annotated PNG images
-- Plain text transcriptions
+- Plain text transcriptions, `.hki` files and JSON data
 
 ### PWA / Offline
 - Installable as a Progressive Web App
@@ -62,68 +55,37 @@ Built on the decipherment work of Ahmad Al-Jallad. Developed during active field
 
 ```
 hakli_glyph_recognizer/
-├── index.html                  # Page shell: loading screen, service worker setup
+├── index.html                  # Recognizer page: loading screen, service worker setup
+├── hakli-viewer.html           # Viewer for published inscriptions
+├── record.html / sounds.html   # Letter recordings
+├── script.html                 # The script, keyboard and font
+├── audit.html                  # Curator page
 ├── dist/                       # Compiled app the site loads (generated, don't edit)
 ├── tools/build/                # Compiles src/ into dist/
+├── functions/                  # Archive backend (Google Cloud Functions)
 ├── sw.js                       # Service worker (offline/PWA)
-├── manifest.json               # PWA manifest
-├── chart-hakli.json            # Glyph chart (auto-loads)
-├── favicon.png / hh-logo.png
-│
+├── Hakli_glyphs.JSON           # Glyph chart (auto-loads)
 ├── src/
-│   ├── app.jsx                 # Main app (React, ~7000 lines)
-│   ├── core/
-│   │   └── config.js           # App constants & settings
-│   │
-│   ├── utils/
-│   │   └── helpers.js          # Shared utility functions
-│   │
-│   ├── storage/
-│   │   ├── hki.js              # .hki file format & versioning
-│   │   ├── cache.js            # localStorage management
-│   │   ├── corrections.js      # Correction learning & memory
-│   │   ├── change-tracker.js   # Attribution & audit trail
-│   │   ├── archive-sync.js     # Community archive (identity-only) sync
-│   │   ├── access-control.js   # Owner/collaborator/public roles
-│   │   ├── sync-manager.js     # Battery-efficient sync coordination
-│   │   └── local-autosave.js   # IndexedDB autosave
-│   │
-│   ├── recognition/
-│   │   ├── preprocessing.js    # Image enhancement pipeline
-│   │   ├── isolation.js        # Glyph detection & segmentation
-│   │   ├── matching.js         # Multi-scale template matching
-│   │   ├── nms.js              # Duplicate removal & filtering
-│   │   ├── validation.js       # Result validation
-│   │   └── template-learning.js # Learn from user corrections
-│   │
-│   ├── reading/
-│   │   ├── reading.js          # Reading order management
-│   │   └── transcription.js    # Transcription generation
-│   │
-│   └── components/
-│       ├── common/
-│       │   ├── CommonComponents.jsx    # Shared UI elements
-│       │   ├── DetectionCard.jsx       # Individual glyph card
-│       │   └── AccessControlUI.jsx     # Permission controls
-│       ├── panels/
-│       │   ├── InscriptionPanel.jsx    # Main inscription view
-│       │   └── ExportPanel.jsx         # Export options
-│       └── modals/
-│           ├── WarehouseModal.jsx      # Community inscription browser
-│           ├── CollaboratorManager.jsx # Team access management
-│           └── BookletGenerator.jsx    # PDF booklet creation
-│
-├── primary/                    # Primary glyph template images
-├── variant/                    # Variant template images
+│   ├── app.jsx                 # Main app (React)
+│   ├── core/                   # Settings, Arabic texts
+│   ├── auth/                   # Sign-in
+│   ├── utils/                  # Helpers, photo handling, offline registration
+│   ├── storage/                # Archive, autosave, change history, reports and exports
+│   ├── recognition/            # Clean up, isolation, shape matching, splitting, duplicates
+│   ├── reading/                # Reading order, Dhofari Unicode
+│   └── components/             # Panels and cards
+├── primary/, variant/          # Source images of the chart's glyphs
 └── examples/                   # Sample inscription photos
 ```
+
+The chart follows the chart on pages 10-11 of Al-Jallad (KMG 120-126 and KMD 28-31).
 
 ---
 
 ## 🚀 Quick Start
 
 ### Use the live app
-Visit [hudhud.dev](https://hudhud.dev) — no installation needed. Sign in with Google to enable Drive sync and collaboration.
+Visit [hudhud.dev](https://hudhud.dev) — no installation needed. Sign in only to publish to the archive.
 
 ### Run locally
 ```bash
@@ -151,19 +113,8 @@ It stamps the version and compiles `src/` into `dist/`. Commit `dist/` together 
 3. **Detect** — run auto-detection or draw manual bounding boxes
 4. **Validate** — confirm or correct each glyph identification
 5. **Transcribe** — set reading order and generate transcription
-6. **Save** — autosaved locally; sync to Drive when signed in
-7. **Export** — PDF booklet, HTML report, or raw data
-
----
-
-## ☁️ Google Drive Setup
-
-Sign in with your Google account to:
-- Sync `.hki` inscription files to the shared `Hakli_Inscriptions` folder
-- Access inscriptions shared by collaborators
-- Contribute to the shared glyph chart (training mode)
-
-> **Note:** The app requests full Drive access in order to support collaboration across team members' files. The app only accesses files in the designated `Hakli_Inscriptions` folder.
+6. **Save** — autosaved locally; publish to the archive when signed in
+7. **Export** — booklet, HTML report, image, or raw data
 
 ---
 
@@ -172,8 +123,8 @@ Sign in with your Google account to:
 - **React 18** — UI framework (compiled ahead of time with esbuild)
 - **OpenCV.js 4.5** — Computer vision
 - **Tailwind CSS** — Styling (compiled to `dist/app.css`)
-- **Google Identity Services** — OAuth 2.0
-- **Google Drive API v3** — Cloud storage
+- **Firebase Authentication** — Google and phone sign-in
+- **Google Cloud Functions and Storage** — Community archive
 - **IndexedDB** — Local autosave
 - **Service Worker** — Offline/PWA support
 
@@ -206,6 +157,4 @@ Based on Al-Jallad's decipherment of ancient Dhofari script.
 
 MIT License — see LICENSE file for details.
 
----
 
-**Last Updated:** February 2026 | **Version:** v260218

@@ -4,7 +4,7 @@
 // show up on the site until that has been run and dist/ is committed.
 // ============================================
 
-        const APP_VERSION = 'v261230e';
+        const APP_VERSION = 'v261230f';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
@@ -19,7 +19,6 @@
             signOut:        { en: 'Sign out', ar: 'تسجيل الخروج' },
             help:           { en: 'Help', ar: 'مساعدة' },
             chart:          { en: 'Chart', ar: 'المخطط' },
-            chartManage:    { en: 'Manage glyph chart', ar: 'إدارة مخطط الرموز' },
             offline:        { en: 'Offline', ar: 'غير متصل' },
             langToggleTitle:{ en: 'Switch interface language', ar: 'تبديل لغة الواجهة' },
             // Image bar
@@ -28,8 +27,6 @@
             uploadImage:    { en: 'Upload Image', ar: 'ارفع صورة' },
             changeImage:    { en: 'Change Image', ar: 'غيّر الصورة' },
             open:           { en: 'Open', ar: 'افتح' },
-            startNewTitle:  { en: 'Start new inscription', ar: 'ابدأ نقشًا جديدًا' },
-            openSavedTitle: { en: 'Open a saved inscription file', ar: 'افتح ملف نقش محفوظ' },
             // Empty states
             startWithInscription: { en: 'Start with an inscription', ar: 'ابدأ بنقش' },
             startBlurb:     { en: 'See how it works with a sample, or upload your own photo.', ar: 'جرّب كيف يعمل عبر نموذج، أو ارفع صورتك.' },
@@ -49,8 +46,6 @@
             recognizing:    { en: '⏳ Recognizing…', ar: '⏳ جارِ التعرّف…' },
             viewDetection:  { en: '🔍 Detection', ar: '🔍 كشف' },
             viewReading:    { en: '📖 Reading', ar: '📖 قراءة' },
-            showAllAlts:    { en: '▶ Show all alternatives', ar: '◀ إظهار كل البدائل' },
-            hideAllAlts:    { en: '▼ Hide all alternatives', ar: '▼ إخفاء كل البدائل' },
             showAllOpts:    { en: 'Show the More menu on every card', ar: 'إظهار قائمة المزيد على كل بطاقة' },
             hideAllOpts:    { en: 'Hide the More menu on every card', ar: 'إخفاء قائمة المزيد على كل بطاقة' },
             optsAll:        { en: '⋯ All', ar: '⋯ الكل' },
@@ -58,7 +53,6 @@
             confHigh:       { en: 'high', ar: 'عالية' },
             confMed:        { en: 'med', ar: 'متوسطة' },
             confLow:        { en: 'low', ar: 'منخفضة' },
-            confTitle:      { en: 'Match confidence', ar: 'ثقة المطابقة' },
             overlap:        { en: '⚠ overlap', ar: '⚠ تداخل' },
             overlapTitle:   { en: 'This box overlaps another detection — check for a duplicate or noise', ar: 'هذا المربّع يتداخل مع كشفٍ آخر — تحقّق من تكرارٍ أو تشويش' },
             confirmed:      { en: '✓ confirmed', ar: '✓ مؤكّد' },
@@ -114,16 +108,13 @@
             finalDesc:      { en: 'A settled reading (public)', ar: 'قراءة مستقرّة (عامة)' },
             signInPublishHint:{ en: '☁️ Sign in to publish to the community archive', ar: '☁️ سجّل الدخول للنشر في أرشيف المجتمع' },
             signedInHint:   { en: '✅ Signed in — publishing adds a public entry', ar: '✅ تم تسجيل الدخول — النشر يضيف مُدخلًا عامًا' },
-            copyToDeviceHki:{ en: '⬇️ Save a copy to this device', ar: '⬇️ احفظ نسخة على هذا الجهاز' },
             glyphsReady:    { en: 'glyphs ready', ar: 'رمزًا جاهزًا' },
-            browseArchive:  { en: '📚 Browse Archive', ar: '📚 تصفّح الأرشيف' },
             openSavedFile:  { en: '📂 Open a saved file', ar: '📂 افتح ملفًا محفوظًا' },
             saveHkiTitle:   { en: 'Save a .hki file to this device — it contains everything needed to resume work later', ar: 'احفظ ملف ‎.hki على هذا الجهاز — يحتوي على كل ما يلزم لاستئناف العمل لاحقًا' },
             shareAudioNote: { en: '🔊 Include the audio in the public archive. Uncheck to withhold it (e.g. pending the speaker\'s permission) — the inscription still publishes, just without the recording.', ar: '🔊 ضمّن الصوت في الأرشيف العام. أزل التحديد لحجبه (مثلًا بانتظار إذن المتحدث) — يُنشر النقش على كل حال، لكن دون التسجيل.' },
             // Storage / publish panel
             storage:        { en: 'Storage', ar: 'التخزين' },
             signInToPublish:{ en: '🔑 Sign in to publish', ar: '🔑 سجّل الدخول للنشر' },
-            saveToDevice:   { en: 'Save a copy to this device', ar: 'احفظ نسخة على هذا الجهاز' },
             noRecognitionData:{ en: 'No recognition data', ar: 'لا بيانات تعرّف' },
         };
         // tr(key, lang) → string; falls back to English, then the key itself.
@@ -291,12 +282,10 @@
             const closeMoreCard = useCallback((i) => setOpenMoreCards(prev => {
                 if (!prev.has(i)) return prev; const n = new Set(prev); n.delete(i); return n;
             }), []);
-            const [quickSubstitutionCard, setQuickSubstitutionCard] = useState(null); // Card showing quick substitution modal
             const [excludedDetections, setExcludedDetections] = useState(new Set()); // Excluded from reading
             const [breaksMenuCardIdx, setBreaksMenuCardIdx] = useState(null); // Which card has breaks menu open
             const [historyCardIdx, setHistoryCardIdx] = useState(null); // Which card shows history
             const [noteCardIdx, setNoteCardIdx] = useState(null); // Which card has its per-symbol note editor open
-            const [editingBoxIdx, setEditingBoxIdx] = useState(null); // Index of detection being edited
             
             // Manual box drawing state
             const [manualBoxMode, setManualBoxMode] = useState(false);
@@ -330,7 +319,6 @@
                 setOverlayTabRequest(prev => ({ tab, n: (prev?.n || 0) + 1 }));
                 setShowFloatingOverlay(true);
             };
-            const [showEnhancedTranscription, setShowEnhancedTranscription] = useState(false);
             const [transcriptionFormat, setTranscriptionFormat] = useState('horizontal-ltr');
             
             // Sync transcription format with reading direction
@@ -353,20 +341,13 @@
             const [showStorageSection, setShowStorageSection] = useState(false);
             const [currentInscriptionId, setCurrentInscriptionId] = useState(null);
             const [columnBreaks, setColumnBreaks] = useState(new Set());
-            const [actionHistory, setActionHistory] = useState([]);
             
             // Undo/Redo stacks
             const [undoStack, setUndoStack] = useState([]);
             const [redoStack, setRedoStack] = useState([]);
             const MAX_UNDO = 50;
             
-            // Access Control & Sync state
-            const [isReadOnly, setIsReadOnly] = useState(false);
-            const [showUnlockModal, setShowUnlockModal] = useState(false);
-            const [pendingHkiData, setPendingHkiData] = useState(null);
-            const [accessControl, setAccessControl] = useState(null);
-            const [currentUser, setCurrentUser] = useState(null);
-            const [syncStatus, setSyncStatus] = useState({ isOnline: navigator.onLine, pending: 0 });
+            const [isOnline, setIsOnline] = useState(navigator.onLine);
             const [visibility, setVisibility] = useState('draft'); // 'draft' | 'review' | 'published'
             const [archiveSignedIn, setArchiveSignedIn] = useState(false);
             const [archiveUserEmail, setArchiveUserEmail] = useState(null);
@@ -706,37 +687,14 @@
                 if (recognitionResults.length > 0) setShowStorageSection(true);
             }, [recognitionResults.length > 0]);
             
-            // ========== SYNC MANAGER SETUP ==========
             useEffect(() => {
-                // Initialize SyncManager if available
-                if (typeof SyncManager !== 'undefined') {
-                    SyncManager.initialize();
-                    
-                    // Check initial archive sign-in status
-                    if (typeof ArchiveSync !== 'undefined') {
-                        setArchiveSignedIn(ArchiveSync.isSignedIn());
-                        setArchiveUserEmail(ArchiveSync.getUserEmail());
-                    }
-                    
-                    // Listen for sync events
-                    const unsubscribe = SyncManager.addListener((event) => {
-                        setSyncStatus(SyncManager.getSummary());
-                        
-                        // Also check archive sign-in status on each event
-                        if (typeof ArchiveSync !== 'undefined') {
-                            setArchiveSignedIn(ArchiveSync.isSignedIn());
-                            setArchiveUserEmail(ArchiveSync.getUserEmail());
-                        }
-                        
-                        if (event.type === 'synced') {
-                            console.log(`☁️ Synced: ${event.inscriptionId}`);
-                        } else if (event.type === 'error') {
-                            console.warn(`⚠️ Sync failed: ${event.inscriptionId} - ${event.error}`);
-                        }
-                    });
-                    
-                    return unsubscribe;
-                }
+                const update = () => setIsOnline(navigator.onLine);
+                window.addEventListener('online', update);
+                window.addEventListener('offline', update);
+                return () => {
+                    window.removeEventListener('online', update);
+                    window.removeEventListener('offline', update);
+                };
             }, []);
 
             // ========== FIREBASE AUTH-STATE -> UI ==========
@@ -1586,7 +1544,6 @@
                 setExcludedDetections(new Set());
                 setCurrentFileId(null);
                 setFileOwner(null);
-                setIsReadOnly(false);
             };
 
             // ========== START NEW INSCRIPTION ==========
@@ -2388,10 +2345,6 @@
                 }
             }, [regionEditorIdx, recognitionResults]);
             
-            const cancelRegionEdit = useCallback(() => {
-                setRegionEditorIdx(null);
-            }, []);
-            
             // ========== MANUAL BOX DRAWING ==========
             // Pointer position on the visible image, in its unzoomed on-screen pixels
             const pointOnImage = (e) => {
@@ -2586,7 +2539,6 @@
                 let thumbnail = null;
                 if (imageRef.current) {
                     try {
-                        const img = imageRef.current;
                         const canvas = document.createElement('canvas');
                         canvas.width = position.width;
                         canvas.height = position.height;
@@ -2637,15 +2589,6 @@
             }, [regionEditorIdx, initRegionEditorCanvas]);
             
             // ========== TRANSCRIPTION HELPERS ==========
-            const getReadingOrderedResults = useCallback(() => {
-                if (viewMode !== 'reading' || readingOrder.length === 0) {
-                    return recognitionResults.filter(r => Math.round(r.confidence * 100) >= confidenceThreshold);
-                }
-                return readingOrder
-                    .filter(idx => !excludedDetections.has(idx) && Math.round(recognitionResults[idx]?.confidence * 100) >= confidenceThreshold)
-                    .map(idx => recognitionResults[idx])
-                    .filter(Boolean);
-            }, [viewMode, readingOrder, recognitionResults, excludedDetections, confidenceThreshold]);
 
             // Same ordering/filtering as getReadingOrderedResults, but carries each glyph's
             // TRUE detection index so break lookups stay correct even when glyphs are filtered.
@@ -2722,7 +2665,7 @@
             // ---- One shared .hki -> state loader: every opener calls this ----
             // Clear-or-set throughout; tolerant of the canonical flat format and the
             // legacy nested-readingData / detections[] / title-notes-source dialects.
-            // Source-specific flags (file id / owner / read-only / user / accessControl)
+            // Source-specific flags (file id / owner)
             // are set by the CALLER after this returns.
             function applyHkiToState(data) {
                 data = data || {};
@@ -2779,10 +2722,9 @@
                 setUndoStack([]);
                 setRedoStack([]);
                 setCanvasZoom(1);
-                // Source flags default to local; archive/unlock callers override after.
+                // Source flags default to local; archive callers override after.
                 setCurrentFileId(null);
                 setFileOwner(null);
-                setIsReadOnly(false);
                 setLocalSaveTime(null);
             }
 
@@ -2791,7 +2733,6 @@
                 // Archive file tracking (editable so contributors can publish their own version)
                 setCurrentFileId(fileInfo?.id ?? null);
                 setFileOwner(fileInfo?.owner ?? null);
-                setIsReadOnly(false);
                 const count = (hkiData && (hkiData.recognitionResults?.length || hkiData.detections?.length)) || 0;
                 if (count > 0) setViewMode('reading');
                 // Recalculate glyph-box overlay positions after the image settles
@@ -3753,20 +3694,12 @@
                                     
                                     {/* Status indicators - grouped on right */}
                                     <div className="flex items-center gap-1 ml-2 pl-2 border-l border-white/20">
-                                        {/* Offline / pending-sync indicator — field reassurance (only shows when relevant) */}
-                                        {!syncStatus.isOnline && (
+                                        {/* Offline indicator — field reassurance */}
+                                        {!isOnline && (
                                             <div
                                                 className="px-2 py-1 rounded-full text-xs bg-stone/50 border border-white/30 text-white whitespace-nowrap"
-                                                title={tx("You're offline. Work is saved locally and will sync to the archive automatically when you're back online.")}
-                                            >{tx("⚡ Offline")}{syncStatus.pending > 0 ? ` · ${syncStatus.pending}↑` : ''}
-                                            </div>
-                                        )}
-                                        {syncStatus.isOnline && syncStatus.pending > 0 && (
-                                            <div
-                                                className="px-2 py-1 rounded-full text-xs bg-ochre/50 border border-white/30 text-white whitespace-nowrap"
-                                                title={`${syncStatus.pending} inscription(s) waiting to sync`}
-                                            >
-                                                {syncStatus.isSyncing ? tx("↻ Syncing…") : `↑ ${syncStatus.pending} to sync`}
+                                                title={tx("You're offline. Work is saved on this device; publish it when you're back online.")}
+                                            >{tx("⚡ Offline")}
                                             </div>
                                         )}
                                         {chartStatus !== 'loaded' && (
@@ -3801,20 +3734,7 @@
                                         )}
                                         
                                         {/* Sync Status / Archive Sign-in */}
-                                        {currentUser ? (
-                                            <div className="flex items-center gap-1 px-2 py-1 bg-green-500/30 rounded-full border border-green-400/50">
-                                                <span className="text-xs">✏️ {currentUser.name}</span>
-                                                <button
-                                                    onClick={() => {
-                                                        if (typeof AccessControl !== 'undefined') AccessControl.logout();
-                                                        setCurrentUser(null);
-                                                        setIsReadOnly(true);
-                                                    }}
-                                                    className="text-green-200 hover:text-white text-xs"
-                                                    title={tx("Switch to view-only")}
-                                                >✕</button>
-                                            </div>
-                                        ) : archiveSignedIn ? (
+                                        {archiveSignedIn ? (
                                             <div className="flex items-center gap-1">
                                                 <div className="px-2 py-1 rounded-full text-xs bg-patina flex items-center gap-1">
                                                     <span>☁️</span>
@@ -3868,20 +3788,6 @@
                             <span className="text-base text-amber-900 font-bold">{tx("⏳ Loading Glyph Chart")}{' '}{chartLoadProgress.total > 0 ? `(${chartLoadProgress.loaded}/${chartLoadProgress.total})` : '...'}
                             </span>
                             <span className="text-sm text-amber-800 font-medium bg-amber-200 px-2 py-1 rounded">{tx("Please wait — buttons disabled")}</span>
-                        </div>
-                    )}
-                    
-                    {/* Read-Only Banner - Shows when viewing without edit access */}
-                    {isReadOnly && recognitionResults.length > 0 && (
-                        <div className="bg-amber-50 border-b-2 border-amber-200 px-4 py-2 flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                                <span className="text-amber-600">👁️</span>
-                                <span className="text-sm text-amber-800">{tx("You are viewing this inscription in read-only mode")}</span>
-                            </div>
-                            <button
-                                onClick={() => setShowUnlockModal(true)}
-                                className="px-3 py-1 bg-amber-100 hover:bg-amber-200 text-amber-700 rounded text-sm font-medium"
-                            >{tx("🔓 Unlock Editing")}</button>
                         </div>
                     )}
                     
@@ -5371,7 +5277,7 @@
                                     shareAudio={shareAudio}
                                     onShareAudioChange={setShareAudio}
                                     hasAudioData={!!audioData}
-                                    syncStatus={syncStatus}
+                                    isOnline={isOnline}
                                     localSaveTime={localSaveTime}
                                     archiveSignedIn={archiveSignedIn}
                                     t={t}
@@ -6157,104 +6063,6 @@
                                         className="px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded-lg">{tx("🔄 Reset")}</button>
                                     <button onClick={applyRegionEdit}
                                         className="px-4 py-2 bg-patina text-white rounded-lg hover:bg-[#5a7d6e]">{tx("✅ Apply Changes")}</button>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-                    
-                    {/* ===== UNLOCK MODAL (Access Control) ===== */}
-                    {showUnlockModal && pendingHkiData && (
-                        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[70] p-4">
-                            <div className="bg-white rounded-xl shadow-2xl w-full max-w-md">
-                                <div className="p-6">
-                                    <div className="text-center mb-6">
-                                        <div className="w-16 h-16 bg-ancient-purple/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                                            <span className="text-3xl">🔒</span>
-                                        </div>
-                                        <h3 className="text-xl font-bold text-gray-900">{tx("Unlock Editing")}</h3>
-                                        <p className="text-gray-600 mt-2">{tx("Enter your keyword to edit")}<br />
-                                            <span className="font-medium text-ancient-purple">{pendingHkiData.inscriptionTitle || tx("this inscription")}</span>
-                                        </p>
-                                    </div>
-
-                                    <form onSubmit={(e) => {
-                                        e.preventDefault();
-                                        const keyword = e.target.keyword.value;
-                                        
-                                        if (typeof AccessControl !== 'undefined') {
-                                            const user = AccessControl.authenticate(pendingHkiData.accessControl, keyword);
-                                            
-                                            if (user) {
-                                                // Load with edit access
-                                                setCurrentUser(user);
-                                                setIsReadOnly(!user.permissions.includes('edit'));
-                                                
-                                                // Load the data
-                                                const data = pendingHkiData;
-                                                applyHkiToState(data);
-                                                if (data.accessControl) setAccessControl(data.accessControl);
-                                                setIsReadOnly(!user.permissions.includes('edit'));
-                                                
-                                                setShowUnlockModal(false);
-                                                setPendingHkiData(null);
-                                                
-                                                const detectionCount = data.detections?.length || data.recognitionResults?.length || 0;
-                                                
-                                                // Auto-switch to reading mode if detections exist
-                                                if (detectionCount > 0) {
-                                                    setViewMode('reading');
-                                                }
-                                                
-                                                showToast(`✅ Loaded as ${user.name} (${user.role})\n\n📊 ${detectionCount} detections`);
-                                            } else {
-                                                showToast('❌ Invalid keyword');
-                                            }
-                                        }
-                                    }}>
-                                        <div className="mb-4">
-                                            <input
-                                                type="password"
-                                                name="keyword"
-                                                placeholder={tx("Enter your keyword")}
-                                                className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-ancient-purple focus:ring-2 focus:ring-ancient-purple/20 outline-none text-center text-lg"
-                                                autoFocus
-                                            />
-                                        </div>
-
-                                        <div className="flex gap-3">
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    // Load in read-only mode
-                                                    const data = pendingHkiData;
-                                                    applyHkiToState(data);
-                                                    if (data.accessControl) setAccessControl(data.accessControl);
-                                                    
-                                                    setIsReadOnly(true);
-                                                    setShowUnlockModal(false);
-                                                    setPendingHkiData(null);
-                                                    
-                                                    const detectionCount = data.detections?.length || data.recognitionResults?.length || 0;
-                                                    
-                                                    // Auto-switch to reading mode if detections exist
-                                                    if (detectionCount > 0) {
-                                                        setViewMode('reading');
-                                                    }
-                                                    
-                                                    showToast(`✅ Loaded in read-only mode\n\n📊 ${detectionCount} detections`);
-                                                }}
-                                                className="flex-1 px-4 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 font-medium"
-                                            >{tx("View Only")}</button>
-                                            <button
-                                                type="submit"
-                                                className="flex-1 px-4 py-3 bg-ancient-purple text-white rounded-lg hover:bg-[#4a3d5a] font-medium"
-                                            >{tx("🔓 Unlock")}</button>
-                                        </div>
-                                    </form>
-                                </div>
-
-                                <div className="px-6 py-4 bg-gray-50 rounded-b-xl border-t border-gray-100">
-                                    <p className="text-xs text-gray-500 text-center">{tx("💡 Don't have a keyword? Contact the inscription owner to request edit access.")}</p>
                                 </div>
                             </div>
                         </div>
