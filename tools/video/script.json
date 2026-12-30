@@ -1,11 +1,45 @@
 {
-  "photo": "examples/KMH_9-10.png",
+  "photo": "tools/video/example.png",
   "scenes": {
-    "title":     { "en": ["Hakli Glyph Recognizer", "Read the ancient writing of Dhofar"], "ar": ["مُعرِّف رموز الحكلي", "اقرأ كتابات ظفار القديمة"] },
-    "upload":    { "en": ["Upload a photo", "Clear, taken straight on, showing just the inscription."], "ar": ["ارفع صورة", "صورة واضحة، ملتقطة من الأمام، للنقش وحده."] },
-    "clean":     { "en": ["Clean it up", "Tap “Auto clean up”. If it doesn’t look right, pick another version."], "ar": ["نظّف الصورة", "انقر «تنظيف تلقائي». إن لم تعجبك النتيجة فاختر نسخة أخرى."] },
-    "recognize": { "en": ["Recognize the glyphs", "The tool suggests a name for each one."], "ar": ["تعرّف على الرموز", "تقترح الأداة اسمًا لكل رمز."] },
-    "review":    { "en": ["Check and correct", "The tool suggests, you decide."], "ar": ["راجع وصحّح", "الأداة تقترح وأنت تقرّر."] },
-    "end":       { "en": ["hudhud.dev", "Free, on your phone or computer"], "ar": ["hudhud.dev", "مجانًا، على هاتفك أو حاسوبك"] }
+    "title": {
+      "en": ["Hakli Glyph Recognizer", "Read the ancient writing of Dhofar"],
+      "ar": ["مُعرِّف رموز الحكلي", "اقرأ كتابات ظفار القديمة"],
+      "say": {"en": "The caves and rocks of Dhofar carry ancient writing. This tool helps you read it.", "ar": "في كهوف ظفار وعلى صخورها كتابات قديمة. تساعدك هذه الأداة على قراءتها."}
+    },
+    "upload": {
+      "en": ["Upload a photo", "Clear, taken straight on, showing just the inscription."],
+      "ar": ["ارفع صورة", "صورة واضحة، ملتقطة من الأمام، للنقش وحده."],
+      "say": {"en": "First, upload a clear photo of the inscription.", "ar": "أولًا، ارفع صورة واضحة للنقش."}
+    },
+    "clean": {
+      "en": ["Clean it up", "Tap “Auto clean up”. If it doesn’t look right, pick another version."],
+      "ar": ["نظّف الصورة", "انقر «تنظيف تلقائي». إن لم تعجبك النتيجة فاختر نسخة أخرى."],
+      "say": {"en": "Tap Auto clean up. The letters turn black on white.", "ar": "انقر «تنظيف تلقائي»، فتصبح الحروف سوداء على خلفية بيضاء."}
+    },
+    "recognize": {
+      "en": ["Recognize the glyphs", "The tool suggests a name for each one."],
+      "ar": ["تعرّف على الرموز", "تقترح الأداة اسمًا لكل رمز."],
+      "say": {"en": "Tap Recognize. The tool suggests a name for each letter.", "ar": "انقر «تعرّف»، فتقترح الأداة اسمًا لكل حرف."}
+    },
+    "review": {
+      "en": ["Check and correct", "The tool suggests, you decide."],
+      "ar": ["راجع وصحّح", "الأداة تقترح وأنت تقرّر."],
+      "say": {"en": "Now check them. The tool suggests, but you decide.", "ar": "راجع الحروف. الأداة تقترح، وأنت تقرّر."}
+    },
+    "reading": {
+      "en": ["Build the reading", "Put the glyphs in order, then add a title and a translation."],
+      "ar": ["رتّب القراءة وترجم", "رتّب الرموز، ثم أضف عنوانًا وترجمة."],
+      "say": {"en": "Put the letters in order, then add a title and a translation.", "ar": "رتّب الحروف، ثم أضف عنوانًا وترجمة."}
+    },
+    "save": {
+      "en": ["Save or publish", "Your work stays on your device. Sign in only if you want to publish it."],
+      "ar": ["احفظ أو انشر", "عملك محفوظ على جهازك. سجّل الدخول فقط إن أردت نشره."],
+      "say": {"en": "Your work stays on your device. Publish it only if you want to.", "ar": "عملك محفوظ على جهازك، ولا يُنشر إلا إذا أردت."}
+    },
+    "end": {
+      "en": ["hudhud.dev", "Free, on your phone or computer"],
+      "ar": ["hudhud.dev", "مجانًا، على هاتفك أو حاسوبك"],
+      "say": {"en": "Try it at hudhud dot dev.", "ar": "جرّبها على hudhud.dev."}
+    }
   }
 }
