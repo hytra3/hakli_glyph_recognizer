@@ -261,14 +261,14 @@
         .status-note .en { display: block; color: var(--muted); font-size: .85rem; margin-top: 2px; }
         /* Per-symbol legend: ties each glyph image to its transliteration / Arabic */
         .sym-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 12px; }
-        .sym { position: relative; text-align: center; border: 1px solid var(--sand-deep); border-radius: 10px; padding: 12px 6px 8px; background: #fff; }
+        .sym { position: relative; min-width: 0; text-align: center; border: 1px solid var(--sand-deep); border-radius: 10px; padding: 12px 6px 8px; background: #fff; }
         .sym-img { width: 56px; height: 56px; object-fit: contain; display: block; margin: 0 auto 6px; }
         .sym-ph { display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 1.6rem; }
         .sym-tr { font-size: 1.15rem; font-weight: 650; color: var(--ink); direction: ltr; }
         .sym-ar { font-size: 1.3rem; color: var(--purple); margin-top: 2px; }
         .sym-n { position: absolute; top: 4px; inset-inline-start: 6px; font-size: .7rem; color: var(--stone); background: var(--sand-deep); border-radius: 10px; padding: 0 6px; }
         /* Per-symbol "add your voice" — deep-links to the recorder focused on this letter */
-        .sym-voice { display: inline-flex; align-items: center; justify-content: center; gap: 4px; margin-top: 8px; font-size: 14px; line-height: 1; padding: 7px 10px; min-height: 36px; border-radius: 999px; border: 1px solid var(--sand-deep); color: var(--rust); background: #fff; text-decoration: none; white-space: nowrap; }
+        .sym-voice { display: inline-flex; align-items: center; justify-content: center; gap: 4px; margin-top: 8px; font-size: 14px; line-height: 1; padding: 7px 10px; min-height: 36px; border-radius: 999px; border: 1px solid var(--sand-deep); color: var(--rust); background: #fff; text-decoration: none; flex-wrap: wrap; max-width: 100%; box-sizing: border-box; }
         .sym-voice .en-muted { color: var(--muted); font-size: .8em; }
         .sym-voice:hover, .sym-voice:focus-visible { background: var(--rust); color: #fff; }
         .sym-voice:hover .en-muted, .sym-voice:focus-visible .en-muted { color: rgba(255,255,255,.85); }
@@ -393,7 +393,7 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <script src="src/utils/photo.js?v=261230b"></script>
+    <script src="src/utils/photo.js?v=261230c"></script>
     <script>
     (function () {
         'use strict';
@@ -404,7 +404,7 @@
         var LIST_URL = 'https://us-central1-tawkin-blue.cloudfunctions.net/listInscriptions';
         var BUCKET_BASE = 'https://storage.googleapis.com/hakli-archive-tawkin-blue';
         var SOUNDS_URL = 'https://us-central1-tawkin-blue.cloudfunctions.net/listGlyphSounds';
-        var VIEWER_VERSION = 'v261230b';
+        var VIEWER_VERSION = 'v261230c';
         var _glyphSounds = {}; // glyphId -> [ {url, speaker, voice}, ... ]
 
         var galleryView = document.getElementById('gallery-view');
@@ -1216,6 +1216,9 @@
             })();
         `;
 
+        // JSON inside a <script> tag: no "<", so data can't close the tag
+        function scriptJson(v) { return JSON.stringify(v).replace(/</g, '\\u003c'); }
+
         function buildBookletHtml(entries) {
             var today = '';
             try { today = new Date().toLocaleDateString('ar', { year: 'numeric', month: 'long', day: 'numeric' }); } catch (e) {}
@@ -1332,8 +1335,8 @@
                 '<style>' + BOOKLET_CSS + '</style></head><body>' +
                 '<div class="bk-bar no-print"><button type="button" onclick="window.print()">🖨 طباعة / حفظ PDF · Print / Save as PDF</button></div>' +
                 body +
-                '<scr' + 'ipt>var SECTIONS = ' + JSON.stringify(sectionsData) + ';' +
-                    'var SOUNDS = ' + JSON.stringify(soundsData) + ';' + BOOKLET_JS + '</scr' + 'ipt>' +
+                '<scr' + 'ipt>var SECTIONS = ' + scriptJson(sectionsData) + ';' +
+                    'var SOUNDS = ' + scriptJson(soundsData) + ';' + BOOKLET_JS + '</scr' + 'ipt>' +
                 '</body></html>';
             return doc;
         }
@@ -1494,5 +1497,6 @@
         loadGallery();
     })();
     </script>
+    <script src="src/utils/offline.js?v=261230c"></script>
 </body>
 </html>

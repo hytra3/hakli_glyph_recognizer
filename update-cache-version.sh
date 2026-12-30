@@ -39,10 +39,16 @@ sed -i "s/const CACHE_VERSION = 'v[0-9a-z]*'/const CACHE_VERSION = 'v$NEW_VERSIO
 sed -i "s|// Version [0-9a-z]*|// Version $NEW_VERSION|" sw.js
 echo "  sw.js       -> CACHE_VERSION v$NEW_VERSION"
 
+# --- standalone pages ---------------------------------------------------
+# Their version labels and the ?v= tags on the src/ scripts they load
+sed -i "s/\(src\/[a-z\/-]*\.js\)?v=[0-9a-z]*/\1?v=$NEW_VERSION/g" hakli-viewer.html record.html sounds.html script.html audit.html
+sed -i "s/\(VIEWER_VERSION = '\|REC_VERSION = '\|sounds \)v[0-9]\{6\}[a-z]*/\1v$NEW_VERSION/" hakli-viewer.html record.html sounds.html
+echo "  pages       -> v$NEW_VERSION"
+
 # --- dist/ --------------------------------------------------------------
 [ -d tools/build/node_modules/esbuild ] || npm ci --prefix tools/build --no-audit --no-fund
 node tools/build/build.js
 
 echo ""
 echo "Stamped and compiled v$NEW_VERSION. Now:"
-echo "  git add src index.html sw.js dist && git commit -m \"v$NEW_VERSION\" && git push"
+echo "  git add src *.html sw.js dist && git commit -m \"v$NEW_VERSION\" && git push"

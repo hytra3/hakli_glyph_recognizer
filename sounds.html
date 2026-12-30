@@ -23,7 +23,7 @@
             font-family: "Noto Naskh Arabic", "Segoe UI", system-ui, -apple-system, "Noto Sans", Roboto, sans-serif;
             background: var(--sand); color: var(--ink); font-size: 18px; line-height: 1.7; min-height: 100vh;
         }
-        .ar { font-family: "Traditional Arabic", "Arabic Typesetting", "Scheherazade New", "Scheherazade", "Noto Naskh Arabic", serif; }
+        .ar { font-family: "Traditional Arabic", "Arabic Typesetting", "Scheherazade New", "Scheherazade", "Noto Naskh Arabic", serif; direction: rtl; unicode-bidi: isolate; }
         .en { font-family: "Segoe UI", system-ui, -apple-system, "Noto Sans", Roboto, sans-serif; direction: ltr; unicode-bidi: isolate; }
         .en-muted { color: var(--muted); font-size: .8em; font-weight: 400; }
 
@@ -108,7 +108,7 @@
             <a href="script.html">الخط<span class="pen">Script</span></a> <span aria-hidden="true">·</span>
             <a href="sounds.html" aria-current="page">الأصوات<span class="pen">Sounds</span></a>
         </nav>
-        <footer><span class="en">sounds v261208d</span></footer>
+        <footer><span class="en">sounds v261230c</span></footer>
     </main>
 
     <script>
@@ -187,5 +187,6 @@
                 '<span class="ar">تعذّر التحميل. حاول مرة أخرى.</span> <span class="en">Could not load. Please try again.</span>';
         });
     </script>
+    <script src="src/utils/offline.js?v=261230c"></script>
 </body>
 </html>

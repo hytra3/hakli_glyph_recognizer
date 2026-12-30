@@ -95,6 +95,7 @@
                 }).catch(function (err) {
                     console.error('HakliAuth: SDK load failed', err);
                     HakliAuth._user = null;
+                    HakliAuth._ready = null; // try again on the next use, once there is a connection
                     resolve(false);
                 });
             });
@@ -212,6 +213,7 @@
                 + 'font-size:1.3rem;cursor:pointer;line-height:1;opacity:.85;}'
                 + '.ha-x:hover{opacity:1;}'
                 + '.ha-body{padding:20px;display:flex;flex-direction:column;gap:12px;}'
+                + '.ha-step{display:flex;flex-direction:column;gap:10px;}'
                 + '.ha-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;'
                 + 'border:1px solid var(--sand-deep,#efe8dc);border-radius:30px;padding:12px 16px;font-size:1rem;'
                 + 'font-weight:600;cursor:pointer;min-height:48px;background:#fff;color:var(--ink,#3a332e);}'
@@ -248,18 +250,18 @@
               +     '<button class="ha-x" type="button" aria-label="إغلاق · Close">✕</button>'
               +     '<h2>تسجيل الدخول <span style="font-weight:400;font-size:.9rem;opacity:.85">Sign in</span></h2>'
               +     '<div class="ha-sub">لنعرف من أضاف أو عدّل كلّ مدخل في الأرشيف. '
-              +       '<span style="display:block">So every contribution to the archive is attributed.</span></div>'
+              +       '<span dir="ltr" style="display:block;text-align:right">So every contribution to the archive is attributed.</span></div>'
               +   '</div>'
               +   '<div class="ha-body">'
                     // --- chooser ---
               +     '<div class="ha-step" data-step="chooser">'
               +       '<button class="ha-btn" type="button" data-act="google">'
               +         '<svg class="ha-g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.5 0 24 0 14.6 0 6.4 5.4 2.6 13.2l7.9 6.1C12.4 13.2 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.5 3-2.2 5.5-4.7 7.2l7.3 5.7c4.3-3.9 6.8-9.7 6.8-17.4z"/><path fill="#FBBC05" d="M10.5 28.3c-.5-1.5-.8-3.1-.8-4.8s.3-3.3.8-4.8l-7.9-6.1C1 15.9 0 19.8 0 23.5s1 7.6 2.6 10.9l7.9-6.1z"/><path fill="#34A853" d="M24 47c6.5 0 11.9-2.1 15.9-5.8l-7.3-5.7c-2 1.4-4.7 2.3-8.6 2.3-6.3 0-11.6-3.7-13.5-9l-7.9 6.1C6.4 42.6 14.6 47 24 47z"/></svg>'
-              +         '<span>متابعة عبر Google · Continue with Google</span>'
+              +         '<span><bdi style="display:block">متابعة عبر Google</bdi><bdi style="display:block">Continue with Google</bdi></span>'
               +       '</button>'
               +       '<div class="ha-or">أو · or</div>'
               +       '<button class="ha-btn" type="button" data-act="phone-start">'
-              +         '<span>أ</span><span>رقم الهاتف · Use phone number</span>'
+              +         '<span>رقم الهاتف · Use phone number</span>'
               +       '</button>'
               +     '</div>'
                     // --- phone number entry ---
@@ -281,7 +283,7 @@
                     // --- public name (phone accounts have none) ---
               +     '<div class="ha-step ha-hidden" data-step="name">'
               +       '<div class="ha-lbl">الاسم الذي يظهر مع مساهماتك. لن يظهر رقم هاتفك. '
-              +         '<span style="display:block">The name shown with your contributions. Your phone number is never shown.</span></div>'
+              +         '<span dir="ltr" style="display:block;text-align:right">The name shown with your contributions. Your phone number is never shown.</span></div>'
               +       '<input class="ha-in" data-el="name" type="text" maxlength="60" autocomplete="name" dir="auto" style="direction:inherit;text-align:start" aria-label="الاسم · Name" />'
               +       '<button class="ha-btn ha-primary" type="button" data-act="save-name">حفظ · Save</button>'
               +       '<button class="ha-back" type="button" data-act="skip-name">تخطَّ · Skip</button>'

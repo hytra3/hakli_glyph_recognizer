@@ -15,7 +15,7 @@
         html,body { margin:0; padding:0; }
         body { font-family:"Noto Naskh Arabic","Segoe UI",system-ui,-apple-system,sans-serif;
             background:var(--sand); color:var(--ink); font-size:17px; line-height:1.6; min-height:100vh; }
-        .ar { font-family:"Traditional Arabic","Scheherazade New","Noto Naskh Arabic",serif; }
+        .ar { font-family:"Traditional Arabic","Scheherazade New","Noto Naskh Arabic",serif; direction:rtl; unicode-bidi:isolate; }
         .en { font-family:"Segoe UI",system-ui,sans-serif; direction:ltr; unicode-bidi:isolate; }
         .en-muted { color:var(--muted); font-size:.82em; }
         header { background:linear-gradient(135deg,var(--purple),var(--patina) 140%); color:#fff;
@@ -193,11 +193,11 @@
     </footer>
 
     <!-- Firebase Authentication (loads the Firebase SDK itself at runtime) -->
-    <script src="src/auth/firebase-auth.js?v=261230a"></script>
+    <script src="src/auth/firebase-auth.js?v=261230c"></script>
     <script>
     (function () {
         'use strict';
-        var REC_VERSION = 'v261230a';
+        var REC_VERSION = 'v261230c';
         var FN = 'https://us-central1-tawkin-blue.cloudfunctions.net';
         var CHART_URL = 'Hakli_glyphs.JSON';
         var _preview = null; // shared playback element for existing takes
@@ -259,6 +259,7 @@
         }
         async function signIn(){
             if (typeof HakliAuth === 'undefined'){ alert('Sign-in unavailable. Check your connection.'); return; }
+            if (!navigator.onLine){ alert('يلزم اتصال بالإنترنت لتسجيل الدخول. · Signing in needs a connection.'); return; }
             await HakliAuth.openSignInModal();   // the auth-state listener below updates the UI
         }
         function signOut(){
@@ -548,7 +549,7 @@
         // ---- init ----
         (async function init(){
             renderAuth();
-            if (typeof HakliAuth !== 'undefined') await HakliAuth.init();  // restores any existing session; onChange updates the UI
+            if (typeof HakliAuth !== 'undefined') HakliAuth.init();  // restores any existing session; onChange updates the UI
             gridState.classList.remove('hidden');
             try {
                 await Promise.all([ loadChart(), loadManifest() ]);
@@ -561,5 +562,6 @@
         })();
     })();
     </script>
+    <script src="src/utils/offline.js?v=261230c" data-offline-note="التسجيل يحتاج إلى اتصال.|Recording needs a connection."></script>
 </body>
 </html>

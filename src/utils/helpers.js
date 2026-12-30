@@ -5,6 +5,14 @@
 
 const Utils = {
     /**
+     * Make any value safe to place in HTML text or a quoted attribute. Every value that
+     * can come from an .hki file or the chart must pass through this in reports.
+     */
+    escapeHtml: (value) => String(value == null ? '' : value)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;'),
+
+    /**
      * Calculate Intersection over Union (IoU) for two bounding boxes
      * @param {Object} box1 - First box {x, y, width, height}
      * @param {Object} box2 - Second box {x, y, width, height}

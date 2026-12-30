@@ -179,9 +179,9 @@
 
     <!-- App code and styles, compiled from src/ into dist/ by ./update-cache-version.sh.
          They sit after the loading screen so that it can show straight away. -->
-    <link rel="stylesheet" href="dist/app.css?v=261230b">
+    <link rel="stylesheet" href="dist/app.css?v=261230c">
     <script defer src="dist/react-18.3.1.js"></script>
-    <script defer src="dist/app.js?v=261230b"></script>
+    <script defer src="dist/app.js?v=261230c"></script>
 
     <script>
         // Service Worker with Update Detection (battery-friendly)
@@ -225,7 +225,13 @@
                 if (navigator.onLine) {
                     navigator.serviceWorker.ready.then((reg) => {
                         const sw = reg.active || navigator.serviceWorker.controller;
-                        if (sw) { try { sw.postMessage({ type: 'WARM_STABLE' }); } catch (e) {} }
+                        if (sw) {
+                            try {
+                                sw.postMessage({ type: 'WARM_STABLE' });
+                                // Published inscriptions and sounds, for the Viewer offline
+                                if (!(navigator.connection && navigator.connection.saveData)) sw.postMessage({ type: 'WARM_ARCHIVE' });
+                            } catch (e) {}
+                        }
                     });
                 }
 

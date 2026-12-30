@@ -120,7 +120,7 @@ const ExportPanel = ({
             if (!result) return;
             
             const char = script === 'arabic' 
-                ? '<bdi>' + (result.glyph.arabic || result.glyph.transliteration || result.glyph.name) + '</bdi>'
+                ? '<bdi>' + Utils.escapeHtml(result.glyph.arabic || result.glyph.transliteration || result.glyph.name) + '</bdi>'
                 : (result.glyph.transliteration || result.glyph.name);
             
             currentWord.push(char);
@@ -334,6 +334,7 @@ const ExportPanel = ({
      * Generate HTML report content
      */
     const generateHtmlContent = async (forPrint = false) => {
+        const esc = Utils.escapeHtml;
         const transcriptTranslit = getTranscription('translit');
         const transcriptArabic = getTranscription('arabic');
         const columns = getColumns('translit');
@@ -360,7 +361,7 @@ const ExportPanel = ({
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>${inscriptionTitle || inscriptionSource || currentInscriptionId || 'Hakli Inscription'}</title>
+    <title>${esc(inscriptionTitle || inscriptionSource || currentInscriptionId || 'Hakli Inscription')}</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { 
@@ -530,8 +531,8 @@ const ExportPanel = ({
 </head>
 <body>
     <div class="header">
-        <h1>${inscriptionTitle || inscriptionSource || 'Hakli Inscription'}</h1>
-        <div class="subtitle">${currentInscriptionId || ''}</div>
+        <h1>${esc(inscriptionTitle || inscriptionSource || 'Hakli Inscription')}</h1>
+        <div class="subtitle">${esc(currentInscriptionId || '')}</div>
         <div class="date">${dateStr}</div>
     </div>
     
@@ -539,7 +540,7 @@ const ExportPanel = ({
     <div class="section">
         <div class="section-title">Inscription Image${htmlOptions.showAnnotated ? ' (with numbered detections)' : ''}</div>
         <div class="image-container">
-            <img src="${htmlOptions.showAnnotated && annotatedImageSrc ? annotatedImageSrc : (displayImage || image)}" alt="Inscription">
+            <img src="${esc(htmlOptions.showAnnotated && annotatedImageSrc ? annotatedImageSrc : (displayImage || image))}" alt="Inscription">
         </div>
     </div>
     ` : ''}
@@ -552,13 +553,13 @@ const ExportPanel = ({
             ${columns.map(col => `
                 <div class="vertical-column">
                     ${col.map(g => `
-                        <span class="vertical-glyph${g.hasWordBoundary ? ' word-end' : ''}">${g.char}</span>
+                        <span class="vertical-glyph${g.hasWordBoundary ? ' word-end' : ''}">${esc(g.char)}</span>
                     `).join('')}
                 </div>
             `).join('')}
         </div>
         ` : `
-        <div class="transcription">${transcriptTranslit.replace(/\n/g, '<br>')}</div>
+        <div class="transcription">${esc(transcriptTranslit).replace(/\n/g, '<br>')}</div>
         `}
     </div>
     
@@ -570,7 +571,7 @@ const ExportPanel = ({
             ${arabicColumns.map(col => `
                 <div class="vertical-column">
                     ${col.map(g => `
-                        <span class="vertical-glyph arabic${g.hasWordBoundary ? ' word-end' : ''}">${g.char}</span>
+                        <span class="vertical-glyph arabic${g.hasWordBoundary ? ' word-end' : ''}">${esc(g.char)}</span>
                     `).join('')}
                 </div>
             `).join('')}
@@ -585,21 +586,21 @@ const ExportPanel = ({
     ${htmlOptions.showTranslation && translationEnglish ? `
     <div class="section">
         <div class="section-title">English Translation</div>
-        <div class="translation">${translationEnglish}</div>
+        <div class="translation">${esc(translationEnglish)}</div>
     </div>
     ` : ''}
     
     ${htmlOptions.showTranslation && translationArabic ? `
     <div class="section">
         <div class="section-title">ترجمة عربية</div>
-        <div class="translation" style="direction: rtl; text-align: right;">${translationArabic}</div>
+        <div class="translation" style="direction: rtl; text-align: right;">${esc(translationArabic)}</div>
     </div>
     ` : ''}
     
     ${inscriptionNotes ? `
     <div class="section">
         <div class="section-title">Notes</div>
-        <div class="notes">${inscriptionNotes}</div>
+        <div class="notes">${esc(inscriptionNotes)}</div>
     </div>
     ` : ''}
     
@@ -613,8 +614,8 @@ const ExportPanel = ({
                 return `
                 <div class="detection-card">
                     <div class="number">${readingIdx + 1}</div>
-                    ${result.thumbnail ? `<img src="${result.thumbnail}" alt="${result.glyph.name}">` : ''}
-                    <div class="glyph">${result.glyph.transliteration || result.glyph.name}</div>
+                    ${result.thumbnail ? `<img src="${esc(result.thumbnail)}" alt="${esc(result.glyph.name)}">` : ''}
+                    <div class="glyph">${esc(result.glyph.transliteration || result.glyph.name)}</div>
                 </div>
             `}).join('')}
         </div>
@@ -622,7 +623,7 @@ const ExportPanel = ({
     ` : ''}
     
     <div class="metadata">
-        <strong>Reading direction:</strong> ${readingDirection || 'RTL'}<br>
+        <strong>Reading direction:</strong> ${esc(readingDirection || 'RTL')}<br>
         <strong>Layout:</strong> ${isVertical ? 'Vertical columns' : 'Horizontal'} (${isRtl ? 'R→L' : 'L→R'})<br>
         <strong>Total glyphs:</strong> ${recognitionResults?.length || 0}<br>
         <strong>Generated by:</strong> Hakli Glyph Recognizer
