@@ -89,11 +89,12 @@ const Isolation = {
 
             // Add padding to bounds
             const padding = CONFIG.ISOLATION.PADDING;
+            const x0 = Math.max(0, rect.x - padding), y0 = Math.max(0, rect.y - padding);
             const bounds = {
-                x: Math.max(0, rect.x - padding),
-                y: Math.max(0, rect.y - padding),
-                width: Math.min(inputImage.cols - rect.x + padding, rect.width + 2 * padding),
-                height: Math.min(inputImage.rows - rect.y + padding, rect.height + 2 * padding)
+                x: x0,
+                y: y0,
+                width: Math.min(inputImage.cols, rect.x + rect.width + padding) - x0,
+                height: Math.min(inputImage.rows, rect.y + rect.height + padding) - y0
             };
 
             const thumbnail = Isolation.thumbnail(inputImage, bounds);
