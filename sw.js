@@ -4,7 +4,7 @@
 // (OpenCV.js, chart+templates, libraries) so offline recognition survives
 // both a fresh install and every deploy.
 
-const CACHE_VERSION = 'v261230j';
+const CACHE_VERSION = 'v261230k';
 const CACHE_NAME = `hakli-${CACHE_VERSION}`;          // app shell (versioned)
 const RUNTIME_CACHE = `hakli-runtime-${CACHE_VERSION}`; // same-origin app code (versioned)
 const STABLE_CACHE = 'hakli-stable-v1';               // heavy immutable deps (NOT purged on deploy)
@@ -53,6 +53,15 @@ const CORE_ASSETS = [
   './record.html',
   './intro/',
   './intro/hudhud.jpg',
+  './fieldwork/',
+  './fieldwork/start-ar.webp',
+  './fieldwork/start-en.webp',
+  './fieldwork/clean-ar.webp',
+  './fieldwork/clean-en.webp',
+  './fieldwork/review-ar.webp',
+  './fieldwork/review-en.webp',
+  './fieldwork/save-ar.webp',
+  './fieldwork/save-en.webp',
   './examples/KMH_9-10.png',
   './fonts/DhofariHakli-Regular.woff2'
 ];

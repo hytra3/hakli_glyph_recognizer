@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-ar="دليل العمل الميداني" data-en="Field guide">دليل العمل الميداني · Field guide</title>
+    <script src="../src/core/lang.js?v=261230k"></script>
+<meta name="description" content="كيف توثّق نقشًا حكليًا بهاتفك، حتى دون إشارة. How to document a Hakli inscription with your phone, even without a signal.">
+<link rel="icon" href="../favicon.ico?v=2" sizes="any">
+<meta name="theme-color" content="#5d4e6d">
+<style>
+    :root { --purple:#5d4e6d; --patina:#6b8e7f; --ochre:#b8956a; --rust:#a0674f; --sand:#f7f3ed; --ink:#3a332e; --muted:#756a5e; --shadow:0 2px 10px rgba(58,51,46,.08); }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--sand); color:var(--ink); font-family:"Noto Naskh Arabic","Segoe UI",system-ui,-apple-system,"Noto Sans",Roboto,sans-serif; font-size:18px; line-height:1.8; }
+    .ar { font-family:"Traditional Arabic","Arabic Typesetting","Scheherazade New","Scheherazade","Noto Naskh Arabic",serif; font-size:1.15em; }
+    .en { line-height:1.65; font-family:"Segoe UI",system-ui,-apple-system,"Noto Sans",Roboto,sans-serif; }
+    p { margin:0 0 6px; }
+    header { background:linear-gradient(135deg,var(--purple) 0%,var(--patina) 140%); color:#fff; padding:14px 16px 18px; }
+    .in { max-width:760px; margin:0 auto; }
+    .pnav-row { display:flex; justify-content:flex-end; margin-bottom:10px; }
+    .pnav a { color:rgba(255,255,255,.85); text-decoration:none; font-size:14px; padding:5px 12px; border-radius:999px; white-space:nowrap; font-family:system-ui,-apple-system,sans-serif; }
+    .pnav a:hover, .pnav a:focus-visible { background:rgba(255,255,255,.14); }
+    .brand { display:flex; align-items:center; gap:14px; }
+    .brand img { width:48px; height:48px; border-radius:50%; flex-shrink:0; }
+    h1 { margin:0; font-size:1.6rem; line-height:1.4; }
+    main { max-width:760px; margin:0 auto; padding:18px 16px 30px; }
+    h2 { color:var(--purple); font-size:1.35rem; margin:32px 0 10px; line-height:1.4; }
+    ol, ul { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+    li { background:#fff; border-radius:14px; box-shadow:var(--shadow); padding:14px 16px; }
+    ol { counter-reset:s; }
+    ol li { counter-increment:s; position:relative; padding-inline-start:62px; }
+    ol li::before { content:counter(s); position:absolute; inset-inline-start:14px; top:16px; width:34px; height:34px; border-radius:50%; background:var(--patina); color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center; line-height:1; }
+    [data-lang="ar"] ol li::before { content:counter(s,arabic-indic); }
+    li a { color:var(--rust); }
+    li b { color:var(--purple); }
+    .site-footer { max-width:980px; margin:32px auto 0; padding:16px 16px 24px; border-top:1px solid #e5e7eb; text-align:center; font:12px/1.65 "Segoe UI",system-ui,-apple-system,"Noto Sans",Roboto,sans-serif; color:#8a7f73; }
+    .site-footer nav { font-size:14px; margin-bottom:8px; }
+    .site-footer nav a { color:var(--purple); text-decoration:none; }
+    .site-footer nav a:hover { text-decoration:underline; }
+    .site-footer nav a[aria-current="page"] { font-weight:700; }
+    .site-footer nav a + a::before { content:"·"; display:inline-block; margin:0 7px; color:#c9c2b8; font-weight:400; }
+    .site-footer .ar { font-family:inherit; }
+    .site-footer div a { color:inherit; text-decoration:none; }
+    .lead { font-size:1.1em; }
+    .bar { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:14px; }
+    .print { border:0; cursor:pointer; background:var(--purple); color:#fff; border-radius:999px; padding:9px 20px; font:600 15px/1.6 system-ui,-apple-system,sans-serif; }
+    .print:hover { filter:brightness(1.1); }
+    .steps li { display:grid; grid-template-columns:1fr 210px; gap:6px 20px; align-items:start; }
+    .steps li.wide { display:block; }
+    .shot { width:210px; height:auto; border-radius:12px; border:1px solid #e3dacb; box-shadow:var(--shadow); }
+    .tip { background:#fbf3e4; border-inline-start:4px solid var(--ochre); border-radius:8px; padding:8px 12px; margin-top:10px; }
+    ul.dots { display:block; background:#fff; border-radius:14px; box-shadow:var(--shadow); padding:12px 16px 12px; }
+    ul.dots li { background:none; box-shadow:none; border-radius:0; padding:3px 0; padding-inline-start:20px; position:relative; }
+    ul.dots li::before { content:"•"; position:absolute; inset-inline-start:4px; color:var(--rust); }
+    .qr { display:none; }
+    @media (max-width:560px) { .steps li { display:block; } .shot { display:block; width:min(100%,250px); margin:12px auto 2px; } }
+    /* One A4 page, in the language shown on screen */
+    @page { size:A4; margin:10mm; }
+    @media print {
+        * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+        body { background:#fff; font-size:10.5px; line-height:1.45; }
+        .ar { font-size:1.12em; }
+        .pnav-row, .bar, .site-footer { display:none; }
+        header { border-radius:8px; padding:8px 14px; }
+        .in, main { max-width:none; } main { padding:8px 0 0; }
+        h1 { font-size:18px; } h2 { font-size:14px; margin:9px 0 5px; break-after:avoid; }
+        .brand img { width:34px; height:34px; }
+        .qr { display:block; width:58px; height:58px; margin-inline-start:auto; border-radius:4px; }
+        p { margin:0 0 3px; }
+        ol.steps { grid-template-columns:1fr 1fr; gap:7px; }
+        ol.steps li { padding:8px 10px; padding-inline-start:38px; gap:4px 8px; }
+        .steps li, .steps li.wide, ul.dots { box-shadow:none; border:1px solid #ddd2c1; border-radius:8px; break-inside:avoid; }
+        .steps li:not(.wide) { display:grid; grid-template-columns:1fr 112px; }
+        .steps li.wide { display:block; }
+        ol.steps li::before { inset-inline-start:8px; top:8px; width:22px; height:22px; }
+        .shot { width:112px; box-shadow:none; border-radius:6px; margin:0; }
+        .tip { padding:4px 8px; margin-top:4px; }
+        ul.dots { padding:5px 10px; } ul.dots li { padding-block:1px; }
+    }
+</style>
+</head>
+<body>
+<header>
+    <div class="in">
+        <div class="pnav-row"><nav class="pnav" aria-label="Main" data-lang-switch>
+            <a href="../hakli-viewer.html"><span class="t-ar">نقوش</span><span class="t-en">Viewer</span></a>
+            <a href="../"><span class="t-ar">التعرّف</span><span class="t-en">Recognizer</span></a>
+        </nav></div>
+        <div class="brand">
+            <img src="../header-logo.webp" alt="">
+            <div><h1><span class="ar t-ar">دليل العمل الميداني</span><span class="t-en">Field guide</span></h1></div>
+            <svg class="qr" viewBox="0 0 29 29" role="img" aria-label="QR: hudhud.dev" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h29v29H0z"/><path fill="#3a332e" d="M2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM13 2h1v1h-1zM14 2h1v1h-1zM16 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM21 2h1v1h-1zM22 2h1v1h-1zM23 2h1v1h-1zM24 2h1v1h-1zM25 2h1v1h-1zM26 2h1v1h-1zM2 3h1v1h-1zM8 3h1v1h-1zM14 3h1v1h-1zM15 3h1v1h-1zM16 3h1v1h-1zM17 3h1v1h-1zM18 3h1v1h-1zM20 3h1v1h-1zM26 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM10 4h1v1h-1zM11 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM22 4h1v1h-1zM23 4h1v1h-1zM24 4h1v1h-1zM26 4h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM11 5h1v1h-1zM13 5h1v1h-1zM14 5h1v1h-1zM15 5h1v1h-1zM17 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM23 5h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM2 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM11 6h1v1h-1zM12 6h1v1h-1zM15 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM14 7h1v1h-1zM15 7h1v1h-1zM16 7h1v1h-1zM17 7h1v1h-1zM20 7h1v1h-1zM26 7h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM21 8h1v1h-1zM22 8h1v1h-1zM23 8h1v1h-1zM24 8h1v1h-1zM25 8h1v1h-1zM26 8h1v1h-1zM10 9h1v1h-1zM11 9h1v1h-1zM12 9h1v1h-1zM16 9h1v1h-1zM17 9h1v1h-1zM18 9h1v1h-1zM2 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM11 10h1v1h-1zM13 10h1v1h-1zM14 10h1v1h-1zM17 10h1v1h-1zM20 10h1v1h-1zM21 10h1v1h-1zM22 10h1v1h-1zM23 10h1v1h-1zM24 10h1v1h-1zM11 11h1v1h-1zM13 11h1v1h-1zM15 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM21 11h1v1h-1zM25 11h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM4 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM11 12h1v1h-1zM14 12h1v1h-1zM15 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM19 12h1v1h-1zM20 12h1v1h-1zM23 12h1v1h-1zM25 12h1v1h-1zM26 12h1v1h-1zM3 13h1v1h-1zM5 13h1v1h-1zM7 13h1v1h-1zM10 13h1v1h-1zM11 13h1v1h-1zM15 13h1v1h-1zM18 13h1v1h-1zM19 13h1v1h-1zM20 13h1v1h-1zM22 13h1v1h-1zM26 13h1v1h-1zM3 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM12 14h1v1h-1zM14 14h1v1h-1zM16 14h1v1h-1zM19 14h1v1h-1zM20 14h1v1h-1zM22 14h1v1h-1zM24 14h1v1h-1zM25 14h1v1h-1zM26 14h1v1h-1zM2 15h1v1h-1zM5 15h1v1h-1zM7 15h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1zM12 15h1v1h-1zM21 15h1v1h-1zM23 15h1v1h-1zM25 15h1v1h-1zM2 16h1v1h-1zM4 16h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM13 16h1v1h-1zM14 16h1v1h-1zM17 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM22 16h1v1h-1zM23 16h1v1h-1zM25 16h1v1h-1zM26 16h1v1h-1zM2 17h1v1h-1zM4 17h1v1h-1zM5 17h1v1h-1zM7 17h1v1h-1zM11 17h1v1h-1zM13 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM18 17h1v1h-1zM20 17h1v1h-1zM21 17h1v1h-1zM22 17h1v1h-1zM26 17h1v1h-1zM2 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM11 18h1v1h-1zM12 18h1v1h-1zM13 18h1v1h-1zM17 18h1v1h-1zM18 18h1v1h-1zM19 18h1v1h-1zM20 18h1v1h-1zM21 18h1v1h-1zM22 18h1v1h-1zM24 18h1v1h-1zM10 19h1v1h-1zM12 19h1v1h-1zM14 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM17 19h1v1h-1zM18 19h1v1h-1zM22 19h1v1h-1zM23 19h1v1h-1zM2 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM12 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM18 20h1v1h-1zM20 20h1v1h-1zM22 20h1v1h-1zM24 20h1v1h-1zM25 20h1v1h-1zM26 20h1v1h-1zM2 21h1v1h-1zM8 21h1v1h-1zM10 21h1v1h-1zM11 21h1v1h-1zM14 21h1v1h-1zM15 21h1v1h-1zM18 21h1v1h-1zM22 21h1v1h-1zM23 21h1v1h-1zM25 21h1v1h-1zM2 22h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1zM10 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1zM16 22h1v1h-1zM17 22h1v1h-1zM18 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM21 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM26 22h1v1h-1zM2 23h1v1h-1zM4 23h1v1h-1zM5 23h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM10 23h1v1h-1zM12 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM22 23h1v1h-1zM23 23h1v1h-1zM24 23h1v1h-1zM25 23h1v1h-1zM26 23h1v1h-1zM2 24h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM11 24h1v1h-1zM13 24h1v1h-1zM14 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM26 24h1v1h-1zM2 25h1v1h-1zM8 25h1v1h-1zM11 25h1v1h-1zM13 25h1v1h-1zM16 25h1v1h-1zM18 25h1v1h-1zM21 25h1v1h-1zM22 25h1v1h-1zM23 25h1v1h-1zM26 25h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM6 26h1v1h-1zM7 26h1v1h-1zM8 26h1v1h-1zM10 26h1v1h-1zM13 26h1v1h-1zM20 26h1v1h-1zM21 26h1v1h-1zM22 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM25 26h1v1h-1zM26 26h1v1h-1z"/></svg>
+        </div>
+    </div>
+</header>
+<main>
+    <p class="ar t-ar lead">من الصخرة إلى قراءة يراها الجميع، بهاتفك، حتى دون إشارة.</p>
+    <p class="en t-en lead">From the rock to a reading everyone can see, with your phone, even without a signal.</p>
+    <div class="bar"><button class="print" type="button" onclick="window.print()">🖨 <span class="t-ar">اطبع هذه الصفحة</span><span class="t-en">Print this page</span></button></div>
+
+    <h2><span class="ar t-ar">قبل أن تخرج</span><span class="t-en">Before you go</span></h2>
+    <ul class="dots">
+        <li><p class="ar t-ar">افتح <b dir="ltr">hudhud.dev</b> وأنت متصل بالإنترنت، واتركه مفتوحًا دقيقتين ليُحفظ على هاتفك.</p>
+            <p class="en t-en">Open <b>hudhud.dev</b> while you have internet, and leave it open for two minutes so your phone can store it.</p></li>
+        <li><p class="ar t-ar">جرّبه: شغّل وضع الطيران وافتحه من جديد. إن فُتح فأنت جاهز.</p>
+            <p class="en t-en">Test it: turn on airplane mode and open it again. If it opens, you are ready.</p></li>
+        <li><p class="ar t-ar">خذ معك شيئًا للمقياس (مسطرة أو قطعة نقود) وبطارية احتياطية.</p>
+            <p class="en t-en">Bring something to show size (a ruler or a coin) and a spare battery.</p></li>
+    </ul>
+
+    <h2><span class="ar t-ar">عند النقش</span><span class="t-en">At the inscription</span></h2>
+    <ol class="steps">
+        <li class="wide"><div><b><span class="ar t-ar">التقط الصور</span><span class="t-en">Take the photos</span></b>
+            <p class="ar t-ar">استخدم كاميرا الهاتف. قف أمام النقش مباشرة، واملأ الصورة به، ولا تدع ظلك يقع عليه. الضوء الجانبي، صباحًا أو قرب المغرب، يُظهر الحزوز أفضل.</p>
+            <p class="en t-en">Use your phone’s camera. Stand straight in front, fill the picture with the writing, and keep your shadow off it. Light from the side, early or late in the day, shows carved lines best.</p>
+            <p class="ar t-ar">التقط صورة ثانية مع المقياس، وثالثة لما حول النقش.</p>
+            <p class="en t-en">Take a second photo with your ruler or coin in it, and a third of the surroundings.</p>
+            <div class="tip"><p class="ar t-ar">لا تلمس الكتابة ولا تبلّلها ولا ترسم فوقها بالطباشير. فهذا يتلفها.</p>
+            <p class="en t-en">Don’t touch the writing, wet it, or chalk over it. That damages it.</p></div></div></li>
+        <li><div><b><span class="ar t-ar">ارفع الصورة</span><span class="t-en">Upload the photo</span></b>
+            <p class="ar t-ar">انقر «ارفع صورة» واختر الصورة الأوضح، التي تملؤها الكتابة.</p>
+            <p class="en t-en">Tap “Upload an image” and choose the clearest photo, the one filled by the writing.</p>
+            <p class="ar t-ar">أول مرة؟ انقر «جرّب مثالًا» لترى كيف تعمل الأداة.</p>
+            <p class="en t-en">First time? Tap “Try an example” to see how it works.</p></div>
+            <img class="shot t-ar" src="start-ar.webp" width="620" height="752" alt="شاشة البداية وفيها زر ارفع صورة">
+            <img class="shot t-en" src="start-en.webp" width="620" height="752" alt="Start screen with the Upload an image button"></li>
+        <li><div><b><span class="ar t-ar">نظّف ثم تعرّف</span><span class="t-en">Clean up, then recognize</span></b>
+            <p class="ar t-ar">انقر «تنظيف تلقائي». تظهر الكتابة سوداء على أبيض.</p>
+            <p class="en t-en">Tap “Auto clean up”. The writing turns black on white.</p>
+            <p class="ar t-ar">ليست مناسبة؟ اختر نسخة أخرى تحت الزر. ثم انقر «تعرّف».</p>
+            <p class="en t-en">Not right? Tap another version below the button. Then tap “Recognize”.</p></div>
+            <img class="shot t-ar" src="clean-ar.webp" width="620" height="963" alt="خطوة التنظيف">
+            <img class="shot t-en" src="clean-en.webp" width="620" height="963" alt="The Clean up step"></li>
+        <li><div><b><span class="ar t-ar">راجع كل حرف</span><span class="t-en">Check every letter</span></b>
+            <p class="ar t-ar">الأداة تقترح وأنت تقرّر. <b>✓</b> صحيح، <b>✗</b> خطأ. لتغيير الحرف انقر صورته الثانية في السطر.</p>
+            <p class="en t-en">The tool suggests, you decide. <b>✓</b> is right, <b>✗</b> is wrong. To change a letter, tap the second picture in its row.</p>
+            <p class="ar t-ar">خدش أو نقطة وليس حرفًا؟ احذفه من <b>⋯</b>. راجع الجميع، حتى «عالية».</p>
+            <p class="en t-en">Only a scratch or a dot? Delete it under <b>⋯</b>. Check them all, even the ones marked “high”.</p></div>
+            <img class="shot t-ar" src="review-ar.webp" width="620" height="963" alt="خطوة المراجعة وفيها الحروف المقترحة">
+            <img class="shot t-en" src="review-en.webp" width="620" height="963" alt="The Review step with the suggested letters"></li>
+        <li><div><b><span class="ar t-ar">سمِّ واحفظ نسخة</span><span class="t-en">Name it and save a copy</span></b>
+            <p class="ar t-ar">انقر «الملاحظات والحفظ». اكتب عنوانًا، وأضف الترجمة والملاحظات إن وُجدت.</p>
+            <p class="en t-en">Tap “Notes and save”. Give it a title, and add a translation and notes if you have them.</p>
+            <p class="ar t-ar">ثم انقر «احفظ نسخة». يُحفظ ملف على هاتفك.</p>
+            <p class="en t-en">Then tap “Save copy”. A file is saved on your phone.</p>
+            <div class="tip"><p class="ar t-ar">احفظ نسخة قبل كل نقش جديد. الهاتف يتذكّر آخر نقش فقط.</p>
+            <p class="en t-en">Save a copy before each new inscription. The phone only remembers the last one by itself.</p></div></div>
+            <img class="shot t-ar" src="save-ar.webp" width="620" height="752" alt="لوحة التخزين وفيها زر احفظ نسخة">
+            <img class="shot t-en" src="save-en.webp" width="620" height="752" alt="The Storage panel with the Save copy button"></li>
+        <li class="wide"><div><b><span class="ar t-ar">انشر عند عودة الإشارة</span><span class="t-en">Publish when you have signal</span></b>
+            <p class="ar t-ar">افتح نسختك من «افتح»، وسجّل الدخول، ثم انقر «نشر إلى الأرشيف». لا بأس بقراءة أولية: اتركها على «مبدئي».</p>
+            <p class="en t-en">Open your copy with “Open”, sign in, and tap “Publish to Archive”. An early reading is fine: leave it as “Preliminary”.</p>
+            <p class="ar t-ar">بعد النشر يراها الجميع في صفحة النقوش.</p>
+            <p class="en t-en">Once published, everyone can see it in the Viewer.</p></div></li>
+    </ol>
+
+    <h2><span class="ar t-ar">باحترام</span><span class="t-en">With respect</span></h2>
+    <ul class="dots">
+        <li><p class="ar t-ar">استأذن أهل المكان قبل التصوير، واستأذن كل من تسجّل صوته.</p>
+            <p class="en t-en">Ask local people before you photograph a site, and ask anyone whose voice you record.</p></li>
+        <li><p class="ar t-ar">العنوان والمصدر والملاحظات تظهر للجميع. لا تكتب فيها الموقع الدقيق لنقش قد يتعرّض للأذى. أما الموقع المحفوظ داخل الصورة فتحذفه الأداة قبل النشر.</p>
+            <p class="en t-en">The title, source and notes are public. Don’t write the exact place of a site that could be harmed. The location stored inside the photo is removed before publishing.</p></li>
+    </ul>
+</main>
+<!-- Same footer as the recognizer (src/app.jsx) -->
+    <footer class="site-footer">
+        <nav aria-label="Reference">
+            <a href="../script.html"><span class="t-ar">الخط</span><span class="t-en">Script</span></a>
+            <a href="../sounds.html"><span class="t-ar">الأصوات</span><span class="t-en">Sounds</span></a>
+            <a href="../intro/"><span class="t-ar">عن الأداة</span><span class="t-en">About</span></a>
+        </nav>
+        <div><span class="t-ar">استنادًا إلى أحمد الجلّاد (2025)، </span><span class="t-en">Based on Ahmad Al-Jallad (2025), </span><em><bdi>The Decipherment of the Dhofari Script</bdi></em></div>
+        <div><span class="t-ar">تجريبي</span><span class="t-en">beta</span> <span class="ver">v261230k</span> · © <span class="year">2026</span> · <a href="../azeeb.html"><span class="t-ar">عزيب</span><span class="t-en">Azeeb</span></a></div>
+    </footer>
+</body>
+</html>
