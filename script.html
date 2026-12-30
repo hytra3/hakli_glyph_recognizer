@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dhofari script — keyboard &amp; letter chart · Hakli Glyph Recognizer</title>
+<title data-ar="الخط الحكلي: الحروف ولوحة الكتابة" data-en="Hakli script: letters and keyboard">الخط الحكلي · Hakli script: letters and keyboard</title>
+<script src="src/core/lang.js?v=261230i"></script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="favicon.ico?v=2" sizes="any">
 <style>
@@ -52,7 +53,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,.cell:focus-visible{
 .legend{font-family:system-ui,sans-serif;font-size:12px;color:var(--muted);margin:6px 0 0}
 .legend b{color:#3b6ea5;font-weight:600}
 table{border-collapse:collapse;width:100%;font-size:13px;font-family:system-ui,sans-serif}
-th,td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left;vertical-align:middle}
+th,td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:start;vertical-align:middle}
 th{color:var(--muted);font-weight:500}
 td.dh{font-size:30px}
 td code{font-size:12px}
@@ -69,81 +70,95 @@ td code{font-size:12px}
     .pnav a { color:rgba(255,255,255,.85); text-decoration:none; font-size:14px; padding:5px 12px; border-radius:999px; white-space:nowrap; font-family:system-ui,-apple-system,sans-serif; }
     .pnav a:hover, .pnav a:focus-visible { background:rgba(255,255,255,.14); outline:none; }
     .pnav a[aria-current="page"] { background:rgba(255,255,255,.22); color:#fff; font-weight:700; }
-    .pnav .pen { opacity:.7; font-size:13px; margin-left:4px; }
     .pnav-row { max-width:980px; margin:0 auto 10px; display:flex; justify-content:flex-end; }
-    .fnav { text-align:center; font-size:14px; margin:28px 0 10px; font-family:system-ui,-apple-system,sans-serif; }
-    .fnav a { color:var(--patina); text-decoration:none; font-weight:600; }
-    .fnav a:hover { text-decoration:underline; }
-    .fnav a[aria-current="page"] { color:var(--ink); }
-    .fnav .pen { color:var(--muted); font-size:13px; margin-left:3px; font-weight:400; }
+    .site-footer { max-width:980px; margin:32px auto 0; padding:16px 16px 24px; border-top:1px solid #e5e7eb; text-align:center; font:12px/1.65 "Segoe UI",system-ui,-apple-system,"Noto Sans",Roboto,sans-serif; color:#8a7f73; }
+    .site-footer nav { font-size:14px; margin-bottom:8px; }
+    .site-footer nav a { color:var(--purple); text-decoration:none; }
+    .site-footer nav a:hover { text-decoration:underline; }
+    .site-footer nav a[aria-current="page"] { font-weight:700; }
+    .site-footer nav a + a::before { content:"·"; display:inline-block; margin:0 7px; color:#c9c2b8; font-weight:400; }
+    .site-footer .ar { font-family:inherit; }
+    .site-footer div a { color:inherit; text-decoration:none; }
 </style>
-<header dir="rtl">
+<header>
     <div class="pnav-row">
-        <nav class="pnav" aria-label="Main" dir="ltr">
-            <a href="hakli-viewer.html">نقوش<span class="pen">Viewer</span></a>
-            <a href="index.html">التعرّف<span class="pen">Recognizer</span></a>
+        <nav class="pnav" aria-label="Main" data-lang-switch>
+            <a href="hakli-viewer.html"><span class="t-ar">نقوش</span><span class="t-en">Viewer</span></a>
+            <a href="index.html"><span class="t-ar">التعرّف</span><span class="t-en">Recognizer</span></a>
         </nav>
     </div>
     <div class="hwrap">
         <div class="htitle">
             <img class="hlogo" src="header-logo.webp" alt="">
         <div>
-            <h1 class="ar">الخط الحكلي</h1>
-            <div class="sub-en" dir="ltr">Hakli script — letters, keyboard &amp; font <span class="dh" style="font-size:22px;vertical-align:-3px">&#x10A80;&#x10A81;&#x10A82;&#x10A83;</span></div>
+            <h1><span class="ar t-ar">الخط الحكلي</span><span class="t-en">Hakli script</span></h1>
+            <div class="sub-en"><span class="ar t-ar">الحروف والكتابة والخط الرقمي</span><span class="t-en">Letters, keyboard and font</span> <span class="dh" style="font-size:22px;vertical-align:-3px">&#x10A80;&#x10A81;&#x10A82;&#x10A83;</span></div>
         </div>
         </div>
     </div>
 </header>
 <main>
-<p class="sub"><span class="ar">اكتب بالخط الحكلي، وتعرّف على حروفه الستة والعشرين، ونزّل الخط لاستخدامه على جهازك.</span>Dhofari Script 1a, v0.1. Letter forms are traced from the KMG 120-126 and KMD 28-31 abecedaries in Al-Jallad (2025), JEOL 49, Chart 1. Letters are encoded on the Old North Arabian block by sound value.</p>
+<p class="sub"><span class="ar t-ar">اكتب بالخط الحكلي، وتعرّف على حروفه الستة والعشرين، ونزّل الخط لاستخدامه على جهازك. الخط الظفاري 1a، الإصدار 0.1. رُسمت أشكال الحروف عن أبجديتَي KMG 120-126 وKMD 28-31 في الجلّاد (2025)، JEOL 49، الجدول 1. وكل حرف مُرمَّز في نطاق «العربية الشمالية القديمة» بحسب صوته.</span><span class="t-en">Type in Hakli, meet its 26 letters, and download the font for your own device. Dhofari Script 1a, v0.1. Letter forms are traced from the KMG 120-126 and KMD 28-31 abecedaries in Al-Jallad (2025), JEOL 49, Chart 1. Letters are encoded on the Old North Arabian block by sound value.</span></p>
 
-<h2><span class="ar">اكتب بالحروف اللاتينية</span> <span class="en">Type in transliteration</span></h2>
+<h2><span class="ar t-ar">اكتب بالحروف اللاتينية</span><span class="t-en">Type in transliteration</span></h2>
 <div class="card">
-<textarea id="in" rows="2" spellcheck="false" aria-label="Type transliteration to render in Hakli">hlḥmqws²rbts¹knḫfʾʿḍgdġṭḏyṯẓ</textarea>
+<textarea id="in" dir="ltr" rows="2" spellcheck="false" aria-label="Type transliteration to render in Hakli">hlḥmqws²rbts¹knḫfʾʿḍgdġṭḏyṯẓ</textarea>
 <div id="out" class="dh" dir="rtl"></div>
 <div class="controls">
-<button id="bClear" title="Clear the transliteration box"><span class="ar">مسح</span> Clear</button>
-<button id="bKmd" aria-pressed="false"><span class="ar">أشكال KMD</span> KMD forms (ss01)</button>
-<button id="bDir" class="on" aria-pressed="true"><span class="ar">من اليمين إلى اليسار</span> Right to left</button>
-<button id="bCopy"><span class="ar">نسخ النص</span> Copy Unicode text</button>
-<button id="bImg" title="Copy as a picture, for email or chat apps without the font"><span class="ar">نسخ صورة</span> Copy image</button>
-<button id="bPng"><span class="ar">حفظ صورة</span> Save PNG</button>
-<span id="copied" role="status" aria-live="polite">Copied</span>
+<button id="bClear"><span class="ar t-ar">مسح</span><span class="t-en">Clear</span></button>
+<button id="bKmd" aria-pressed="false"><span class="ar t-ar">أشكال KMD</span><span class="t-en">KMD forms (ss01)</span></button>
+<button id="bDir" class="on" aria-pressed="true"><span class="ar t-ar">من اليمين إلى اليسار</span><span class="t-en">Right to left</span></button>
+<button id="bCopy"><span class="ar t-ar">نسخ النص</span><span class="t-en">Copy Unicode text</span></button>
+<button id="bImg" data-title-ar="انسخ النص صورةً، للبريد أو تطبيقات المحادثة التي لا تملك الخط" data-title-en="Copy as a picture, for email or chat apps without the font"><span class="ar t-ar">نسخ صورة</span><span class="t-en">Copy image</span></button>
+<button id="bPng"><span class="ar t-ar">حفظ صورة</span><span class="t-en">Save PNG</span></button>
+<span id="copied" role="status" aria-live="polite"></span>
 </div>
-<p class="legend">ASCII shortcuts: H=ḥ · s2=s² · s or s1=s¹ · x or kh=ḫ · ' =ʾ · ` or c=ʿ · D=ḍ · G or gh=ġ · T=ṭ · z or dh=ḏ/z · th or s3=ṯ/s³ · Z or S=ẓ/ṣ. A space is a word break.</p>
+<p class="legend"><span class="ar t-ar">اختصارات لوحة المفاتيح (المسافة تفصل بين الكلمات):</span><span class="t-en">Keyboard shortcuts (a space is a word break):</span> <bdi dir="ltr">H=ḥ · s2=s² · s / s1=s¹ · x / kh=ḫ · ' =ʾ · ` / c=ʿ · D=ḍ · G / gh=ġ · T=ṭ · z / dh=ḏ/z · th / s3=ṯ/s³ · Z / S=ẓ/ṣ</bdi></p>
 </div>
 
-<h2><span class="ar">الحروف الستة والعشرون بترتيب هلحم</span> <span class="en">The 26 letters, in halḥam order</span></h2>
+<h2><span class="ar t-ar">الحروف الستة والعشرون بترتيب هلحم</span><span class="t-en">The 26 letters, in halḥam order</span></h2>
 <div class="grid" id="grid"></div>
-<p class="legend">Black is the KMG 120-126 form (default). <b>Blue</b> is the KMD 28-31 form (ss01, or the PUA E020 range). KMD has no attested form for ḫ, f or ʾ. Tap a letter to type it.</p>
+<p class="legend"><span class="ar t-ar">اضغط على حرف لكتابته. الأسود شكل الحرف في KMG 120-126 (الأساسي)، و<b>الأزرق</b> شكله في KMD 28-31 (ss01، أو نطاق PUA E020). لا يوجد في KMD شكل مُوثّق للحروف ḫ وf وʾ.</span><span class="t-en">Tap a letter to type it. Black is the KMG 120-126 form (default). <b>Blue</b> is the KMD 28-31 form (ss01, or the PUA E020 range). KMD has no attested form for ḫ, f or ʾ.</span></p>
 
-<h2><span class="ar">الترميز</span> <span class="en">Encoding</span></h2>
+<h2><span class="ar t-ar">الترميز</span><span class="t-en">Encoding</span></h2>
 <div class="card" style="overflow-x:auto">
 <table>
-<thead><tr><th>Letter</th><th></th><th>Old North Arabian</th><th>Also maps here</th><th>PUA (KMG)</th><th>PUA (KMD)</th></tr></thead>
+<thead><tr><th><span class="t-ar">الحرف</span><span class="t-en">Letter</span></th><th></th><th><span class="t-ar">العربية الشمالية القديمة</span><span class="t-en">Old North Arabian</span></th><th><span class="t-ar">رموز أخرى للحرف نفسه</span><span class="t-en">Also maps here</span></th><th>PUA (KMG)</th><th>PUA (KMD)</th></tr></thead>
 <tbody id="tbl"></tbody>
 </table>
 </div>
 
-<h2><span class="ar">ملاحظات</span> <span class="en">Notes</span></h2>
+<h2><span class="ar t-ar">ملاحظات</span><span class="t-en">Notes</span></h2>
 <div class="note">
 <ul>
-<li><b>Merged letters.</b> The paper finds no separate signs for ẓ/ṣ, ṯ/s³ and ḏ/z. Each merged pair shares one glyph, and both codepoints of the pair show it.</li>
-<li><b>Direction.</b> Old North Arabian is a right-to-left block, so text runs right to left by default. Glyph shapes are as published. Nothing is mirrored.</li>
-<li><b>Source resolution.</b> The sign images in the paper are about 50 px, so the outlines keep some of the original brush texture. Cleaner tracings from photographs would sharpen them.</li>
-<li><b>Files.</b> <a href="fonts/DhofariHakli-Regular.otf">OTF</a> for desktop installs · <a href="fonts/DhofariHakli-Regular.woff2">WOFF2</a> for the web · <a href="fonts/mapping.json">mapping.json</a>. The font is rebuilt with <code>tools/build_dhofari_font.py</code>.</li>
-<li><b>Not yet included:</b> Script 1b and Script 2, the word divider, and the unidentified sign ("?") in the HGR glyph set.</li>
+<li class="ar t-ar"><b>حروف مدمجة.</b> لا يجد البحث علامات مستقلة لكل من ẓ/ṣ وṯ/s³ وḏ/z. لكل زوج شكل واحد، ويظهر الشكل نفسه لرمزَي الزوج.</li>
+<li class="t-en"><b>Merged letters.</b> The paper finds no separate signs for ẓ/ṣ, ṯ/s³ and ḏ/z. Each merged pair shares one glyph, and both codepoints of the pair show it.</li>
+<li class="ar t-ar"><b>الاتجاه.</b> العربية الشمالية القديمة تُكتب من اليمين إلى اليسار، وهذا هو الاتجاه الأساسي هنا. أشكال الحروف كما نُشرت، دون عكس.</li>
+<li class="t-en"><b>Direction.</b> Old North Arabian is a right-to-left block, so text runs right to left by default. Glyph shapes are as published. Nothing is mirrored.</li>
+<li class="ar t-ar"><b>دقة المصدر.</b> صور العلامات في البحث بعرض 50 بكسل تقريبًا، لذلك بقي في الحدود شيء من أثر الفرشاة. ورسمها من الصور الفوتوغرافية سيجعلها أوضح.</li>
+<li class="t-en"><b>Source resolution.</b> The sign images in the paper are about 50 px, so the outlines keep some of the original brush texture. Cleaner tracings from photographs would sharpen them.</li>
+<li class="ar t-ar"><b>الملفات.</b> <a href="fonts/DhofariHakli-Regular.otf">OTF</a> لتثبيت الخط على الحاسوب · <a href="fonts/DhofariHakli-Regular.woff2">WOFF2</a> للمواقع · <a href="fonts/mapping.json">mapping.json</a>. يُبنى الخط بالأداة <code dir="ltr">tools/build_dhofari_font.py</code>.</li>
+<li class="t-en"><b>Files.</b> <a href="fonts/DhofariHakli-Regular.otf">OTF</a> for desktop installs · <a href="fonts/DhofariHakli-Regular.woff2">WOFF2</a> for the web · <a href="fonts/mapping.json">mapping.json</a>. The font is rebuilt with <code>tools/build_dhofari_font.py</code>.</li>
+<li class="ar t-ar"><b>لم يُضف بعد:</b> الخط 1b والخط 2، وفاصل الكلمات، والعلامة غير المعروفة («?») في مجموعة رموز الأداة.</li>
+<li class="t-en"><b>Not yet included:</b> Script 1b and Script 2, the word divider, and the unidentified sign ("?") in the HGR glyph set.</li>
 </ul>
 </div>
-<nav class="fnav" aria-label="Reference" dir="ltr">
-    <a href="script.html" aria-current="page">الخط<span class="pen">Script</span></a> <span aria-hidden="true">·</span>
-    <a href="sounds.html">الأصوات<span class="pen">Sounds</span></a>
-</nav>
 </main>
+    <!-- Same footer as the recognizer (src/app.jsx) -->
+    <footer class="site-footer">
+        <nav aria-label="Reference">
+            <a href="script.html" aria-current="page"><span class="t-ar">الخط</span><span class="t-en">Script</span></a>
+            <a href="sounds.html"><span class="t-ar">الأصوات</span><span class="t-en">Sounds</span></a>
+            <a href="intro/"><span class="t-ar">عن الأداة</span><span class="t-en">About</span></a>
+        </nav>
+        <div><span class="t-ar">استنادًا إلى أحمد الجلّاد (2025)، </span><span class="t-en">Based on Ahmad Al-Jallad (2025), </span><em><bdi>The Decipherment of the Dhofari Script</bdi></em></div>
+        <div><span class="t-ar">تجريبي</span><span class="t-en">beta</span> <span class="ver">v261230i</span> · © <span class="year">2026</span> · <a href="azeeb.html"><span class="t-ar">عزيب</span><span class="t-en">Azeeb</span></a></div>
+    </footer>
 <script>
 const L=[{"translit": "h", "glyph": "heh", "ona": "U+10A80", "also": [], "pua": "U+E000", "pua_kmd": "U+E020", "ch": "𐪀", "kmd": ""}, {"translit": "l", "glyph": "lam", "ona": "U+10A81", "also": [], "pua": "U+E001", "pua_kmd": "U+E021", "ch": "𐪁", "kmd": ""}, {"translit": "ḥ", "glyph": "hah", "ona": "U+10A82", "also": [], "pua": "U+E002", "pua_kmd": "U+E022", "ch": "𐪂", "kmd": ""}, {"translit": "m", "glyph": "meem", "ona": "U+10A83", "also": [], "pua": "U+E003", "pua_kmd": "U+E023", "ch": "𐪃", "kmd": ""}, {"translit": "q", "glyph": "qaf", "ona": "U+10A84", "also": [], "pua": "U+E004", "pua_kmd": "U+E024", "ch": "𐪄", "kmd": ""}, {"translit": "w", "glyph": "waw", "ona": "U+10A85", "also": [], "pua": "U+E005", "pua_kmd": "U+E025", "ch": "𐪅", "kmd": ""}, {"translit": "s²", "glyph": "es2", "ona": "U+10A86", "also": [], "pua": "U+E006", "pua_kmd": "U+E026", "ch": "𐪆", "kmd": ""}, {"translit": "r", "glyph": "reh", "ona": "U+10A87", "also": [], "pua": "U+E007", "pua_kmd": "U+E027", "ch": "𐪇", "kmd": ""}, {"translit": "b", "glyph": "beh", "ona": "U+10A88", "also": [], "pua": "U+E008", "pua_kmd": "U+E028", "ch": "𐪈", "kmd": ""}, {"translit": "t", "glyph": "teh", "ona": "U+10A89", "also": [], "pua": "U+E009", "pua_kmd": "U+E029", "ch": "𐪉", "kmd": ""}, {"translit": "s¹", "glyph": "es1", "ona": "U+10A8A", "also": [], "pua": "U+E00A", "pua_kmd": "U+E02A", "ch": "𐪊", "kmd": ""}, {"translit": "k", "glyph": "kaf", "ona": "U+10A8B", "also": [], "pua": "U+E00B", "pua_kmd": "U+E02B", "ch": "𐪋", "kmd": ""}, {"translit": "n", "glyph": "noon", "ona": "U+10A8C", "also": [], "pua": "U+E00C", "pua_kmd": "U+E02C", "ch": "𐪌", "kmd": ""}, {"translit": "ḫ", "glyph": "khah", "ona": "U+10A8D", "also": [], "pua": "U+E00D", "pua_kmd": null, "ch": "𐪍", "kmd": null}, {"translit": "f", "glyph": "feh", "ona": "U+10A90", "also": [], "pua": "U+E00E", "pua_kmd": null, "ch": "𐪐", "kmd": null}, {"translit": "ʾ", "glyph": "alef", "ona": "U+10A91", "also": [], "pua": "U+E00F", "pua_kmd": null, "ch": "𐪑", "kmd": null}, {"translit": "ʿ", "glyph": "ain", "ona": "U+10A92", "also": [], "pua": "U+E010", "pua_kmd": "U+E030", "ch": "𐪒", "kmd": ""}, {"translit": "ḍ", "glyph": "dad", "ona": "U+10A93", "also": [], "pua": "U+E011", "pua_kmd": "U+E031", "ch": "𐪓", "kmd": ""}, {"translit": "g", "glyph": "geem", "ona": "U+10A94", "also": [], "pua": "U+E012", "pua_kmd": "U+E032", "ch": "𐪔", "kmd": ""}, {"translit": "d", "glyph": "dal", "ona": "U+10A95", "also": [], "pua": "U+E013", "pua_kmd": "U+E033", "ch": "𐪕", "kmd": ""}, {"translit": "ġ", "glyph": "ghain", "ona": "U+10A96", "also": [], "pua": "U+E014", "pua_kmd": "U+E034", "ch": "𐪖", "kmd": ""}, {"translit": "ṭ", "glyph": "tah", "ona": "U+10A97", "also": [], "pua": "U+E015", "pua_kmd": "U+E035", "ch": "𐪗", "kmd": ""}, {"translit": "ḏ", "glyph": "thal", "ona": "U+10A99", "also": ["U+10A98"], "pua": "U+E016", "pua_kmd": "U+E036", "ch": "𐪙", "kmd": ""}, {"translit": "y", "glyph": "yeh", "ona": "U+10A9A", "also": [], "pua": "U+E017", "pua_kmd": "U+E037", "ch": "𐪚", "kmd": ""}, {"translit": "ṯ", "glyph": "theh", "ona": "U+10A9B", "also": ["U+10A8F"], "pua": "U+E018", "pua_kmd": "U+E038", "ch": "𐪛", "kmd": ""}, {"translit": "ẓ", "glyph": "zah", "ona": "U+10A9C", "also": ["U+10A8E"], "pua": "U+E019", "pua_kmd": "U+E039", "ch": "𐪜", "kmd": ""}], K={"h": "h", "l": "l", "ḥ": "ḥ", "H": "ḥ", "m": "m", "q": "q", "w": "w", "s²": "s²", "s2": "s²", "š": "s²", "r": "r", "b": "b", "t": "t", "s¹": "s¹", "s1": "s¹", "s": "s¹", "k": "k", "n": "n", "ḫ": "ḫ", "x": "ḫ", "kh": "ḫ", "f": "f", "ʾ": "ʾ", "'": "ʾ", "ʿ": "ʿ", "`": "ʿ", "c": "ʿ", "ḍ": "ḍ", "D": "ḍ", "g": "g", "d": "d", "ġ": "ġ", "G": "ġ", "gh": "ġ", "ṭ": "ṭ", "T": "ṭ", "ḏ": "ḏ", "z": "ḏ", "dh": "ḏ", "y": "y", "ṯ": "ṯ", "th": "ṯ", "s3": "ṯ", "s³": "ṯ", "ẓ": "ẓ", "Z": "ẓ", "ṣ": "ẓ", "S": "ẓ"};
 let byT=Object.fromEntries(L.map(l=>[l.translit,l]));
 const keys=Object.keys(K).sort((a,b)=>b.length-a.length);
+const say=HgrLang.say;
 const $=id=>document.getElementById(id);
 let kmd=false, rtl=true;
 function conv(s){let o="",i=0;s=s.normalize("NFC");
@@ -154,9 +169,9 @@ function render(){$("out").textContent=conv($("in").value);$("out").classList.to
 $("in").addEventListener("input",render);
 $("bClear").onclick=()=>{$("in").value="";render();$("in").focus()};
 $("bKmd").onclick=()=>{kmd=!kmd;$("bKmd").classList.toggle("on",kmd);$("bKmd").setAttribute("aria-pressed",String(kmd));render()};
-$("bDir").onclick=()=>{rtl=!rtl;$("bDir").classList.toggle("on",rtl);$("bDir").setAttribute("aria-pressed",String(rtl));$("bDir").innerHTML=rtl?'<span class="ar">من اليمين إلى اليسار</span> Right to left':'<span class="ar">من اليسار إلى اليمين</span> Left to right';render()};
+$("bDir").onclick=()=>{rtl=!rtl;$("bDir").classList.toggle("on",rtl);$("bDir").setAttribute("aria-pressed",String(rtl));$("bDir").innerHTML=rtl?HgrLang.html('من اليمين إلى اليسار','Right to left'):HgrLang.html('من اليسار إلى اليمين','Left to right');render()};
 function flash(msg){const c=$("copied");c.textContent=msg;c.style.visibility="visible";clearTimeout(flash.t);flash.t=setTimeout(()=>c.style.visibility="hidden",2200)}
-$("bCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("out").textContent);flash("Copied")}catch(e){flash("Copy blocked; select the text instead")}};
+$("bCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("out").textContent);flash(say("نُسخ","Copied"))}catch(e){flash(say("تعذّر النسخ، حدّد النص وانسخه","Copy blocked; select the text instead"))}};
 // --- PNG export: draws the current text with the Dhofari font, so it looks right
 // in apps that don't have the font (Gmail, WhatsApp...). Canvas ignores ss01,
 // so KMD forms are drawn from their PUA codepoints (U+E020+) instead.
@@ -192,15 +207,15 @@ $("bImg").onclick=async()=>{
  try{
   if(!window.ClipboardItem) throw new Error("no ClipboardItem");
   await navigator.clipboard.write([new ClipboardItem({"image/png":makePng().then(b=>{if(!b)throw new Error("empty");return b})})]);
-  flash("Image copied: paste it into your email or chat");
- }catch(e){flash("This browser can't copy images; use Save PNG instead")}
+  flash(say("نُسخت الصورة، الصقها في البريد أو المحادثة","Image copied: paste it into your email or chat"));
+ }catch(e){flash(say("هذا المتصفح لا ينسخ الصور، استخدم «حفظ صورة»","This browser can't copy images; use Save PNG instead"))}
 };
 $("bPng").onclick=async()=>{
- const b=await makePng();if(!b){flash("Nothing to save");return}
+ const b=await makePng();if(!b){flash(say("لا شيء لحفظه","Nothing to save"));return}
  const a=document.createElement("a");a.href=URL.createObjectURL(b);
  const name=($("in").value.trim().normalize("NFD").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"dhofari");
  a.download=`dhofari-${name}.png`;document.body.appendChild(a);a.click();a.remove();
- setTimeout(()=>URL.revokeObjectURL(a.href),4000);flash("Saved");
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);flash(say("حُفظت الصورة","Saved"));
 };
 const g=$("grid"),t=$("tbl");
 // The glyph chart (Hakli_glyphs.JSON) is the source of truth for which letters
@@ -231,6 +246,6 @@ fetch("Hakli_glyphs.JSON",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
  if(merged.length>=20) rebuild(merged);
 }).catch(()=>{});
 </script>
-    <script src="src/utils/offline.js?v=261230h"></script>
+    <script src="src/utils/offline.js?v=261230i"></script>
 </body>
 </html>

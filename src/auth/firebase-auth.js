@@ -238,55 +238,55 @@
         },
 
         _buildModal: function () {
+            // The interface language (src/core/lang.js); pages without it are in English
+            function T(ar, en) { return window.HGR_LANG === 'ar' ? ar : en; }
             var resolveFn;
             var promise = new Promise(function (res) { resolveFn = res; });
 
             var ov = document.createElement('div');
             ov.className = 'ha-ov';
-            ov.setAttribute('dir', 'rtl');
+            ov.setAttribute('dir', T('rtl', 'ltr'));
             ov.innerHTML =
-                '<div class="ha-card" role="dialog" aria-modal="true" aria-label="Sign in">'
+                '<div class="ha-card" role="dialog" aria-modal="true" aria-label="' + T('تسجيل الدخول', 'Sign in') + '">'
               +   '<div class="ha-head">'
-              +     '<button class="ha-x" type="button" aria-label="إغلاق · Close">✕</button>'
-              +     '<h2>تسجيل الدخول <span style="font-weight:400;font-size:.9rem;opacity:.85">Sign in</span></h2>'
-              +     '<div class="ha-sub">لنعرف من أضاف أو عدّل كلّ مدخل في الأرشيف. '
-              +       '<span dir="ltr" style="display:block;text-align:right">So every contribution to the archive is attributed.</span></div>'
+              +     '<button class="ha-x" type="button" aria-label="' + T('إغلاق', 'Close') + '">✕</button>'
+              +     '<h2>' + T('تسجيل الدخول', 'Sign in') + '</h2>'
+              +     '<div class="ha-sub">' + T('لنعرف من أضاف أو عدّل كلّ مدخل في الأرشيف.', 'So every contribution to the archive is attributed.') + '</div>'
               +   '</div>'
               +   '<div class="ha-body">'
                     // --- chooser ---
               +     '<div class="ha-step" data-step="chooser">'
               +       '<button class="ha-btn" type="button" data-act="google">'
               +         '<svg class="ha-g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.5 0 24 0 14.6 0 6.4 5.4 2.6 13.2l7.9 6.1C12.4 13.2 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.5 3-2.2 5.5-4.7 7.2l7.3 5.7c4.3-3.9 6.8-9.7 6.8-17.4z"/><path fill="#FBBC05" d="M10.5 28.3c-.5-1.5-.8-3.1-.8-4.8s.3-3.3.8-4.8l-7.9-6.1C1 15.9 0 19.8 0 23.5s1 7.6 2.6 10.9l7.9-6.1z"/><path fill="#34A853" d="M24 47c6.5 0 11.9-2.1 15.9-5.8l-7.3-5.7c-2 1.4-4.7 2.3-8.6 2.3-6.3 0-11.6-3.7-13.5-9l-7.9 6.1C6.4 42.6 14.6 47 24 47z"/></svg>'
-              +         '<span><bdi style="display:block">متابعة عبر Google</bdi><bdi style="display:block">Continue with Google</bdi></span>'
+              +         '<span>' + T('متابعة عبر Google', 'Continue with Google') + '</span>'
               +       '</button>'
-              +       '<div class="ha-or">أو · or</div>'
+              +       '<div class="ha-or">' + T('أو', 'or') + '</div>'
               +       '<button class="ha-btn" type="button" data-act="phone-start">'
-              +         '<span>رقم الهاتف · Use phone number</span>'
+              +         '<span>' + T('رقم الهاتف', 'Use phone number') + '</span>'
               +       '</button>'
               +     '</div>'
                     // --- phone number entry ---
               +     '<div class="ha-step ha-hidden" data-step="phone">'
-              +       '<button class="ha-back" type="button" data-act="back">← رجوع · Back</button>'
-              +       '<div class="ha-lbl">رقم الهاتف مع رمز الدولة · Phone number with country code</div>'
+              +       '<button class="ha-back" type="button" data-act="back">' + T('→ رجوع', '← Back') + '</button>'
+              +       '<div class="ha-lbl">' + T('رقم الهاتف مع رمز الدولة', 'Phone number with country code') + '</div>'
               +       '<input class="ha-in" data-el="phone" type="tel" inputmode="tel" placeholder="+968 ..." autocomplete="tel" />'
-              +       '<button class="ha-btn ha-primary" type="button" data-act="send-code">أرسل الرمز · Send code</button>'
+              +       '<button class="ha-btn ha-primary" type="button" data-act="send-code">' + T('أرسل الرمز', 'Send code') + '</button>'
               +       '<div class="ha-err" data-el="err-phone"></div>'
               +     '</div>'
                     // --- code entry ---
               +     '<div class="ha-step ha-hidden" data-step="code">'
-              +       '<button class="ha-back" type="button" data-act="back-phone">← رجوع · Back</button>'
-              +       '<div class="ha-lbl">أدخل الرمز المُرسَل عبر الرسالة · Enter the SMS code</div>'
+              +       '<button class="ha-back" type="button" data-act="back-phone">' + T('→ رجوع', '← Back') + '</button>'
+              +       '<div class="ha-lbl">' + T('أدخل الرمز المُرسَل عبر الرسالة', 'Enter the SMS code') + '</div>'
               +       '<input class="ha-in" data-el="code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" style="text-align:center;letter-spacing:.3em;" />'
-              +       '<button class="ha-btn ha-primary" type="button" data-act="verify">تأكيد · Verify</button>'
+              +       '<button class="ha-btn ha-primary" type="button" data-act="verify">' + T('تأكيد', 'Verify') + '</button>'
               +       '<div class="ha-err" data-el="err-code"></div>'
               +     '</div>'
                     // --- public name (phone accounts have none) ---
               +     '<div class="ha-step ha-hidden" data-step="name">'
-              +       '<div class="ha-lbl">الاسم الذي يظهر مع مساهماتك. لن يظهر رقم هاتفك. '
-              +         '<span dir="ltr" style="display:block;text-align:right">The name shown with your contributions. Your phone number is never shown.</span></div>'
-              +       '<input class="ha-in" data-el="name" type="text" maxlength="60" autocomplete="name" dir="auto" style="direction:inherit;text-align:start" aria-label="الاسم · Name" />'
-              +       '<button class="ha-btn ha-primary" type="button" data-act="save-name">حفظ · Save</button>'
-              +       '<button class="ha-back" type="button" data-act="skip-name">تخطَّ · Skip</button>'
+              +       '<div class="ha-lbl">' + T('الاسم الذي يظهر مع مساهماتك. لن يظهر رقم هاتفك.', 'The name shown with your contributions. Your phone number is never shown.') + '</div>'
+              +       '<input class="ha-in" data-el="name" type="text" maxlength="60" autocomplete="name" dir="auto" style="direction:inherit;text-align:start" aria-label="' + T('الاسم', 'Name') + '" />'
+              +       '<button class="ha-btn ha-primary" type="button" data-act="save-name">' + T('حفظ', 'Save') + '</button>'
+              +       '<button class="ha-back" type="button" data-act="skip-name">' + T('تخطَّ', 'Skip') + '</button>'
               +       '<div class="ha-err" data-el="err-name"></div>'
               +     '</div>'
               +     '<div id="ha-recaptcha"></div>'
@@ -344,16 +344,16 @@
                     var errP = q('[data-el="err-phone"]');
                     errP.textContent = '';
                     if (!/^\+\d{6,15}$/.test(phone)) {
-                        errP.textContent = 'أدخل رقمًا دوليًا صحيحًا · Enter a valid international number (e.g. +96891234567)';
+                        errP.textContent = T('أدخل رقمًا دوليًا صحيحًا', 'Enter a valid international number (e.g. +96891234567)');
                         return;
                     }
                     btn.disabled = true; btn.textContent = '…';
                     HakliAuth.startPhone(phone, 'ha-recaptcha').then(function (cr) {
                         confirmationResult = cr;
-                        btn.disabled = false; btn.textContent = 'أرسل الرمز · Send code';
+                        btn.disabled = false; btn.textContent = T('أرسل الرمز', 'Send code');
                         show('code'); setTimeout(function () { q('[data-el="code"]').focus(); }, 30);
                     }).catch(function (err) {
-                        btn.disabled = false; btn.textContent = 'أرسل الرمز · Send code';
+                        btn.disabled = false; btn.textContent = T('أرسل الرمز', 'Send code');
                         HakliAuth._clearVerifier();
                         errP.textContent = _msg(err);
                     });
@@ -361,21 +361,21 @@
                     var code = (q('[data-el="code"]').value || '').trim();
                     var errC = q('[data-el="err-code"]');
                     errC.textContent = '';
-                    if (!/^\d{4,8}$/.test(code)) { errC.textContent = 'أدخل الرمز · Enter the code'; return; }
-                    if (!confirmationResult) { errC.textContent = 'Please resend the code.'; return; }
+                    if (!/^\d{4,8}$/.test(code)) { errC.textContent = T('أدخل الرمز', 'Enter the code'); return; }
+                    if (!confirmationResult) { errC.textContent = T('أعد إرسال الرمز.', 'Please resend the code.'); return; }
                     btn.disabled = true; btn.textContent = '…';
                     HakliAuth.confirmPhone(confirmationResult, code).then(function (user) {
                         HakliAuth._user = signedInUser = user;
                         if (HakliAuth.publicName()) { close(user); return; }
                         show('name'); setTimeout(function () { q('[data-el="name"]').focus(); }, 30);
                     }).catch(function (err) {
-                        btn.disabled = false; btn.textContent = 'تأكيد · Verify';
+                        btn.disabled = false; btn.textContent = T('تأكيد', 'Verify');
                         errC.textContent = _msg(err);
                     });
                 } else if (act === 'save-name') {
                     var errN = q('[data-el="err-name"]');
                     var name = q('[data-el="name"]').value.trim();
-                    if (!HakliAuth.asPublicName(name)) { errN.textContent = 'أدخل اسمًا، وليس رقمًا أو بريدًا · Enter a name, not a number or email'; return; }
+                    if (!HakliAuth.asPublicName(name)) { errN.textContent = T('أدخل اسمًا، وليس رقمًا أو بريدًا', 'Enter a name, not a number or email'); return; }
                     btn.disabled = true;
                     HakliAuth.setPublicName(name).then(function () { close(signedInUser); }).catch(function (err) {
                         btn.disabled = false;
@@ -392,13 +392,13 @@
 
             function _msg(err) {
                 var c = (err && err.code) || '';
-                if (c === 'auth/invalid-phone-number') return 'رقم غير صالح · Invalid phone number';
-                if (c === 'auth/invalid-verification-code') return 'رمز غير صحيح · Wrong code';
-                if (c === 'auth/code-expired') return 'انتهت صلاحية الرمز · Code expired, resend it';
-                if (c === 'auth/too-many-requests') return 'محاولات كثيرة · Too many attempts, try later';
-                if (c === 'auth/unauthorized-domain') return 'This domain is not authorized for sign-in.';
-                if (c === 'auth/network-request-failed') return 'تعذّر الاتصال · Network error';
-                return (err && err.message) ? err.message : 'Sign-in failed';
+                if (c === 'auth/invalid-phone-number') return T('رقم غير صالح', 'Invalid phone number');
+                if (c === 'auth/invalid-verification-code') return T('رمز غير صحيح', 'Wrong code');
+                if (c === 'auth/code-expired') return T('انتهت صلاحية الرمز', 'Code expired, resend it');
+                if (c === 'auth/too-many-requests') return T('محاولات كثيرة', 'Too many attempts, try later');
+                if (c === 'auth/unauthorized-domain') return T('تسجيل الدخول غير متاح من هذا العنوان.', 'This domain is not authorized for sign-in.');
+                if (c === 'auth/network-request-failed') return T('تعذّر الاتصال', 'Network error');
+                return (err && err.message) ? err.message : T('تعذّر تسجيل الدخول', 'Sign-in failed');
             }
 
             return promise;

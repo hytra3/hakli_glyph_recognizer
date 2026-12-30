@@ -12,9 +12,7 @@
 // to this table.
 // ============================================
 
-window.HGR_LANG = (function () {
-    try { return localStorage.getItem('hgr_ui_lang') === 'ar' ? 'ar' : 'en'; } catch (e) { return 'en'; }
-})();
+// window.HGR_LANG ('ar' or 'en') is set by src/core/lang.js, before the app starts.
 
 var HGR_AR = {
     // ---- Toast / dialogs / generic ----
@@ -307,6 +305,7 @@ var HGR_AR = {
     "Don't show again": 'لا تُظهر هذا مجددًا',
     'About this tool': 'عن الأداة',
     'About': 'عن الأداة',
+    'Azeeb': 'عزيب',
     'Get Started →': 'ابدأ ←',
     '1. Load an Image': '١. حمّل صورة',
     'Tap "Upload Image" to add a photo of an inscription — or "Try an example" to see it work. Works best with clear, well-lit images.': 'انقر «ارفع صورة» لإضافة صورة نقش — أو «جرّب مثالًا» لترى كيف يعمل. يعمل أفضل مع الصور الواضحة جيدة الإضاءة.',

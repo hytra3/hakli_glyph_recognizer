@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hakli Glyph Recognizer</title>
+    <script src="src/core/lang.js?v=261230i"></script>
     <meta name="description" content="Ancient South Arabian script recognition tool">
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#5d4e6d">
@@ -73,7 +74,6 @@
         .pnav a { color: rgba(255,255,255,.85); text-decoration: none; font-size: 14px; padding: 5px 12px; border-radius: 999px; white-space: nowrap; font-family: system-ui, -apple-system, sans-serif; }
         .pnav a:hover, .pnav a:focus-visible { background: rgba(255,255,255,.14); outline: none; }
         .pnav a[aria-current="page"] { background: rgba(255,255,255,.22); color: #fff; font-weight: 700; }
-        .pnav .pen { opacity: .7; font-size: 13px; margin-left: 4px; }
         /* Arabic font for RTL interface surfaces (applied when the UI language is عربي) */
         [dir="rtl"] { font-family: "Traditional Arabic", "Arabic Typesetting", "Scheherazade New", "Scheherazade", "Noto Naskh Arabic", "Segoe UI", system-ui, sans-serif; }
         /* RTL mirroring: on/off switch knobs slide the other way, and left/right chevrons flip */
@@ -172,16 +172,16 @@
             <div style="margin-top:16px;width:200px;max-width:70vw;height:4px;background:#e2ddd4;border-radius:4px;overflow:hidden;">
                 <div style="width:40%;height:100%;background:#6b8e7f;border-radius:4px;animation:hgr-bar 1.1s ease-in-out infinite;"></div>
             </div>
-            <div style="margin-top:14px;font-size:13px;color:#8a7f73;">loading… <span style="opacity:.8">first load takes a moment</span></div>
+            <div style="margin-top:14px;font-size:13px;color:#8a7f73;"><span class="t-ar">جارِ التحميل… قد يستغرق أول فتح لحظات</span><span class="t-en">loading… first load takes a moment</span></div>
             <style>@keyframes hgr-bar{0%{transform:translateX(-120%)}100%{transform:translateX(320%)}}</style>
         </div>
     </div>
 
     <!-- App code and styles, compiled from src/ into dist/ by ./update-cache-version.sh.
          They sit after the loading screen so that it can show straight away. -->
-    <link rel="stylesheet" href="dist/app.css?v=261230h">
+    <link rel="stylesheet" href="dist/app.css?v=261230i">
     <script defer src="dist/react-18.3.1.js"></script>
-    <script defer src="dist/app.js?v=261230h"></script>
+    <script defer src="dist/app.js?v=261230i"></script>
 
     <script>
         // Service Worker with Update Detection (battery-friendly)

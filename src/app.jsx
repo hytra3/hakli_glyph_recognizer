@@ -4,7 +4,7 @@
 // show up on the site until that has been run and dist/ is committed.
 // ============================================
 
-        const APP_VERSION = 'v261230h';
+        const APP_VERSION = 'v261230i';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
@@ -163,14 +163,11 @@
             const [lastSelectedIdx, setLastSelectedIdx] = useState(null); // For Shift+click range selection
             // Glyph labels (ABC / عربي) start in the interface language and follow the
             // header toggle, but can still be switched on their own afterwards.
-            const [showArabicLabels, setShowArabicLabels] = useState(() => {
-                try { return localStorage.getItem('hgr_ui_lang') === 'ar'; } catch(e) { return false; }
-            });
+            const [showArabicLabels, setShowArabicLabels] = useState(() => window.HGR_LANG === 'ar');
 
-            // Interface language (EN / عربي) — persisted; per-surface RTL
-            const [uiLang, setUiLang] = useState(() => {
-                try { return localStorage.getItem('hgr_ui_lang') === 'ar' ? 'ar' : 'en'; } catch(e) { return 'en'; }
-            });
+            // Interface language (EN / عربي): chosen and remembered by src/core/lang.js,
+            // together with the other pages
+            const [uiLang, setUiLang] = useState(() => window.HGR_LANG);
             const isRTL = uiLang === 'ar';
             // tx() (src/core/i18n.js) reads the language from here; set it during
             // render so every child renders in the current language.
@@ -183,9 +180,12 @@
                 document.title = isRTL ? UI_STRINGS.appName.ar : UI_STRINGS.appName.en;
             }, [uiLang, isRTL]);
             const t = useCallback((key) => tr(key, uiLang), [uiLang]);
-            const toggleUiLang = useCallback(() => {
-                setUiLang(prev => { const next = prev === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('hgr_ui_lang', next); } catch(e){} setShowArabicLabels(next === 'ar'); return next; });
+            useEffect(() => {
+                const follow = () => { setUiLang(window.HGR_LANG); setShowArabicLabels(window.HGR_LANG === 'ar'); };
+                window.addEventListener('hgr-lang', follow);
+                return () => window.removeEventListener('hgr-lang', follow);
             }, []);
+            const toggleUiLang = useCallback(() => window.HgrLang.set(window.HGR_LANG === 'ar' ? 'en' : 'ar'), []);
             const [showSourceLightbox, setShowSourceLightbox] = useState(false);
             const [showAdjustments, setShowAdjustments] = useState(false); // manual clean-up controls, folded away by default
             const [isLeftPanelHidden, setIsLeftPanelHidden] = useState(false); // Hide entire left panel
@@ -3652,11 +3652,11 @@
                     {/* Header */}
                     <header className="site-header flex-shrink-0">
                         <div className="max-w-7xl lg:max-w-[120rem] mx-auto px-4 pt-2 pb-3">
-                            {/* Primary nav row — matches the other pages (right-aligned pills) */}
-                            <div className="flex items-center justify-end gap-2 mb-1.5" dir="ltr">
-                                <nav className="pnav" aria-label="Main" dir="ltr">
-                                    <a href="hakli-viewer.html">نقوش<span className="pen">Viewer</span></a>
-                                    <a href="index.html" aria-current="page">التعرّف<span className="pen">Recognizer</span></a>
+                            {/* Primary nav row — matches the other pages */}
+                            <div className="flex items-center justify-end gap-2 mb-1.5">
+                                <nav className="pnav" aria-label="Main">
+                                    <a href="hakli-viewer.html">{isRTL ? 'نقوش' : 'Viewer'}</a>
+                                    <a href="index.html" aria-current="page">{isRTL ? 'التعرّف' : 'Recognizer'}</a>
                                 </nav>
                                 {/* Interface language toggle (EN / عربي) */}
                                 <button onClick={toggleUiLang} title={t('langToggleTitle')} aria-label={t('langToggleTitle')}
@@ -3671,18 +3671,11 @@
                                 >
                                     <img src="header-logo.webp" alt="hudhud.dev" className={`rounded-full object-cover flex-shrink-0 ${headerCollapsed ? 'w-8 h-8 lg:w-12 lg:h-12' : 'w-10 h-10 lg:w-12 lg:h-12'}`} />
                                     <div className="flex-1 min-w-0">
-                                        {/* Arabic-led title with English subtitle, like the other pages.
-                                            Short name on phones; full name on desktop. Citation lives in the footer. */}
-                                        <h1 className={`ar-title font-bold leading-tight truncate ${headerCollapsed ? 'text-base' : 'text-xl'} lg:text-2xl`}>
-                                            <span className="lg:hidden" dir="rtl">{UI_STRINGS.appNameShort.ar}</span>
-                                            <span className="hidden lg:inline" dir="rtl">{UI_STRINGS.appName.ar}</span>
+                                        {/* Short name on phones; full name on desktop. Citation lives in the footer. */}
+                                        <h1 className={`${isRTL ? "ar-title " : ""}font-bold leading-tight truncate ${headerCollapsed ? 'text-base' : 'text-xl'} lg:text-2xl`}>
+                                            <span className="lg:hidden">{t('appNameShort')}</span>
+                                            <span className="hidden lg:inline">{t('appName')}</span>
                                         </h1>
-                                        {!headerCollapsed && (
-                                            <p className="text-sm text-white/85 leading-tight truncate">
-                                                <span className="lg:hidden" dir="ltr">{UI_STRINGS.appNameShort.en}</span>
-                                                <span className="hidden lg:inline" dir="ltr">{UI_STRINGS.appName.en}</span>
-                                            </p>
-                                        )}
                                     </div>
                                     {/* Collapse indicator (mobile only) */}
                                     <div className="lg:hidden text-white/50 text-xs flex-shrink-0">
@@ -5320,7 +5313,7 @@
                                 <a href="intro/" className="text-ancient-purple hover:underline">{tx("About")}</a>
                             </div>
                             <div>{tx("Based on Ahmad Al-Jallad (2025),")}{' '}<em>{tx("The Decipherment of the Dhofari Script")}</em></div>
-                            <div>{tx("beta")}{' '}{APP_VERSION} · © 2026 · <a href="azeeb.html" className="underline hover:text-gray-600">{tx("Azeeb")}</a></div>
+                            <div>{tx("beta")}{' '}{APP_VERSION} · © {new Date().getFullYear()} · <a href="azeeb.html" className="hover:text-gray-600">{tx("Azeeb")}</a></div>
                         </footer>
                     </main>
                     

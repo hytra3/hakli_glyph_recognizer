@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="referrer" content="origin">
-    <title>أصوات الحروف · Letter Sounds</title>
+    <title data-ar="أصوات الحروف" data-en="Letter Sounds">أصوات الحروف · Letter Sounds</title>
+    <script src="src/core/lang.js?v=261230i"></script>
     <meta name="description" content="استمع إلى صوت كل حرف من حروف الحكلي. — Hear the sound of each Hakli letter.">
     <link rel="icon" href="favicon.ico?v=2" sizes="any">
     <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
@@ -32,13 +33,7 @@
         .pnav a { color:rgba(255,255,255,.85); text-decoration:none; font-size:14px; padding:5px 12px; border-radius:999px; white-space:nowrap; font-family:system-ui,-apple-system,sans-serif; }
         .pnav a:hover, .pnav a:focus-visible { background:rgba(255,255,255,.14); outline:none; }
         .pnav a[aria-current="page"] { background:rgba(255,255,255,.22); color:#fff; font-weight:700; }
-        .pnav .pen { opacity:.7; font-size:13px; margin-left:4px; }
         .pnav-row { max-width:960px; margin:0 auto 10px; display:flex; justify-content:flex-end; }
-        .fnav { text-align:center; font-size:13px; margin:14px 0 10px; font-family:system-ui,-apple-system,sans-serif; }
-        .fnav a { color:var(--patina); text-decoration:none; font-weight:600; }
-        .fnav a:hover { text-decoration:underline; }
-        .fnav a[aria-current="page"] { color:var(--ink); }
-        .fnav .pen { color:var(--muted); font-size:12px; margin-left:3px; font-weight:400; }
 
         header {
             background: linear-gradient(135deg, var(--purple) 0%, var(--patina) 140%);
@@ -80,42 +75,54 @@
         .contribute { margin-top: 28px; text-align: center; font-size: .95rem; color: var(--muted); }
         .contribute a { color: var(--patina); font-weight: 600; text-decoration: none; }
         .contribute a:hover { text-decoration: underline; }
-        footer { text-align: center; color: var(--muted); font-size: .78rem; padding: 10px 0 26px; }
-    </style>
+    .site-footer { max-width:980px; margin:32px auto 0; padding:16px 16px 24px; border-top:1px solid #e5e7eb; text-align:center; font:12px/1.65 "Segoe UI",system-ui,-apple-system,"Noto Sans",Roboto,sans-serif; color:#8a7f73; }
+    .site-footer nav { font-size:14px; margin-bottom:8px; }
+    .site-footer nav a { color:var(--purple); text-decoration:none; }
+    .site-footer nav a:hover { text-decoration:underline; }
+    .site-footer nav a[aria-current="page"] { font-weight:700; }
+    .site-footer nav a + a::before { content:"·"; display:inline-block; margin:0 7px; color:#c9c2b8; font-weight:400; }
+    .site-footer .ar { font-family:inherit; }
+    .site-footer div a { color:inherit; text-decoration:none; }
+</style>
 </head>
 <body>
     <header>
         <div class="pnav-row">
-            <nav class="pnav" aria-label="Main" dir="ltr">
-                <a href="hakli-viewer.html">نقوش<span class="pen">Viewer</span></a>
-                <a href="index.html">التعرّف<span class="pen">Recognizer</span></a>
+            <nav class="pnav" aria-label="Main" data-lang-switch>
+                <a href="hakli-viewer.html"><span class="t-ar">نقوش</span><span class="t-en">Viewer</span></a>
+                <a href="index.html"><span class="t-ar">التعرّف</span><span class="t-en">Recognizer</span></a>
             </nav>
         </div>
         <div class="header-inner">
             <img class="hlogo" src="header-logo.webp" alt="">
             <div>
-                <h1 class="ar">أصوات الحروف</h1>
-                <p class="en">Letter sounds</p>
+                <h1><span class="ar t-ar">أصوات الحروف</span><span class="en t-en">Letter sounds</span></h1>
             </div>
         </div>
     </header>
 
     <main>
-        <p class="intro"><span class="ar">اضغط على حرف لسماع صوته.</span> <span class="en en-muted">Tap a letter to hear how it sounds.</span></p>
+        <p class="intro"><span class="ar t-ar">اضغط على حرف لسماع صوته.</span> <span class="en t-en">Tap a letter to hear how it sounds.</span></p>
         <p class="count" id="count"></p>
-        <div id="state" class="state"><div class="spinner"></div><span class="ar">جارِ التحميل…</span> <span class="en">Loading…</span></div>
+        <div id="state" class="state"><div class="spinner"></div><span class="ar t-ar">جارِ التحميل…</span> <span class="en t-en">Loading…</span></div>
         <div class="grid" id="grid" hidden></div>
 
         <p class="contribute" id="contribute" hidden>
-            <span class="ar">تعرف هذه الأصوات؟</span> <span class="en">Know these sounds?</span>
-            <a href="record.html"><span class="ar">أضِف تسجيلًا</span> <span class="en">Add a recording →</span></a>
+            <span class="ar t-ar">تعرف هذه الأصوات؟</span> <span class="en t-en">Know these sounds?</span>
+            <a href="record.html"><span class="ar t-ar">أضِف تسجيلًا ←</span> <span class="en t-en">Add a recording →</span></a>
         </p>
-        <nav class="fnav" aria-label="Reference" dir="ltr">
-            <a href="script.html">الخط<span class="pen">Script</span></a> <span aria-hidden="true">·</span>
-            <a href="sounds.html" aria-current="page">الأصوات<span class="pen">Sounds</span></a>
-        </nav>
-        <footer><span class="en">sounds v261230h</span></footer>
     </main>
+
+    <!-- Same footer as the recognizer (src/app.jsx) -->
+    <footer class="site-footer">
+        <nav aria-label="Reference">
+            <a href="script.html"><span class="t-ar">الخط</span><span class="t-en">Script</span></a>
+            <a href="sounds.html" aria-current="page"><span class="t-ar">الأصوات</span><span class="t-en">Sounds</span></a>
+            <a href="intro/"><span class="t-ar">عن الأداة</span><span class="t-en">About</span></a>
+        </nav>
+        <div><span class="t-ar">استنادًا إلى أحمد الجلّاد (2025)، </span><span class="t-en">Based on Ahmad Al-Jallad (2025), </span><em><bdi>The Decipherment of the Dhofari Script</bdi></em></div>
+        <div><span class="t-ar">تجريبي</span><span class="t-en">beta</span> <span class="ver">v261230i</span> · © <span class="year">2026</span> · <a href="azeeb.html"><span class="t-ar">عزيب</span><span class="t-en">Azeeb</span></a></div>
+    </footer>
 
     <script>
         var CHART_URL = 'Hakli_glyphs.JSON';
@@ -171,7 +178,7 @@
                     });
                     html += '</div>';
                 } else {
-                    html += '<div class="none"><span class="ar">لا تسجيل بعد</span> · <span class="en">no recording yet</span></div>';
+                    html += '<div class="none"><span class="ar t-ar">لا تسجيل بعد</span><span class="en t-en">no recording yet</span></div>';
                 }
                 card.innerHTML = html;
                 card.querySelectorAll('.play').forEach(function(btn){
@@ -186,13 +193,13 @@
             grid.hidden = false;
             document.getElementById('contribute').hidden = false;
             document.getElementById('count').innerHTML =
-                '<span class="ar">'+withAudio+' من '+glyphs.length+' حرفًا له تسجيل</span> · ' +
-                '<span class="en">'+withAudio+' of '+glyphs.length+' letters have a recording</span>';
+                '<span class="ar t-ar">'+withAudio+' من '+glyphs.length+' حرفًا له تسجيل</span>' +
+                '<span class="en t-en">'+withAudio+' of '+glyphs.length+' letters have a recording</span>';
         }).catch(function(){
             document.getElementById('state').innerHTML =
-                '<span class="ar">تعذّر التحميل. حاول مرة أخرى.</span> <span class="en">Could not load. Please try again.</span>';
+                '<span class="ar t-ar">تعذّر التحميل. حاول مرة أخرى.</span> <span class="en t-en">Could not load. Please try again.</span>';
         });
     </script>
-    <script src="src/utils/offline.js?v=261230h"></script>
+    <script src="src/utils/offline.js?v=261230i"></script>
 </body>
 </html>
