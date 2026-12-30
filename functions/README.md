@@ -52,9 +52,6 @@ for f in submitInscription listInscriptions submitGlyphSound listGlyphSounds aud
 done
 ```
 
-`clean-archive.js` removes photo metadata and contact details from entries that are
-already published. It only lists them unless it is run with `--apply`.
-
 ## Composite index (once)
 
 `listInscriptions` filters on two fields and orders by a third, so Datastore
