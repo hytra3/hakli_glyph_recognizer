@@ -1,0 +1,11 @@
+{
+  "photo": "examples/KMH_9-10.png",
+  "scenes": {
+    "title":     { "en": ["Hakli Glyph Recognizer", "Read the ancient writing of Dhofar"], "ar": ["مُعرِّف رموز الحكلي", "اقرأ كتابات ظفار القديمة"] },
+    "upload":    { "en": ["Upload a photo", "Clear, taken straight on, showing just the inscription."], "ar": ["ارفع صورة", "صورة واضحة، ملتقطة من الأمام، للنقش وحده."] },
+    "clean":     { "en": ["Clean it up", "Tap “Auto clean up”. If it doesn’t look right, pick another version."], "ar": ["نظّف الصورة", "انقر «تنظيف تلقائي». إن لم تعجبك النتيجة فاختر نسخة أخرى."] },
+    "recognize": { "en": ["Recognize the glyphs", "The tool suggests a name for each one."], "ar": ["تعرّف على الرموز", "تقترح الأداة اسمًا لكل رمز."] },
+    "review":    { "en": ["Check and correct", "The tool suggests, you decide."], "ar": ["راجع وصحّح", "الأداة تقترح وأنت تقرّر."] },
+    "end":       { "en": ["hudhud.dev", "Free, on your phone or computer"], "ar": ["hudhud.dev", "مجانًا، على هاتفك أو حاسوبك"] }
+  }
+}
