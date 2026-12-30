@@ -4,7 +4,7 @@
 // show up on the site until that has been run and dist/ is committed.
 // ============================================
 
-        const APP_VERSION = 'v261230f';
+        const APP_VERSION = 'v261230g';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
@@ -3044,7 +3044,8 @@
                         await new Promise(r => setTimeout(r, 0)); // let the page show it
                     });
                     console.log(`✂️ ${marks.filter(m => m.regrouped === 'split').length} pieces from touching glyphs, ${marks.filter(m => m.regrouped === 'joined').length} joined from two strokes`);
-                    for (const mark of marks) {
+                    const trust = Regroup.trust(marks);
+                    for (const [i, mark] of marks.entries()) {
                         const thumbnail = mark.thumbnail || Isolation.thumbnail(inputMat, mark.bounds);
                         const topMatches = mark.matches.slice(0, 5).map(({ glyph, shape, confidence }) => ({
                             glyph,
@@ -3055,7 +3056,7 @@
                             matchedTemplateLabel: shape.label,
                             matchedTemplateIndex: shape.index
                         }));
-                        allDetections.push({ ...topMatches[0], topMatches });
+                        allDetections.push({ ...topMatches[0], topMatches, trust: trust[i] });
                     }
                     
                     setProcessingStatus('Applying NMS...');
@@ -3068,6 +3069,14 @@
                         // Simple NMS fallback
                         finalDetections = simpleNMS(allDetections, 0.3);
                     }
+                    
+                    // Only now, so that it doesn't change which overlapping box is kept. The other
+                    // letters are lowered alike, to stay below the first
+                    finalDetections = finalDetections.map(({ trust, ...d }) => ({
+                        ...d,
+                        confidence: d.confidence * trust,
+                        topMatches: d.topMatches.map(m => ({ ...m, confidence: m.confidence * trust }))
+                    }));
                     
                     console.log(`✨ Final detections: ${finalDetections.length}`);
                     setRecognitionResults(finalDetections);

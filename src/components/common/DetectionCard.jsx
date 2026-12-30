@@ -89,7 +89,7 @@ const DetectionCard = ({
     changeLog,
 }) => {
     const conf = Math.round(result.confidence * 100);
-    // The raw % reads ~99% on almost everything, so it doesn't help users decide
+    // A percentage suggests more precision than there is and doesn't help users decide
     // what to check. Show a high/medium/low band instead; keep the % in the tooltip.
     const confBand = conf >= 70
         ? { key: 'confHigh', cls: 'bg-patina/15 text-patina' }

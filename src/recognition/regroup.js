@@ -26,6 +26,9 @@ const Regroup = {
     PAIR_FIT: 0.45,    // two strokes side by side must look at least this much like g
     SIZE_COST: 0.35,   // for being larger or smaller than the glyphs around
     CUT_COST: 0.05,    // for a second cut
+    SURE_GAP: 0.07,    // a name is clear when the next letter fits this much worse
+    SURE_SIZE: 0.6,    // marks smaller than this, in usual glyph sizes, are likely stray
+    BAR_LIMIT: 0.65,   // highest confidence for a bare bar
     PLAIN: ['n', 'r'], // a bar and a dot
     CURVE: ['l', 'b', 'f', 's²', 's¹'],
 
@@ -38,6 +41,26 @@ const Regroup = {
         const middle = (list) => list.map(r => Regroup._side(r.ink)).sort((a, b) => a - b)[list.length >> 1];
         const clear = regions.filter(r => r.matches[0].confidence >= 0.6 && !Regroup._isPlain(r.matches[0]));
         return clear.length >= 4 ? middle(clear) : null;
+    },
+
+    /**
+     * How far to trust each mark's best name, from 0 to 1. A close fit alone says little: a scratch
+     * fits the bar n almost perfectly. So the name counts for less when
+     *   - the next letter fits nearly as well,
+     *   - the mark is much smaller than the glyphs around it (only r, a dot, is meant to be),
+     *   - it is a bare bar: that is never more than medium.
+     * Set on panels with a published reading; see SURE_* below.
+     */
+    trust: (marks) => {
+        const typical = Regroup.typicalSize(marks);
+        return marks.map(({ matches: [best, next], ink }) => {
+            const { name } = best.glyph;
+            let trust = 1;
+            if (next) trust *= 0.7 + 0.3 * Math.min(1, (next.cost - best.cost) / Regroup.SURE_GAP);
+            if (typical && name !== 'r') trust *= Math.min(1, Regroup._side(ink) / typical / Regroup.SURE_SIZE);
+            if (name === 'n') trust = Math.min(trust, Regroup.BAR_LIMIT / best.confidence);
+            return trust;
+        });
     },
 
     /** How badly a mark fits its best chart glyph, counting its size too. */
