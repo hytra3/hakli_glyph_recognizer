@@ -55,7 +55,6 @@ const ArchiveSync = {
 
     isSignedIn: () => (typeof HakliAuth !== 'undefined') && HakliAuth.isSignedIn(),
     getUserEmail: () => (typeof HakliAuth !== 'undefined') ? HakliAuth.email() : null,
-    getUserName: () => (typeof HakliAuth !== 'undefined') ? HakliAuth.displayName() : null,
 
     // Fresh Firebase ID token per request (auto-refreshed by the SDK).
     _authHeader: async () => {
@@ -79,44 +78,6 @@ const ArchiveSync = {
             }
             return value;
         });
-    },
-
-    // ---- Reads (public, no auth) ----
-    listPublished: async () => {
-        try {
-            const r = await fetch(`${ArchiveSync.CONFIG.FN_BASE}/listInscriptions`);
-            if (!r.ok) throw new Error('HTTP ' + r.status);
-            const data = await r.json();
-            return (data.items || []).map((it) => ({
-                id: it.id,
-                name: (it.title || 'Untitled') + '.hki',
-                title: it.title || 'Untitled',
-                owner: it.ownerName || '',          // display name, not email
-                visibility: 'published',
-                collaborators: [],
-                thumbnail: null,
-                glyphCount: (typeof it.glyphCount === 'number') ? it.glyphCount : undefined,
-                hasAudio: !!it.hasAudio,
-                status: it.status || 'final',
-                blobUrl: it.blobUrl,
-                modifiedTime: it.createdAt
-            }));
-        } catch (e) { console.error('listPublished failed:', e); return []; }
-    },
-
-    // Phase 1: no cloud drafts / Drive sharing — local IndexedDB handles drafts.
-    listDrafts: async () => [],
-    listSharedWithMe: async () => [],
-
-    // Accepts a catalog id (fetches its public blob) or a full blobUrl.
-    loadHki: async (idOrUrl) => {
-        let url = String(idOrUrl || '');
-        if (!/^https?:\/\//.test(url)) {
-            url = `${ArchiveSync.CONFIG.BUCKET_BASE}/inscriptions/${idOrUrl}.hki`;
-        }
-        const r = await fetch(url);
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        return await r.json();
     },
 
     // The archive is public: no photo metadata (location), no email addresses in the
@@ -174,7 +135,6 @@ const ArchiveSync = {
         }
         return await r.json();
     },
-    deleteHki: async (id) => { await ArchiveSync.setHidden(id, true); return true; },
 
     // Owner or curator: advance a reading's maturity stage (metadata only).
     setStatus: async (id, status) => {
@@ -192,22 +152,6 @@ const ArchiveSync = {
         return await r.json();
     },
 
-    // ---- Inert in Phase 1 (no Drive folders / collaborators / cloud chart) ----
-    loadProfile: async () => ({ collaborators: [], pendingRequests: [] }),
-    saveProfile: async () => {},
-    updateHkiCollaborators: async () => {},
-    shareFileWithUser: async () => {},
-    _syncPermissions: async () => {},
-    getOrCreateFolder: async () => null,
-    loadChartFromDrive: async () => null,
-    saveChartToDrive: async () => ({ success: false, reason: 'cloud chart disabled in Phase 1' }),
-    getChartMetadata: async () => null,
-    checkChartConflict: async () => false,
-    initializeDriveChart: async () => ({ success: false }),
-    listFiles: async () => [],
-    saveToCloud: async (hkiData, filename) =>
-        ArchiveSync.saveHki(hkiData, { title: String(filename || 'Untitled').replace(/\.hki$/i, '') }),
-    loadFromCloud: async (id) => ArchiveSync.loadHki(id)
 };
 
 if (typeof window !== 'undefined') {
