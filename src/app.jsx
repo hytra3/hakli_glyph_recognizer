@@ -4,7 +4,7 @@
 // show up on the site until that has been run and dist/ is committed.
 // ============================================
 
-        const APP_VERSION = 'v261230g';
+        const APP_VERSION = 'v261230h';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
@@ -5316,6 +5316,8 @@
                                 <a href="script.html" className="text-ancient-purple hover:underline">{tx("Script")}</a>
                                 <span className="mx-1.5 text-gray-300">·</span>
                                 <a href="sounds.html" className="text-ancient-purple hover:underline">{tx("Sounds")}</a>
+                                <span className="mx-1.5 text-gray-300">·</span>
+                                <a href="intro/" className="text-ancient-purple hover:underline">{tx("About")}</a>
                             </div>
                             <div>{tx("Based on Ahmad Al-Jallad (2025),")}{' '}<em>{tx("The Decipherment of the Dhofari Script")}</em></div>
                             <div>{tx("beta")}{' '}{APP_VERSION} · © 2026 · <a href="azeeb.html" className="underline hover:text-gray-600">{tx("Azeeb")}</a></div>
@@ -6128,14 +6130,14 @@
                                         },
                                         {
                                             icon: '🔧',
-                                            title: '2. Preprocess',
-                                            desc: 'Adjust rotation to align text horizontally. Use the Eraser Tool to remove noise or unwanted marks.',
-                                            tip: 'Tip: The rotation slider helps compensate for camera angle.'
+                                            title: '2. Clean up',
+                                            desc: 'Tap "Auto clean up" to bring out the glyphs. Not right? Pick another version, or open "Adjust by hand" to rotate or erase.',
+                                            tip: 'Tip: Straighten a tilted photo before you recognize the glyphs.'
                                         },
                                         {
                                             icon: '🔍',
                                             title: '3. Recognize Glyphs',
-                                            desc: 'Click "Recognize Glyphs" to detect symbols. The system matches against the glyph chart templates.',
+                                            desc: 'Click "Recognize Glyphs" to detect symbols. Each one is compared with the glyph chart and marked high, medium or low.',
                                             tip: 'Tip: Use the confidence slider to filter uncertain matches.'
                                         },
                                         {
@@ -6203,9 +6205,9 @@
                                         />{tx("Don't show again")}</label>
                                     <div className="flex gap-2">
                                         <button 
-                                            onClick={() => window.open('https://github.com/hytra3/hakli-glyph-recognizer', '_blank')}
+                                            onClick={() => window.open('intro/', '_blank')}
                                             className="px-4 py-2 text-gray-600 hover:text-gray-800 text-sm"
-                                        >{tx("📚 Full Docs")}</button>
+                                        >{tx("About this tool")}</button>
                                         <button 
                                             onClick={() => {
                                                 setShowQuickStart(false);
