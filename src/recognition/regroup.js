@@ -11,7 +11,7 @@
 //     side look the same; g is the likelier reading.)
 //
 // Size matters as much as shape: a patch much larger than the other glyphs is likely two.
-// Works on the regions from Isolation. Only strength needs OpenCV, to compare marks with the photo.
+// Works on the regions from Isolation. Only dropStray needs OpenCV, to compare marks with the photo.
 // ============================================
 
 const Regroup = {
@@ -30,6 +30,8 @@ const Regroup = {
     SURE_SIZE: 0.6,    // marks smaller than this, in usual glyph sizes, are likely stray
     BAR_LIMIT: 0.65,   // highest confidence for a bare bar
     FAINT: 0.55,       // marks standing out less than this, next to the clear glyphs, are left out
+    SHADOW: 0.6,       // marks coloured more like a shadow than this (0 paint, 1 shadow) are left out
+    TINT_GAP: 0.3,     // paint and shadow must differ this much in colour before that is used
     PLAIN: ['n', 'r'], // a bar and a dot
     CURVE: ['l', 'b', 'f', 's²', 's¹'],
 
@@ -65,25 +67,30 @@ const Regroup = {
     },
 
     /**
-     * How strongly each mark stands out from the rock right around it in the photo: 1 = as much as
-     * the clear glyphs on the same photo, 0 = not at all, or in another colour. Stains, cracks and
-     * shadows that cleanup turned into marks score low, whatever their shape.
+     * Colour of each mark and of the rock right around it, plus how the bare rock changes colour
+     * where it gets darker.
      * @param {cv.Mat} photo - colour image the marks were found on, same size and angle
-     * @returns {number[]|null} null when it can't be judged (a drawing, too few clear glyphs, or sizes differ)
+     * @returns {{marks: Array<{lab: number[], dim: number, tint: number}>, shade: number|null}|null}
+     *          lab: difference from the rock; dim: how much darker (log); tint: change from cool to
+     *          warm (log red minus log blue); shade: tint per dim of the bare rock's own shadows.
+     *          null for a black-on-white drawing or when sizes differ
      */
-    strength: (marks, photo, size) => {
-        const typical = Regroup.typicalSize(marks);
-        if (!typical || photo.channels() < 3 || photo.cols !== size.width || photo.rows !== size.height) return null;
-        const W = photo.cols, H = photo.rows, rgb = new cv.Mat(), lab = new cv.Mat();
-        let contrast;
+    _colours: (marks, photo, size, typical) => {
+        if (photo.channels() < 3 || photo.cols !== size.width || photo.rows !== size.height) return null;
+        const W = photo.cols, H = photo.rows, rgb = new cv.Mat(), lab = new cv.Mat(), fine = new cv.Mat(), wide = new cv.Mat();
         try {
             cv.cvtColor(photo, rgb, photo.channels() === 4 ? cv.COLOR_RGBA2RGB : cv.COLOR_BGR2RGB);
             cv.cvtColor(rgb, lab, cv.COLOR_RGB2Lab);
-            const P = lab.data, taken = new Uint8Array(W * H);
+            const k = 2 * Math.round(typical * 0.4) + 1;
+            cv.blur(rgb, fine, new cv.Size(3, 3));
+            cv.blur(rgb, wide, new cv.Size(k, k));
+            const L = lab.data, C = rgb.data, F = fine.data, B = wide.data; // read after the last allocation
             // A black-on-white drawing has no stains to leave out, and its thin or dashed letters are meant
             let plain = 0;
-            for (let i = 0; i < W * H; i++) if ((P[i * 3] < 25 || P[i * 3] > 235) && Math.abs(P[i * 3 + 1] - 128) < 8 && Math.abs(P[i * 3 + 2] - 128) < 8) plain++;
+            for (let i = 0; i < W * H; i++) if ((L[i * 3] < 25 || L[i * 3] > 235) && Math.abs(L[i * 3 + 1] - 128) < 8 && Math.abs(L[i * 3 + 2] - 128) < 8) plain++;
             if (plain > W * H * 0.9) return null;
+
+            const taken = new Uint8Array(W * H), near = new Uint8Array(W * H);
             const each = ({ mask, bounds }, pad, visit) => {
                 for (let y = -pad; y < mask.height + pad; y++) for (let x = -pad; x < mask.width + pad; x++) {
                     const X = x + bounds.x, Y = y + bounds.y;
@@ -92,36 +99,85 @@ const Regroup = {
                     visit(Y * W + X, ink);
                 }
             };
-            for (const mark of marks) each(mark, 0, (i, ink) => { if (ink) taken[i] = 1; });
             const pad = Math.max(3, Math.round(typical * 0.12));
-            contrast = marks.map(mark => {
-                const ink = [0, 0, 0, 0], rock = [0, 0, 0, 0];
+            for (const mark of marks) each(mark, pad, (i, ink) => { near[i] = 1; if (ink) taken[i] = 1; });
+            const log = (from, to) => [0, 1, 2].map(c => Math.log((to[c] + 1) / (from[c] + 1)));
+            const change = (l) => ({ dim: -(l[0] + l[1] + l[2]) / 3, tint: l[0] - l[2] });
+
+            const found = marks.map(mark => {
+                const ink = new Array(7).fill(0), rock = new Array(7).fill(0); // Lab, RGB, count
                 each(mark, pad, (i, isInk) => {
                     const sum = isInk ? ink : taken[i] ? null : rock;
                     if (!sum) return;
-                    for (let c = 0; c < 3; c++) sum[c] += P[i * 3 + c];
-                    sum[3]++;
+                    for (let c = 0; c < 3; c++) { sum[c] += L[i * 3 + c]; sum[c + 3] += C[i * 3 + c]; }
+                    sum[6]++;
                 });
-                return [0, 1, 2].map(c => ink[3] && rock[3] ? ink[c] / ink[3] - rock[c] / rock[3] : 0);
+                if (!ink[6] || !rock[6]) return { lab: [0, 0, 0], dim: 0, tint: 0 };
+                const mean = (sum) => sum.map(v => v / sum[6]), a = mean(ink), b = mean(rock);
+                return { lab: [0, 1, 2].map(c => a[c] - b[c]), ...change(log(b.slice(3, 6), a.slice(3, 6))) };
             });
+
+            // Bare rock: spots a little darker than their surroundings
+            const shades = [];
+            for (let i = 0; i < W * H; i += 3) {
+                if (near[i]) continue;
+                const { dim, tint } = change(log([B[i * 3], B[i * 3 + 1], B[i * 3 + 2]], [F[i * 3], F[i * 3 + 1], F[i * 3 + 2]]));
+                if (dim > 0.08 && dim < 0.4) shades.push(tint / dim);
+            }
+            return { marks: found, shade: shades.length >= 200 ? Regroup._middle(shades) : null };
         } finally {
-            rgb.delete();
-            lab.delete();
+            [rgb, lab, fine, wide].forEach(m => m.delete());
         }
-        // The usual difference, from the marks that clearly are glyphs
-        const clear = contrast.filter((_, i) => marks[i].matches[0].confidence >= 0.6 && !Regroup._isPlain(marks[i].matches[0])
-            && Regroup._side(marks[i].ink) > typical * 0.6);
-        if (clear.length < 4) return null;
-        const usual = [0, 1, 2].map(c => clear.map(v => v[c]).sort((a, b) => a - b)[clear.length >> 1]);
-        const length2 = usual.reduce((t, v) => t + v * v, 0);
-        if (length2 < 1) return null;
-        return contrast.map(v => v.reduce((t, x, c) => t + x * usual[c], 0) / length2);
     },
 
-    /** Leave out marks that stand out far less than the clear glyphs do. See strength. */
-    dropFaint: (marks, photo, size) => {
-        const strength = Regroup.strength(marks, photo, size);
-        return strength ? marks.filter((_, i) => strength[i] >= Regroup.FAINT) : marks;
+    _middle: (list) => list.slice().sort((a, b) => a - b)[list.length >> 1],
+
+    /** Which marks clearly are glyphs, going by their shape and size. */
+    _clear: (marks, typical, least) => marks.map(({ matches: [best], ink }) =>
+        best.confidence >= least && !Regroup._isPlain(best) && Regroup._side(ink) > typical * 0.6),
+
+    /**
+     * How strongly each mark stands out from the rock around it: 1 = as much as the clear glyphs on
+     * the same photo, 0 = not at all, or in another colour. Stains and cracks score low.
+     * @returns {number[]|null} null when there are too few clear glyphs to compare with
+     */
+    _strength: (marks, colours, typical) => {
+        const clear = Regroup._clear(marks, typical, 0.6);
+        const known = colours.marks.filter((_, i) => clear[i]).map(m => m.lab);
+        if (known.length < 4) return null;
+        const usual = [0, 1, 2].map(c => Regroup._middle(known.map(v => v[c])));
+        const length2 = usual.reduce((t, v) => t + v * v, 0);
+        if (length2 < 1) return null;
+        return colours.marks.map(({ lab }) => lab.reduce((t, x, c) => t + x * usual[c], 0) / length2);
+    },
+
+    /**
+     * How far each dark mark changes colour the way a shadow on this rock does, not the way the
+     * paint does: 0 = like the paint, 1 = like a shadow. A shadow only dims the rock's own colour;
+     * black paint hides it.
+     * @returns {number[]|null} null when it can't tell: marks lighter than the rock, or paint that
+     *          tints the same way as the shadows (red on brown)
+     */
+    _shadow: (marks, colours, typical) => {
+        const trust = Regroup.trust(marks), clear = Regroup._clear(marks, typical, 0.7);
+        const paint = colours.marks.filter((m, i) => clear[i] && marks[i].matches[0].confidence * trust[i] >= 0.7);
+        if (colours.shade === null || paint.length < 4 || paint.filter(m => m.dim > 0.1).length < paint.length * 0.8) return null;
+        const usual = Regroup._middle(paint.map(m => m.tint / Math.max(m.dim, 0.05)));
+        const gap = colours.shade - usual;
+        if (Math.abs(gap) < Regroup.TINT_GAP) return null;
+        return colours.marks.map(m => (m.tint / Math.max(m.dim, 0.05) - usual) / gap);
+    },
+
+    /**
+     * Leave out marks that are not paint or carving: those much fainter than the clear glyphs, and
+     * dark ones that are only shadow. Anything that can't be judged is kept.
+     */
+    dropStray: (marks, photo, size) => {
+        const typical = Regroup.typicalSize(marks);
+        const colours = typical && Regroup._colours(marks, photo, size, typical);
+        if (!colours) return marks;
+        const strength = Regroup._strength(marks, colours, typical), shadow = Regroup._shadow(marks, colours, typical);
+        return marks.filter((_, i) => !(strength && strength[i] < Regroup.FAINT) && !(shadow && shadow[i] > Regroup.SHADOW));
     },
 
     /** How badly a mark fits its best chart glyph, counting its size too. */

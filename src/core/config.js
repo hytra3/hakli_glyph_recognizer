@@ -7,8 +7,8 @@ const CONFIG = {
     ISOLATION: {
         MIN_AREA_RATIO: 0.0005,      // Min area as ratio of image area
         MAX_AREA_RATIO: 0.15,        // Max area as ratio of image area
-        MIN_ASPECT_RATIO: 0.2,       // Min width/height ratio
-        MAX_ASPECT_RATIO: 5.0,       // Max width/height ratio
+        MIN_ASPECT_RATIO: 0.12,      // Min width/height ratio
+        MAX_ASPECT_RATIO: 8.0,       // Max width/height ratio
         MIN_SOLIDITY: 0.2,           // Min contour area / bounding box area
         PADDING: 5                   // Pixels of padding around detected regions
     },
