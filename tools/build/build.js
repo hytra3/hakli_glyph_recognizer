@@ -3,7 +3,7 @@
 //
 //   dist/app.js    every file in SOURCES, in this order, JSX compiled and minified
 //   dist/app.css   only the Tailwind classes the app uses
-//   dist/react-<version>.js, dist/jspdf-<version>.js   the libraries, unchanged
+//   dist/react-<version>.js   the library, unchanged
 //
 // The sources are plain scripts that share globals, so they are joined, not bundled:
 // order matters, and two files can't both declare the same top-level const.
@@ -30,6 +30,7 @@ const SOURCES = [
     'src/storage/access-control.js',
     'src/storage/sync-manager.js',
     'src/storage/local-autosave.js',
+    'src/storage/export.js',
     'src/recognition/enhance.js',
     'src/recognition/preprocessing.js',
     'src/recognition/isolation.js',
@@ -72,8 +73,6 @@ fs.writeFileSync(path.join(dist, 'app.js'), compile(joined, 'app.js', true));
 const version = (name) => JSON.parse(read(mod(name + '/package.json'))).version;
 fs.writeFileSync(path.join(dist, `react-${version('react')}.js`),
     read(mod('react/umd/react.production.min.js')) + '\n' + read(mod('react-dom/umd/react-dom.production.min.js')));
-fs.writeFileSync(path.join(dist, `jspdf-${version('jspdf')}.js`),
-    read(mod('jspdf/dist/jspdf.umd.min.js')).replace(/\n\/\/# sourceMappingURL=.*\s*$/, '\n'));
 
 execFileSync(process.execPath, [mod('tailwindcss/lib/cli.js'), '-c', path.join(__dirname, 'tailwind.config.js'),
     '-i', path.join(__dirname, 'tailwind.css'), '-o', path.join(dist, 'app.css'), '--minify'],

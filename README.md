@@ -172,7 +172,6 @@ Sign in with your Google account to:
 - **React 18** — UI framework (compiled ahead of time with esbuild)
 - **OpenCV.js 4.5** — Computer vision
 - **Tailwind CSS** — Styling (compiled to `dist/app.css`)
-- **jsPDF** — PDF booklet generation
 - **Google Identity Services** — OAuth 2.0
 - **Google Drive API v3** — Cloud storage
 - **IndexedDB** — Local autosave

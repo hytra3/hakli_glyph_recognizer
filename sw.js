@@ -4,7 +4,7 @@
 // (OpenCV.js, chart+templates, libraries) so offline recognition survives
 // both a fresh install and every deploy.
 
-const CACHE_VERSION = 'v261230d';
+const CACHE_VERSION = 'v261230e';
 const CACHE_NAME = `hakli-${CACHE_VERSION}`;          // app shell (versioned)
 const RUNTIME_CACHE = `hakli-runtime-${CACHE_VERSION}`; // same-origin app code (versioned)
 const STABLE_CACHE = 'hakli-stable-v1';               // heavy immutable deps (NOT purged on deploy)
@@ -58,13 +58,12 @@ const CORE_ASSETS = [
 // These go in STABLE_CACHE and persist across deploys.
 //  - opencv.js            : WASM CV engine (~10MB), never changes between deploys
 //  - Hakli_glyphs.JSON    : the chart + all 66 templates embedded as data: URIs
-//  - React + ReactDOM, jsPDF : libraries, with their version in the file name
+//  - React + ReactDOM     : libraries, with their version in the file name
 // Each is downloaded once. If a file changes, change its name or STABLE_CACHE.
 const STABLE_SAME_ORIGIN = [
   './dist/react-18.3.1.js',
   './Hakli_glyphs.JSON',
-  './opencv.js',
-  './dist/jspdf-2.5.1.js'
+  './opencv.js'
 ];
 // The chart changes occasionally (community adds glyphs); serve it
 // stale-while-revalidate so it is offline-safe AND self-freshens online.
