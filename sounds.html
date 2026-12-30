@@ -44,11 +44,13 @@
             background: linear-gradient(135deg, var(--purple) 0%, var(--patina) 140%);
             color: #fff; padding: 18px 16px; box-shadow: var(--shadow);
         }
-        .header-inner { max-width: 960px; margin: 0 auto; }
+        .header-inner { max-width: 960px; margin: 0 auto; display: flex; align-items: center; gap: 14px; }
+        .hlogo { width:48px; height:48px; border-radius:50%; object-fit:cover; flex-shrink:0; }
         .header-inner h1 { margin: 0; font-size: 1.6rem; font-weight: 700; }
         .header-inner p { margin: 2px 0 0; opacity: .85; font-size: .95rem; }
 
         main { max-width: 960px; margin: 0 auto; padding: 18px 16px 48px; }
+        .intro { margin: 0 0 6px; }
         .count { color: var(--muted); font-size: .95rem; margin: 0 0 16px; }
 
         .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
@@ -90,12 +92,16 @@
             </nav>
         </div>
         <div class="header-inner">
-            <h1>أصوات الحروف <span class="en-muted" style="color:rgba(255,255,255,.75)">Letter sounds</span></h1>
-            <p>استمع إلى صوت كل حرف · <span class="en">Tap a letter to hear how it sounds</span></p>
+            <img class="hlogo" src="header-logo.webp" alt="">
+            <div>
+                <h1 class="ar">أصوات الحروف</h1>
+                <p class="en">Letter sounds</p>
+            </div>
         </div>
     </header>
 
     <main>
+        <p class="intro"><span class="ar">اضغط على حرف لسماع صوته.</span> <span class="en en-muted">Tap a letter to hear how it sounds.</span></p>
         <p class="count" id="count"></p>
         <div id="state" class="state"><div class="spinner"></div><span class="ar">جارِ التحميل…</span> <span class="en">Loading…</span></div>
         <div class="grid" id="grid" hidden></div>
@@ -108,7 +114,7 @@
             <a href="script.html">الخط<span class="pen">Script</span></a> <span aria-hidden="true">·</span>
             <a href="sounds.html" aria-current="page">الأصوات<span class="pen">Sounds</span></a>
         </nav>
-        <footer><span class="en">sounds v261230d</span></footer>
+        <footer><span class="en">sounds v261230e</span></footer>
     </main>
 
     <script>
@@ -187,6 +193,6 @@
                 '<span class="ar">تعذّر التحميل. حاول مرة أخرى.</span> <span class="en">Could not load. Please try again.</span>';
         });
     </script>
-    <script src="src/utils/offline.js?v=261230d"></script>
+    <script src="src/utils/offline.js?v=261230e"></script>
 </body>
 </html>

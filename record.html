@@ -21,6 +21,8 @@
         header { background:linear-gradient(135deg,var(--purple),var(--patina) 140%); color:#fff;
             padding:16px; box-shadow:var(--shadow); position:sticky; top:0; z-index:20; }
         .hwrap { max-width:1000px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+        .hlogo { width:48px; height:48px; border-radius:50%; object-fit:cover; flex-shrink:0; }
+        .htitle { display:flex; align-items:center; gap:14px; }
         header h1 { margin:0; font-size:1.4rem; }
         header .sub { font-size:.9rem; color:rgba(255,255,255,.85); }
         main { max-width:1000px; margin:0 auto; padding:18px 16px 60px; }
@@ -136,9 +138,12 @@
             </nav>
         </div>
         <div class="hwrap">
-            <div>
-                <h1 class="ar">تسجيل أصوات الحروف</h1>
-                <div class="sub en">Record the letter sounds</div>
+            <div class="htitle">
+                <img class="hlogo" src="header-logo.webp" alt="">
+                <div>
+                    <h1 class="ar">تسجيل أصوات الحروف</h1>
+                    <div class="sub en">Record the letter sounds</div>
+                </div>
             </div>
             <div id="auth"></div>
         </div>
@@ -194,11 +199,11 @@
     </footer>
 
     <!-- Firebase Authentication (loads the Firebase SDK itself at runtime) -->
-    <script src="src/auth/firebase-auth.js?v=261230d"></script>
+    <script src="src/auth/firebase-auth.js?v=261230e"></script>
     <script>
     (function () {
         'use strict';
-        var REC_VERSION = 'v261230d';
+        var REC_VERSION = 'v261230e';
         var FN = 'https://us-central1-tawkin-blue.cloudfunctions.net';
         var CHART_URL = 'Hakli_glyphs.JSON';
         var MAX_BYTES = 5000000; // the server's limit (MAX_SOUND_BYTES)
@@ -587,6 +592,6 @@
         })();
     })();
     </script>
-    <script src="src/utils/offline.js?v=261230d" data-offline-note="التسجيل يحتاج إلى اتصال.|Recording needs a connection."></script>
+    <script src="src/utils/offline.js?v=261230e" data-offline-note="التسجيل يحتاج إلى اتصال.|Recording needs a connection."></script>
 </body>
 </html>

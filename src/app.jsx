@@ -4,7 +4,7 @@
 // show up on the site until that has been run and dist/ is committed.
 // ============================================
 
-        const APP_VERSION = 'v261230d';
+        const APP_VERSION = 'v261230e';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
@@ -2699,421 +2699,23 @@
                 });
             }, [getReadingOrderedPairs, showArabicLabels, transcriptionScript, wordBoundaries, lineBreaks]);
             
-            const exportTranscription = useCallback(() => {
-                const results = getReadingOrderedPairs();
-                let translitText = '';
-                let arabicText = '';
-                
-                results.forEach(({ result: r, idx }) => {
-                    translitText += r.glyph.transliteration || r.glyph.name;
-                    arabicText += r.glyph.arabic || r.glyph.name;
-                    if (wordBoundaries.has(idx)) {
-                        translitText += ' ';
-                        arabicText += ' ';
-                    }
-                    if (lineBreaks.has(idx)) {
-                        translitText += '\n';
-                        arabicText += '\n';
-                    }
+            // Text file and booklets: same look, contents and file names as Storage > Share & Export
+            const transcriptionReport = () => ({
+                pairs: getReadingOrderedPairs(), wordBoundaries, lineBreaks, columnBreaks,
+                title: inscriptionTitle, source: inscriptionSource, notes: inscriptionNotes, id: currentInscriptionId,
+                translationEnglish, translationArabic, readingLabel, interpretations,
+                vertical: transcriptionFormat.startsWith('vertical'), rtl: transcriptionFormat.includes('rtl')
+            });
+            const exportTranscription = () => {
+                const data = transcriptionReport();
+                Reports.download(Reports.text(data), 'text/plain;charset=utf-8', Reports.fileName(data, 'transcription', 'txt'));
+            };
+            const openBooklet = (print) => {
+                const html = Reports.html(transcriptionReport(), {
+                    image: originalImage, showTranscription: true, showTranslation: true, showDetections: false, booklet: true
                 });
-                
-                const content = [
-                    '='.repeat(60),
-                    'HAKLI INSCRIPTION TRANSCRIPTION',
-                    `Title: ${inscriptionTitle || inscriptionSource || 'Untitled'}`,
-                    ...(inscriptionSource ? [`Source: ${inscriptionSource}`] : []),
-                    `Date: ${new Date().toLocaleString()}`,
-                    '='.repeat(60),
-                    '',
-                    'TRANSLITERATION:',
-                    translitText,
-                    '',
-                    'ARABIC:',
-                    arabicText,
-                    '',
-                    translationEnglish ? `ENGLISH TRANSLATION:\n${translationEnglish}\n` : '',
-                    translationArabic ? `ARABIC TRANSLATION:\n${translationArabic}\n` : '',
-                    '='.repeat(60),
-                    `Total glyphs: ${results.length}`,
-                    `Words: ${Array.from(wordBoundaries).length + 1}`,
-                    `Lines: ${Array.from(lineBreaks).length + 1}`,
-                    '='.repeat(60)
-                ].join('\n');
-                
-                const blob = new Blob([content], { type: 'text/plain' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `${inscriptionTitle || 'transcription'}_${new Date().toISOString().slice(0,10)}.txt`;
-                a.click();
-                URL.revokeObjectURL(url);
-            }, [getReadingOrderedResults, wordBoundaries, lineBreaks, inscriptionTitle, translationEnglish, translationArabic]);
-            
-            // ========== BOOKLET GENERATION ==========
-            const generateHtmlBooklet = useCallback(() => {
-                const esc = Utils.escapeHtml;
-                const results = getReadingOrderedPairs();
-                let translitText = '';
-                let arabicText = '';
-                
-                results.forEach(({ result: r, idx }) => {
-                    translitText += esc(r.glyph.transliteration || r.glyph.name);
-                    // Wrap each Arabic glyph in <bdi> so Latin 'x' placeholders don't get
-                    // bidi-reordered out of reading sequence in the RTL booklet.
-                    arabicText += '<bdi>' + esc(r.glyph.arabic || r.glyph.name) + '</bdi>';
-                    if (wordBoundaries.has(idx)) {
-                        translitText += ' ';
-                        arabicText += ' ';
-                    }
-                    if (lineBreaks.has(idx)) {
-                        translitText += '<br>';
-                        arabicText += '<br>';
-                    }
-                });
-                
-                const bookletHtml = `
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hakli Inscription Booklet - ${esc(inscriptionTitle || inscriptionSource || 'Untitled')}</title>
-    <style>
-        @page { size: A5 portrait; margin: 1.5cm; }
-        body { 
-            font-family: Georgia, serif;
-            line-height: 1.6;
-            max-width: 600px;
-            margin: 0 auto;
-            padding: 20px;
-            color: #333;
-        }
-        .cover {
-            text-align: center;
-            padding: 60px 20px;
-            border: 3px solid #4a3d5a;
-            margin-bottom: 40px;
-        }
-        .cover h1 {
-            font-size: 32px;
-            color: #4a3d5a;
-            margin-bottom: 20px;
-        }
-        .cover p {
-            font-size: 16px;
-            color: #666;
-        }
-        .section {
-            margin: 30px 0;
-            padding: 20px;
-            background: #f9f9f9;
-            border-left: 4px solid #b87333;
-        }
-        .section-title {
-            font-size: 18px;
-            font-weight: bold;
-            color: #4a3d5a;
-            margin-bottom: 15px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-        .inscription-image {
-            width: 100%;
-            max-width: 400px;
-            border: 2px solid #ddd;
-            margin: 20px auto;
-            display: block;
-        }
-        .transliteration {
-            font-size: 20px;
-            font-family: 'Courier New', monospace;
-            color: #2d5a3d;
-            line-height: 1.8;
-        }
-        .arabic {
-            font-size: 24px;
-            font-family: 'Traditional Arabic', 'Arabic Typesetting', 'Scheherazade', sans-serif;
-            direction: rtl;
-            text-align: right;
-            color: #b87333;
-            line-height: 2;
-        }
-        .translation {
-            font-size: 16px;
-            font-style: italic;
-            color: #555;
-            line-height: 1.8;
-        }
-        .metadata {
-            font-size: 14px;
-            color: #999;
-            margin-top: 10px;
-            padding-top: 10px;
-            border-top: 1px solid #ddd;
-        }
-        .footer {
-            text-align: center;
-            margin-top: 50px;
-            padding-top: 20px;
-            border-top: 2px solid #ddd;
-            font-size: 12px;
-            color: #999;
-        }
-        .print-button {
-            display: block;
-            margin: 20px auto;
-            padding: 15px 30px;
-            background: #4a3d5a;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            cursor: pointer;
-            font-weight: bold;
-        }
-        .print-button:hover {
-            background: #3a2d4a;
-        }
-        @media print {
-            .no-print { display: none; }
-            body { padding: 0; }
-        }
-    </style>
-</head>
-<body>
-    <div class="cover">
-        <h1>📜 ${esc(inscriptionTitle || 'Hakli Inscription')}</h1>
-        ${inscriptionSource ? `<p style="font-size:0.85em;color:#666;font-style:italic;">Source: ${esc(inscriptionSource)}</p>` : ''}
-        <p>${esc(inscriptionNotes || '')}</p>
-        <p class="metadata">
-            ID: ${esc(currentInscriptionId || 'Unknown')}<br>
-            Date: ${new Date().toLocaleDateString()}<br>
-            Total Glyphs: ${results.length}
-        </p>
-    </div>
-    
-    <button class="print-button no-print" onclick="window.print()">🖨️ Print Booklet</button>
-    
-    ${originalImage ? `
-    <div class="section">
-        <div class="section-title">Original Inscription</div>
-        <img src="${esc(originalImage)}" alt="Inscription" class="inscription-image">
-    </div>
-    ` : ''}
-    
-    <div class="section">
-        <div class="section-title">Transliteration</div>
-        <div class="transliteration">${translitText}</div>
-    </div>
-    
-    <div class="section">
-        <div class="section-title">نسخ عربي (Arabic Transcription)</div>
-        <div class="arabic">${arabicText}</div>
-    </div>
-    
-    ${translationEnglish ? `
-    <div class="section">
-        <div class="section-title">English Translation</div>
-        <div class="translation">${esc(translationEnglish).replace(/\n/g, '<br>')}</div>
-    </div>
-    ` : ''}
-    
-    ${translationArabic ? `
-    <div class="section">
-        <div class="section-title">الترجمة العربية (Arabic Translation)</div>
-        <div class="translation arabic">${esc(translationArabic).replace(/\n/g, '<br>')}</div>
-    </div>
-    ` : ''}
-    
-    <div class="footer">
-        <p>Based on Ahmad Al-Jallad (2025), <em>The Decipherment of the Dhofari Script</em></p>
-        <p>© Azeeb · Hakli Glyph Recognizer · 2026 · hudhud.dev</p>
-    </div>
-</body>
-</html>`;
-                
-                const bookletWindow = window.open('', '_blank');
-                bookletWindow.document.write(bookletHtml);
-                bookletWindow.document.close();
-                
-                console.log('📖 HTML Booklet generated');
-            }, [getReadingOrderedResults, wordBoundaries, lineBreaks, inscriptionTitle, inscriptionNotes, currentInscriptionId, originalImage, translationEnglish, translationArabic]);
-            
-            const generatePdfBooklet = useCallback(async () => {
-                // The PDF library is only fetched the first time a PDF is made
-                if (typeof jspdf === 'undefined') {
-                    await new Promise((resolve) => {
-                        const s = document.createElement('script');
-                        s.src = 'dist/jspdf-2.5.1.js';
-                        s.onload = s.onerror = resolve;
-                        document.head.appendChild(s);
-                    });
-                }
-                if (typeof jspdf === 'undefined' || !jspdf.jsPDF) {
-                    showToast('❌ jsPDF library not loaded');
-                    return;
-                }
-                
-                // Helper to convert special transliteration chars to ASCII for PDF
-                // jsPDF default fonts don't support Unicode diacritics
-                // Uses CAPITALS for emphatic/pharyngeal consonants (standard Semitic convention)
-                const toAsciiTranslit = (text) => {
-                    return text
-                        .replace(/ḥ/g, 'H')    // pharyngeal h → H
-                        .replace(/Ḥ/g, 'H')
-                        .replace(/ṣ/g, 'S')    // emphatic s → S
-                        .replace(/Ṣ/g, 'S')
-                        .replace(/ṭ/g, 'T')    // emphatic t → T
-                        .replace(/Ṭ/g, 'T')
-                        .replace(/ḍ/g, 'D')    // emphatic d → D
-                        .replace(/Ḍ/g, 'D')
-                        .replace(/ẓ/g, 'Z')    // emphatic z → Z
-                        .replace(/Ẓ/g, 'Z')
-                        .replace(/ḏ/g, 'dh')   // d with line below (eth)
-                        .replace(/ṯ/g, 'th')   // t with line below (thorn)
-                        .replace(/ġ/g, 'gh')   // g with dot above
-                        .replace(/ʿ/g, "c")    // ayin → c (common convention)
-                        .replace(/ʾ/g, "'")    // aleph/hamza
-                        .replace(/š/g, 'sh')   // s with caron
-                        .replace(/ā/g, 'aa')   // long vowels doubled
-                        .replace(/ī/g, 'ii')
-                        .replace(/ū/g, 'uu')
-                        .replace(/ē/g, 'ee')
-                        .replace(/ō/g, 'oo');
-                };
-                
-                const { jsPDF } = jspdf;
-                const pdf = new jsPDF({ format: 'a5', unit: 'mm' });
-                const pageWidth = pdf.internal.pageSize.getWidth();
-                const pageHeight = pdf.internal.pageSize.getHeight();
-                const margin = 15;
-                const contentWidth = pageWidth - (margin * 2);
-                
-                const results = getReadingOrderedPairs();
-                let translitText = '';
-                let arabicText = '';
-                
-                results.forEach(({ result: r, idx }) => {
-                    translitText += r.glyph.transliteration || r.glyph.name;
-                    arabicText += r.glyph.arabic || r.glyph.name;
-                    if (wordBoundaries.has(idx)) {
-                        translitText += ' ';
-                        arabicText += ' ';
-                    }
-                    if (lineBreaks.has(idx)) {
-                        translitText += '\n';
-                        arabicText += '\n';
-                    }
-                });
-                
-                // Convert to ASCII for PDF compatibility
-                const pdfTranslitText = toAsciiTranslit(translitText);
-                
-                // Cover page
-                pdf.setFontSize(20);
-                pdf.setFont('helvetica', 'bold');
-                pdf.text(inscriptionTitle || 'Hakli Inscription', pageWidth / 2, 50, { align: 'center' });
-                
-                pdf.setFontSize(12);
-                pdf.setFont('helvetica', 'normal');
-                if (inscriptionNotes) {
-                    const notesLines = pdf.splitTextToSize(inscriptionNotes, contentWidth);
-                    pdf.text(notesLines, pageWidth / 2, 70, { align: 'center' });
-                }
-                
-                if (inscriptionSource) {
-                    pdf.setFontSize(11);
-                    pdf.setFont('helvetica', 'italic');
-                    const srcLines = pdf.splitTextToSize(`Source: ${inscriptionSource}`, contentWidth);
-                    pdf.text(srcLines, pageWidth / 2, 88, { align: 'center' });
-                    pdf.setFont('helvetica', 'normal');
-                }
-                
-                pdf.setFontSize(10);
-                pdf.text(`ID: ${currentInscriptionId || 'Unknown'}`, pageWidth / 2, 100, { align: 'center' });
-                pdf.text(`Date: ${new Date().toLocaleDateString()}`, pageWidth / 2, 110, { align: 'center' });
-                pdf.text(`Total Glyphs: ${results.length}`, pageWidth / 2, 120, { align: 'center' });
-                
-                // New page for inscription image
-                if (originalImage) {
-                    pdf.addPage();
-                    pdf.setFontSize(14);
-                    pdf.setFont('helvetica', 'bold');
-                    pdf.text('Original Inscription', margin, 20);
-                    
-                    try {
-                        const imgWidth = contentWidth;
-                        const imgHeight = (imgWidth * 3) / 4; // Maintain aspect ratio
-                        pdf.addImage(originalImage, 'JPEG', margin, 30, imgWidth, imgHeight);
-                    } catch (err) {
-                        console.warn('Could not add image to PDF:', err);
-                    }
-                }
-                
-                // Transliteration page
-                pdf.addPage();
-                pdf.setFontSize(14);
-                pdf.setFont('helvetica', 'bold');
-                pdf.text('Transliteration', margin, 20);
-                
-                pdf.setFontSize(12);
-                pdf.setFont('courier', 'normal');
-                const translitLines = pdf.splitTextToSize(pdfTranslitText, contentWidth);
-                pdf.text(translitLines, margin, 35);
-                
-                // Note about special characters
-                pdf.setFontSize(8);
-                pdf.setFont('helvetica', 'italic');
-                pdf.text('(Note: Special diacritics simplified for PDF - use HTML Booklet for accurate rendering)', margin, pageHeight - 10);
-                
-                // Arabic page - PDF fonts don't support Arabic, show placeholder
-                pdf.addPage();
-                pdf.setFontSize(14);
-                pdf.setFont('helvetica', 'bold');
-                pdf.text('Arabic Transcription', margin, 20);
-                
-                pdf.setFontSize(11);
-                pdf.setFont('helvetica', 'italic');
-                pdf.text('(Arabic text cannot be rendered in PDF - use HTML Booklet for Arabic)', margin, 35);
-                pdf.setFont('helvetica', 'normal');
-                pdf.text('Transliteration: ' + pdfTranslitText.substring(0, 100) + (pdfTranslitText.length > 100 ? '...' : ''), margin, 50);
-                
-                // Translations
-                if (translationEnglish) {
-                    pdf.addPage();
-                    pdf.setFontSize(14);
-                    pdf.setFont('helvetica', 'bold');
-                    pdf.text('English Translation', margin, 20);
-                    
-                    pdf.setFontSize(11);
-                    pdf.setFont('helvetica', 'normal');
-                    const englishLines = pdf.splitTextToSize(translationEnglish, contentWidth);
-                    pdf.text(englishLines, margin, 35);
-                }
-                
-                if (translationArabic) {
-                    pdf.addPage();
-                    pdf.setFontSize(14);
-                    pdf.setFont('helvetica', 'bold');
-                    pdf.text('Arabic Translation', margin, 20);
-                    
-                    pdf.setFontSize(11);
-                    pdf.setFont('helvetica', 'italic');
-                    pdf.text('(Arabic text cannot be rendered in PDF - use HTML Booklet for Arabic)', margin, 35);
-                }
-                
-                // Footer on last page
-                const lastPageNum = pdf.internal.pages.length - 1;
-                pdf.setPage(lastPageNum);
-                pdf.setFontSize(8);
-                pdf.setFont('helvetica', 'italic');
-                pdf.text('Based on Ahmad Al-Jallad (2025), The Decipherment of the Dhofari Script', pageWidth / 2, pageHeight - 20, { align: 'center' });
-                pdf.text('© 2026 · Hakli Glyph Recognizer', pageWidth / 2, pageHeight - 15, { align: 'center' });
-                
-                // Save
-                pdf.save(`${inscriptionTitle || 'booklet'}_${new Date().toISOString().slice(0,10)}.pdf`);
-                console.log('📖 PDF Booklet generated (Note: Arabic text may not render correctly in PDF)');
-            }, [getReadingOrderedResults, wordBoundaries, lineBreaks, inscriptionTitle, inscriptionNotes, currentInscriptionId, originalImage, translationEnglish, translationArabic]);
+                if (!Reports.open(html, print)) showToast('❌ The browser blocked the new tab. Allow pop-ups for this site and try again.');
+            };
 
             // Load an inscription into the editor — from a local .hki or the Viewer's
             // "Edit in recognizer" link. (Extracted from the retired Warehouse modal.)
@@ -4046,7 +3648,7 @@
             // RENDER
             // ============================================
             return (
-                <div className="min-h-screen bg-gray-100 flex flex-col overflow-x-clip">
+                <div className="min-h-screen bg-[#f7f3ed] flex flex-col overflow-x-clip">
                     {/* Floating pop-out copy of transcription/translation (desktop only) */}
                     {showFloatingOverlay && recognitionResults.length > 0 && (
                         <FloatingTextOverlay
@@ -4114,7 +3716,7 @@
                             </div>
                             <div className="flex items-center justify-between gap-x-2 gap-y-1.5 flex-wrap">
                                 <div
-                                    className="flex items-center gap-3 flex-1 min-w-[11rem] cursor-pointer lg:cursor-default"
+                                    className="flex items-center gap-3 flex-1 min-w-[13rem] cursor-pointer lg:cursor-default"
                                     onClick={() => setHeaderCollapsed(!headerCollapsed)}
                                 >
                                     <img src="header-logo.webp" alt="hudhud.dev" className={`rounded-full object-cover flex-shrink-0 ${headerCollapsed ? 'w-8 h-8 lg:w-12 lg:h-12' : 'w-10 h-10 lg:w-12 lg:h-12'}`} />
@@ -4191,7 +3793,7 @@
                                                 title={hasUnsavedChanges 
                                                     ? tx("Unsaved changes - will auto-save in a moment") 
                                                     : lastSavedTime 
-                                                        ? `Last saved ${Math.round((Date.now() - lastSavedTime) / 1000)}s ago`
+                                                        ? `${tx("Saved")} ${Reports.ago(lastSavedTime)}`
                                                         : tx("Saved")}
                                             >
                                                 {hasUnsavedChanges ? tx("💾 Saving...") : tx("✅ Saved")}
@@ -5390,14 +4992,14 @@
                                                     title={tx("Download transcription as text file")}
                                                 >{tx("💾 Export")}</button>
                                                 <button 
-                                                    onClick={generateHtmlBooklet}
+                                                    onClick={() => openBooklet(false)}
                                                     className="px-2 py-1 bg-ancient-purple text-white text-xs rounded hover:bg-[#4a3d5a]"
                                                     title={tx("Generate print-friendly HTML booklet (perfect Arabic)")}
                                                 >{tx("📖 HTML Booklet")}</button>
                                                 <button 
-                                                    onClick={generatePdfBooklet}
+                                                    onClick={() => openBooklet(true)}
                                                     className="px-2 py-1 bg-ochre text-white text-xs rounded hover:bg-[#a67c52]"
-                                                    title={tx("Generate PDF booklet (Arabic may show incorrectly)")}
+                                                    title={tx("Open the booklet and save it as a PDF")}
                                                 >{tx("📕 PDF Booklet")}</button>
                                             </div>
                                         )}

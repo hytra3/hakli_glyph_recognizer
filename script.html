@@ -16,11 +16,17 @@
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--sand);color:var(--ink);font-family:"Noto Naskh Arabic","Segoe UI",system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.55}
-.ar{font-family:"Traditional Arabic","Scheherazade New","Noto Naskh Arabic",serif}
+.ar{font-family:"Traditional Arabic","Scheherazade New","Noto Naskh Arabic",serif;direction:rtl;unicode-bidi:isolate}
+.sub .ar{display:block;font-size:1.15rem;color:var(--ink);margin-bottom:4px}
+h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}
+h2 .ar{font-size:1.2rem;font-weight:700;letter-spacing:0;color:var(--purple)}
+button .ar{font-size:1.05em}
 .en{font-family:"Segoe UI",system-ui,sans-serif;direction:ltr;unicode-bidi:isolate}
 header{background:linear-gradient(135deg,var(--purple),var(--patina) 140%);color:#fff;padding:16px;box-shadow:var(--shadow);position:sticky;top:0;z-index:20}
 .hwrap{max-width:980px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-header h1{margin:0;font-size:1.4rem;font-weight:500}
+.hlogo{width:48px;height:48px;border-radius:50%;object-fit:cover;flex-shrink:0}
+.htitle{display:flex;align-items:center;gap:14px}
+header h1{margin:0;font-size:1.4rem;font-weight:700}
 header .sub-en{font-size:.9rem;color:rgba(255,255,255,.85)}
 main{max-width:980px;margin:0 auto;padding:28px 18px 60px}
 h1{font-size:28px;margin:0 0 4px;font-weight:normal;letter-spacing:.01em}
@@ -71,7 +77,7 @@ td code{font-size:12px}
     .fnav a[aria-current="page"] { color:var(--ink); }
     .fnav .pen { color:var(--muted); font-size:13px; margin-left:3px; font-weight:400; }
 </style>
-<header>
+<header dir="rtl">
     <div class="pnav-row">
         <nav class="pnav" aria-label="Main" dir="ltr">
             <a href="hakli-viewer.html">نقوش<span class="pen">Viewer</span></a>
@@ -79,36 +85,39 @@ td code{font-size:12px}
         </nav>
     </div>
     <div class="hwrap">
+        <div class="htitle">
+            <img class="hlogo" src="header-logo.webp" alt="">
         <div>
             <h1 class="ar">الخط الحكلي</h1>
-            <div class="sub-en">Hakli script — letters, keyboard &amp; font <span class="dh" style="font-size:22px;vertical-align:-3px">&#x10A80;&#x10A81;&#x10A82;&#x10A83;</span></div>
+            <div class="sub-en" dir="ltr">Hakli script — letters, keyboard &amp; font <span class="dh" style="font-size:22px;vertical-align:-3px">&#x10A80;&#x10A81;&#x10A82;&#x10A83;</span></div>
+        </div>
         </div>
     </div>
 </header>
 <main>
-<p class="sub">Dhofari Script 1a, v0.1. Letter forms are traced from the KMG 120-126 and KMD 28-31 abecedaries in Al-Jallad (2025), JEOL 49, Chart 1. Letters are encoded on the Old North Arabian block by sound value.</p>
+<p class="sub"><span class="ar">اكتب بالخط الحكلي، وتعرّف على حروفه الستة والعشرين، ونزّل الخط لاستخدامه على جهازك.</span>Dhofari Script 1a, v0.1. Letter forms are traced from the KMG 120-126 and KMD 28-31 abecedaries in Al-Jallad (2025), JEOL 49, Chart 1. Letters are encoded on the Old North Arabian block by sound value.</p>
 
-<h2>Type in transliteration</h2>
+<h2><span class="ar">اكتب بالحروف اللاتينية</span> <span class="en">Type in transliteration</span></h2>
 <div class="card">
 <textarea id="in" rows="2" spellcheck="false" aria-label="Type transliteration to render in Hakli">hlḥmqws²rbts¹knḫfʾʿḍgdġṭḏyṯẓ</textarea>
 <div id="out" class="dh" dir="rtl"></div>
 <div class="controls">
-<button id="bClear" title="Clear the transliteration box">Clear</button>
-<button id="bKmd" aria-pressed="false">KMD forms (ss01)</button>
-<button id="bDir" class="on" aria-pressed="true">Right to left</button>
-<button id="bCopy">Copy Unicode text</button>
-<button id="bImg" title="Copy as a picture, for email or chat apps without the font">Copy image</button>
-<button id="bPng">Save PNG</button>
+<button id="bClear" title="Clear the transliteration box"><span class="ar">مسح</span> Clear</button>
+<button id="bKmd" aria-pressed="false"><span class="ar">أشكال KMD</span> KMD forms (ss01)</button>
+<button id="bDir" class="on" aria-pressed="true"><span class="ar">من اليمين إلى اليسار</span> Right to left</button>
+<button id="bCopy"><span class="ar">نسخ النص</span> Copy Unicode text</button>
+<button id="bImg" title="Copy as a picture, for email or chat apps without the font"><span class="ar">نسخ صورة</span> Copy image</button>
+<button id="bPng"><span class="ar">حفظ صورة</span> Save PNG</button>
 <span id="copied" role="status" aria-live="polite">Copied</span>
 </div>
 <p class="legend">ASCII shortcuts: H=ḥ · s2=s² · s or s1=s¹ · x or kh=ḫ · ' =ʾ · ` or c=ʿ · D=ḍ · G or gh=ġ · T=ṭ · z or dh=ḏ/z · th or s3=ṯ/s³ · Z or S=ẓ/ṣ. A space is a word break.</p>
 </div>
 
-<h2>The 26 letters, in halḥam order</h2>
+<h2><span class="ar">الحروف الستة والعشرون بترتيب هلحم</span> <span class="en">The 26 letters, in halḥam order</span></h2>
 <div class="grid" id="grid"></div>
 <p class="legend">Black is the KMG 120-126 form (default). <b>Blue</b> is the KMD 28-31 form (ss01, or the PUA E020 range). KMD has no attested form for ḫ, f or ʾ. Tap a letter to type it.</p>
 
-<h2>Encoding</h2>
+<h2><span class="ar">الترميز</span> <span class="en">Encoding</span></h2>
 <div class="card" style="overflow-x:auto">
 <table>
 <thead><tr><th>Letter</th><th></th><th>Old North Arabian</th><th>Also maps here</th><th>PUA (KMG)</th><th>PUA (KMD)</th></tr></thead>
@@ -116,7 +125,7 @@ td code{font-size:12px}
 </table>
 </div>
 
-<h2>Notes</h2>
+<h2><span class="ar">ملاحظات</span> <span class="en">Notes</span></h2>
 <div class="note">
 <ul>
 <li><b>Merged letters.</b> The paper finds no separate signs for ẓ/ṣ, ṯ/s³ and ḏ/z. Each merged pair shares one glyph, and both codepoints of the pair show it.</li>
@@ -145,7 +154,7 @@ function render(){$("out").textContent=conv($("in").value);$("out").classList.to
 $("in").addEventListener("input",render);
 $("bClear").onclick=()=>{$("in").value="";render();$("in").focus()};
 $("bKmd").onclick=()=>{kmd=!kmd;$("bKmd").classList.toggle("on",kmd);$("bKmd").setAttribute("aria-pressed",String(kmd));render()};
-$("bDir").onclick=()=>{rtl=!rtl;$("bDir").classList.toggle("on",rtl);$("bDir").setAttribute("aria-pressed",String(rtl));$("bDir").textContent=rtl?"Right to left":"Left to right";render()};
+$("bDir").onclick=()=>{rtl=!rtl;$("bDir").classList.toggle("on",rtl);$("bDir").setAttribute("aria-pressed",String(rtl));$("bDir").innerHTML=rtl?'<span class="ar">من اليمين إلى اليسار</span> Right to left':'<span class="ar">من اليسار إلى اليمين</span> Left to right';render()};
 function flash(msg){const c=$("copied");c.textContent=msg;c.style.visibility="visible";clearTimeout(flash.t);flash.t=setTimeout(()=>c.style.visibility="hidden",2200)}
 $("bCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("out").textContent);flash("Copied")}catch(e){flash("Copy blocked; select the text instead")}};
 // --- PNG export: draws the current text with the Dhofari font, so it looks right
@@ -222,6 +231,6 @@ fetch("Hakli_glyphs.JSON",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
  if(merged.length>=20) rebuild(merged);
 }).catch(()=>{});
 </script>
-    <script src="src/utils/offline.js?v=261230d"></script>
+    <script src="src/utils/offline.js?v=261230e"></script>
 </body>
 </html>

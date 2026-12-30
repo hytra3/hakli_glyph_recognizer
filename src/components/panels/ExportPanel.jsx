@@ -89,102 +89,19 @@ const ExportPanel = ({
         return 'text-patina';
     };
     
-    // Get local save time text
-    const getLocalSaveText = () => {
-        if (!localSaveTime) return null;
-        
-        const seconds = Math.floor((new Date() - new Date(localSaveTime)) / 1000);
-        
-        if (seconds < 60) return 'just now';
-        if (seconds < 120) return '1 min ago';
-        if (seconds < 3600) return Math.floor(seconds / 60) + ' min ago';
-        if (seconds < 7200) return '1 hour ago';
-        return Math.floor(seconds / 3600) + ' hours ago';
-    };
-    
-    /**
-     * Get ordered transcription text
-     */
-    const getTranscription = (script = 'translit') => {
-        if (!hasData) return '';
-        
-        const orderedIndices = readingOrder && readingOrder.length > 0 
-            ? readingOrder 
-            : recognitionResults.map((_, i) => i);
-        
-        let parts = [];
-        let currentWord = [];
-        
-        orderedIndices.forEach((idx) => {
-            const result = recognitionResults[idx];
-            if (!result) return;
-            
-            const char = script === 'arabic' 
-                ? '<bdi>' + Utils.escapeHtml(result.glyph.arabic || result.glyph.transliteration || result.glyph.name) + '</bdi>'
-                : (result.glyph.transliteration || result.glyph.name);
-            
-            currentWord.push(char);
-            
-            if (wordBoundaries && wordBoundaries.has(idx)) {
-                parts.push(currentWord.join(''));
-                currentWord = [];
-            }
-            
-            if (lineBreaks && lineBreaks.has(idx)) {
-                if (currentWord.length > 0) {
-                    parts.push(currentWord.join(''));
-                    currentWord = [];
-                }
-                parts.push('\n');
-            }
-        });
-        
-        if (currentWord.length > 0) {
-            parts.push(currentWord.join(''));
-        }
-        
-        return parts.join(' ').replace(/ \n /g, '\n').trim();
-    };
-    
-    /**
-     * Get columns for vertical layout
-     */
-    const getColumns = (script = 'translit') => {
-        if (!hasData) return [];
-        
-        const orderedIndices = readingOrder && readingOrder.length > 0 
-            ? readingOrder 
-            : recognitionResults.map((_, i) => i);
-        
-        const columns = [];
-        let currentColumn = [];
-        
-        orderedIndices.forEach((idx, i) => {
-            const result = recognitionResults[idx];
-            if (!result) return;
-            
-            const char = script === 'arabic' 
-                ? (result.glyph.arabic || result.glyph.transliteration || result.glyph.name)
-                : (result.glyph.transliteration || result.glyph.name);
-            
-            currentColumn.push({
-                char,
-                hasWordBoundary: wordBoundaries && wordBoundaries.has(idx),
-                index: i + 1
-            });
-            
-            // Split column on line break or column break
-            if ((lineBreaks && lineBreaks.has(idx)) || (columnBreaks && columnBreaks.has(idx))) {
-                columns.push(currentColumn);
-                currentColumn = [];
-            }
-        });
-        
-        if (currentColumn.length > 0) {
-            columns.push(currentColumn);
-        }
-        
-        return columns;
+    // What every export is made from (see src/storage/export.js)
+    const reportData = () => {
+        const order = readingOrder && readingOrder.length > 0 ? readingOrder : recognitionResults.map((_, i) => i);
+        const format = transcriptionFormat || '';
+        return {
+            pairs: order.map(idx => ({ result: recognitionResults[idx], idx })).filter(p => p.result),
+            wordBoundaries: wordBoundaries || new Set(),
+            lineBreaks: lineBreaks || new Set(),
+            columnBreaks: columnBreaks || new Set(),
+            title: inscriptionTitle, source: inscriptionSource, notes: inscriptionNotes, id: currentInscriptionId,
+            translationEnglish, translationArabic, readingLabel, interpretations,
+            vertical: format.startsWith('vertical'), rtl: format.includes('rtl')
+        };
     };
     
     /**
@@ -219,13 +136,13 @@ const ExportPanel = ({
                 const num = readingIdx + 1;
                 
                 // Box
-                ctx.strokeStyle = '#5c4d6e';
+                ctx.strokeStyle = '#5d4e6d';
                 ctx.lineWidth = 2;
                 ctx.strokeRect(pos.x, pos.y, pos.width, pos.height);
                 
                 // Number badge
                 const badgeSize = Math.min(24, Math.max(16, pos.width * 0.3));
-                ctx.fillStyle = '#5c4d6e';
+                ctx.fillStyle = '#5d4e6d';
                 ctx.beginPath();
                 ctx.arc(pos.x + pos.width, pos.y, badgeSize / 2, 0, Math.PI * 2);
                 ctx.fill();
@@ -243,30 +160,52 @@ const ExportPanel = ({
     };
     
     /**
-     * Export annotated image
+     * Export annotated image: the picture with its boxes, and the reading below it
      */
     const exportImage = () => {
         if (!hasData || !imageRef || !imageRef.current) return;
         
         try {
             const img = imageRef.current;
+            const data = reportData();
             const canvas = document.createElement('canvas');
-            
-            // Add space for transcription below image
-            const transcription = getTranscription();
-            const padding = 20;
-            const textHeight = transcription ? 80 : 0;
-            
-            canvas.width = img.naturalWidth + padding * 2;
-            canvas.height = img.naturalHeight + padding * 2 + textHeight;
             const ctx = canvas.getContext('2d');
+            const padding = 20;
+            const width = Math.max(img.naturalWidth, 480);
+            const arabic = isArUI();
+            
+            // Lines of text below the picture, wrapped to its width
+            const lines = [];
+            const add = (text, font, color, height) => {
+                ctx.font = font;
+                String(text).split('\n').forEach(paragraph => {
+                    let line = '';
+                    paragraph.split(' ').forEach(word => {
+                        const longer = line ? line + ' ' + word : word;
+                        if (line && ctx.measureText(longer).width > width) { lines.push({ text: line, font, color, height }); line = word; }
+                        else line = longer;
+                    });
+                    lines.push({ text: line, font, color, height });
+                });
+            };
+            add(Reports.title(data), 'bold 16px "Segoe UI", system-ui, sans-serif', '#5d4e6d', 26);
+            add(Reports.transcription(data, arabic ? 'arabic' : 'translit').replace(/\n/g, ' | '),
+                arabic ? '24px "Traditional Arabic", "Noto Naskh Arabic", serif' : '18px "Gentium Plus", "Noto Sans", "Segoe UI", sans-serif', '#3a332e', 30);
+            const readings = Reports.readings(data);
+            readings.forEach((reading, i) => {
+                const text = (arabic ? reading.ar || reading.en : reading.en || reading.ar).trim();
+                add((readings.length > 1 ? `${i + 1}. ` : '') + text + (reading.label ? ` (${reading.label})` : ''),
+                    '15px "Segoe UI", system-ui, "Noto Naskh Arabic", sans-serif', '#8a7f73', 23);
+            });
+            
+            canvas.width = width + padding * 2;
+            canvas.height = img.naturalHeight + padding * 3 + lines.reduce((sum, l) => sum + l.height, 0);
+            const left = Math.round((canvas.width - img.naturalWidth) / 2);
             
             // Background
-            ctx.fillStyle = '#f5f3f0';
+            ctx.fillStyle = '#f7f3ed';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
-            
-            // Draw image
-            ctx.drawImage(img, padding, padding);
+            ctx.drawImage(img, left, padding);
             
             // Draw detection boxes
             recognitionResults.forEach((result, index) => {
@@ -281,355 +220,47 @@ const ExportPanel = ({
                     ctx.strokeStyle = '#a0674f';
                     ctx.fillStyle = 'rgba(160, 103, 79, 0.2)';
                 } else {
-                    ctx.strokeStyle = '#5c4d6e';
-                    ctx.fillStyle = 'rgba(92, 77, 110, 0.15)';
+                    ctx.strokeStyle = '#5d4e6d';
+                    ctx.fillStyle = 'rgba(93, 78, 109, 0.15)';
                 }
                 
                 ctx.lineWidth = 2;
-                ctx.fillRect(pos.x + padding, pos.y + padding, pos.width, pos.height);
-                ctx.strokeRect(pos.x + padding, pos.y + padding, pos.width, pos.height);
+                ctx.fillRect(pos.x + left, pos.y + padding, pos.width, pos.height);
+                ctx.strokeRect(pos.x + left, pos.y + padding, pos.width, pos.height);
                 
                 // Glyph label
                 ctx.fillStyle = ctx.strokeStyle;
-                ctx.font = 'bold 12px Arial, sans-serif';
-                ctx.fillText(result.glyph.transliteration || result.glyph.name, pos.x + padding, pos.y + padding - 3);
+                ctx.font = 'bold 12px "Segoe UI", system-ui, sans-serif';
+                ctx.fillText(Reports.letter(result.glyph, 'translit'), pos.x + left, pos.y + padding - 3);
             });
             
-            // Draw transcription below image
-            if (transcription) {
-                ctx.fillStyle = '#333';
-                const textY = img.naturalHeight + padding * 2 + 20;
-                
-                // Title
-                ctx.font = 'bold 14px Arial, sans-serif';
-                ctx.fillText(inscriptionTitle || inscriptionSource || currentInscriptionId || 'Inscription', padding, textY);
-                
-                // Transcription - use serif for better Unicode support
-                ctx.font = '18px Georgia, "Times New Roman", serif';
-                ctx.fillText(transcription.replace(/\n/g, ' | '), padding, textY + 25);
-                
-                // Translation if available
-                if (translationEnglish) {
-                    ctx.font = 'italic 14px Arial, sans-serif';
-                    ctx.fillStyle = '#666';
-                    ctx.fillText('"' + translationEnglish.substring(0, 80) + (translationEnglish.length > 80 ? '...' : '') + '"', padding, textY + 50);
-                }
-            }
+            ctx.direction = arabic ? 'rtl' : 'ltr';
+            ctx.textAlign = 'start';
+            let y = img.naturalHeight + padding * 2;
+            lines.forEach(line => {
+                y += line.height;
+                ctx.font = line.font;
+                ctx.fillStyle = line.color;
+                ctx.fillText(line.text, arabic ? canvas.width - padding : padding, y - 6);
+            });
             
-            canvas.toBlob((blob) => {
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = (inscriptionTitle || inscriptionSource || currentInscriptionId || 'inscription').replace(/\s+/g, '-') + '.png';
-                a.click();
-                URL.revokeObjectURL(url);
-            }, 'image/png');
+            canvas.toBlob(blob => Reports.download(blob, 'image/png', Reports.fileName(data, '', 'png')), 'image/png');
         } catch (error) {
             console.error('Image export error:', error);
             alert('❌ Export failed: ' + error.message);
         }
     };
     
-    /**
-     * Generate HTML report content
-     */
-    const generateHtmlContent = async (forPrint = false) => {
-        const esc = Utils.escapeHtml;
-        const transcriptTranslit = getTranscription('translit');
-        const transcriptArabic = getTranscription('arabic');
-        const columns = getColumns('translit');
-        const arabicColumns = getColumns('arabic');
-        const isVertical = transcriptionFormat && transcriptionFormat.startsWith('vertical');
-        const isRtl = transcriptionFormat && (transcriptionFormat.includes('rtl') || transcriptionFormat === 'vertical-rtl');
-        const dateStr = new Date().toLocaleDateString('en-US', { 
-            year: 'numeric', month: 'long', day: 'numeric' 
+    const reportHtml = async (forPrint) => {
+        const annotated = htmlOptions.showImage && htmlOptions.showAnnotated ? await generateAnnotatedImageDataUrl() : null;
+        return Reports.html(reportData(), {
+            image: htmlOptions.showImage ? annotated || displayImage || image : null,
+            imageNote: annotated ? Reports.say('numbered in reading order', 'مرقّم حسب ترتيب القراءة') : '',
+            showDetections: htmlOptions.showDetections,
+            showTranscription: htmlOptions.showTranscription,
+            showTranslation: htmlOptions.showTranslation,
+            white: forPrint
         });
-        
-        // Get annotated image if option is selected
-        let annotatedImageSrc = null;
-        if (htmlOptions.showAnnotated) {
-            annotatedImageSrc = await generateAnnotatedImageDataUrl();
-        }
-        
-        // Get reading order for numbered detections
-        const orderedIndices = readingOrder && readingOrder.length > 0 
-            ? readingOrder 
-            : recognitionResults.map((_, i) => i);
-        
-        return `<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>${esc(inscriptionTitle || inscriptionSource || currentInscriptionId || 'Hakli Inscription')}</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { 
-            font-family: Georgia, 'Times New Roman', serif;
-            max-width: 800px; 
-            margin: 0 auto; 
-            padding: 40px 20px;
-            background: ${forPrint ? '#fff' : '#f9f7f4'};
-            color: #333;
-            line-height: 1.6;
-        }
-        .header {
-            text-align: center;
-            margin-bottom: 30px;
-            padding-bottom: 20px;
-            border-bottom: 2px solid #8b7d6b;
-        }
-        .header h1 {
-            font-size: 24px;
-            color: #5c4d6e;
-            margin-bottom: 8px;
-        }
-        .header .subtitle { color: #666; font-size: 14px; }
-        .header .date { color: #999; font-size: 12px; margin-top: 5px; }
-        .section { margin: 25px 0; }
-        .section-title {
-            font-size: 14px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: #8b7d6b;
-            margin-bottom: 10px;
-            font-weight: bold;
-        }
-        .image-container { text-align: center; margin: 20px 0; }
-        .image-container img {
-            max-width: 100%;
-            height: auto;
-            border: 3px solid #e8e4df;
-            border-radius: 4px;
-        }
-        .transcription {
-            font-family: 'Gentium Plus', 'Charis SIL', 'DejaVu Sans', 'Lucida Sans Unicode', 'Arial Unicode MS', Georgia, serif;
-            font-size: 22px;
-            padding: 20px;
-            background: #fff;
-            border-left: 4px solid #5c4d6e;
-            margin: 15px 0;
-        }
-        .transcription.arabic {
-            font-family: 'Traditional Arabic', 'Arabic Typesetting', serif;
-            direction: rtl;
-            text-align: right;
-            font-size: 26px;
-        }
-        /* Vertical column layout */
-        .vertical-transcription {
-            display: flex;
-            gap: 30px;
-            padding: 20px;
-            background: #fff;
-            border: 1px solid #e8e4df;
-            border-radius: 4px;
-            overflow-x: auto;
-            direction: ${isRtl ? 'rtl' : 'ltr'};
-        }
-        .vertical-column {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 0 15px;
-            border-right: 1px solid #e8e4df;
-            direction: ltr;
-        }
-        .vertical-column:last-child { border-right: none; }
-        .vertical-glyph {
-            font-family: 'Gentium Plus', 'Charis SIL', 'DejaVu Sans', Georgia, serif;
-            font-size: 22px;
-            line-height: 2;
-            position: relative;
-        }
-        .vertical-glyph.arabic {
-            font-family: 'Traditional Arabic', 'Arabic Typesetting', serif;
-            font-size: 26px;
-        }
-        .vertical-glyph.word-end {
-            padding-bottom: 12px;
-            margin-bottom: 12px;
-            border-bottom: 3px solid #8b7d6b;
-        }
-        .vertical-glyph.word-end::after {
-            content: '·';
-            display: block;
-            text-align: center;
-            color: #8b7d6b;
-            font-size: 14px;
-            margin-top: 4px;
-        }
-        .word-boundary { color: #8b7d6b; font-weight: bold; }
-        .translation {
-            font-style: italic;
-            padding: 15px 20px;
-            background: #f0ede8;
-            border-radius: 4px;
-            color: #555;
-        }
-        .notes {
-            padding: 15px;
-            background: #faf8f5;
-            border: 1px solid #e8e4df;
-            border-radius: 4px;
-            font-size: 14px;
-        }
-        .detection-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
-            gap: 8px;
-            margin: 15px 0;
-        }
-        .detection-card {
-            text-align: center;
-            padding: 8px 4px;
-            background: #fff;
-            border: 1px solid #e8e4df;
-            border-radius: 4px;
-        }
-        .detection-card .number {
-            display: inline-block;
-            width: 20px;
-            height: 20px;
-            line-height: 20px;
-            background: #5c4d6e;
-            color: #fff;
-            border-radius: 50%;
-            font-size: 11px;
-            font-weight: bold;
-            margin-bottom: 4px;
-        }
-        .detection-card img {
-            width: 45px;
-            height: 45px;
-            object-fit: contain;
-            display: block;
-            margin: 4px auto;
-        }
-        .detection-card .glyph {
-            font-family: 'Courier New', monospace;
-            font-size: 14px;
-            font-weight: bold;
-            color: #5c4d6e;
-        }
-        .detection-card .confidence {
-            font-size: 10px;
-            color: #999;
-        }
-        .metadata {
-            font-size: 12px;
-            color: #999;
-            margin-top: 30px;
-            padding-top: 20px;
-            border-top: 1px solid #e8e4df;
-        }
-        @media print {
-            body { padding: 20px; background: #fff; }
-            .no-print { display: none; }
-        }
-    </style>
-</head>
-<body>
-    <div class="header">
-        <h1>${esc(inscriptionTitle || inscriptionSource || 'Hakli Inscription')}</h1>
-        <div class="subtitle">${esc(currentInscriptionId || '')}</div>
-        <div class="date">${dateStr}</div>
-    </div>
-    
-    ${htmlOptions.showImage && (displayImage || image) ? `
-    <div class="section">
-        <div class="section-title">Inscription Image${htmlOptions.showAnnotated ? ' (with numbered detections)' : ''}</div>
-        <div class="image-container">
-            <img src="${esc(htmlOptions.showAnnotated && annotatedImageSrc ? annotatedImageSrc : (displayImage || image))}" alt="Inscription">
-        </div>
-    </div>
-    ` : ''}
-    
-    ${htmlOptions.showTranscription && transcriptTranslit ? `
-    <div class="section">
-        <div class="section-title">Transliteration</div>
-        ${isVertical && columns.length > 0 ? `
-        <div class="vertical-transcription">
-            ${columns.map(col => `
-                <div class="vertical-column">
-                    ${col.map(g => `
-                        <span class="vertical-glyph${g.hasWordBoundary ? ' word-end' : ''}">${esc(g.char)}</span>
-                    `).join('')}
-                </div>
-            `).join('')}
-        </div>
-        ` : `
-        <div class="transcription">${esc(transcriptTranslit).replace(/\n/g, '<br>')}</div>
-        `}
-    </div>
-    
-    ${transcriptArabic ? `
-    <div class="section">
-        <div class="section-title">Arabic Script</div>
-        ${isVertical && arabicColumns.length > 0 ? `
-        <div class="vertical-transcription">
-            ${arabicColumns.map(col => `
-                <div class="vertical-column">
-                    ${col.map(g => `
-                        <span class="vertical-glyph arabic${g.hasWordBoundary ? ' word-end' : ''}">${esc(g.char)}</span>
-                    `).join('')}
-                </div>
-            `).join('')}
-        </div>
-        ` : `
-        <div class="transcription arabic">${transcriptArabic.replace(/\n/g, '<br>')}</div>
-        `}
-    </div>
-    ` : ''}
-    ` : ''}
-    
-    ${htmlOptions.showTranslation && translationEnglish ? `
-    <div class="section">
-        <div class="section-title">English Translation</div>
-        <div class="translation">${esc(translationEnglish)}</div>
-    </div>
-    ` : ''}
-    
-    ${htmlOptions.showTranslation && translationArabic ? `
-    <div class="section">
-        <div class="section-title">ترجمة عربية</div>
-        <div class="translation" style="direction: rtl; text-align: right;">${esc(translationArabic)}</div>
-    </div>
-    ` : ''}
-    
-    ${inscriptionNotes ? `
-    <div class="section">
-        <div class="section-title">Notes</div>
-        <div class="notes">${esc(inscriptionNotes)}</div>
-    </div>
-    ` : ''}
-    
-    ${htmlOptions.showDetections && hasData ? `
-    <div class="section">
-        <div class="section-title">Detected Glyphs (${recognitionResults.length})</div>
-        <div class="detection-grid">
-            ${orderedIndices.map((idx, readingIdx) => {
-                const result = recognitionResults[idx];
-                if (!result) return '';
-                return `
-                <div class="detection-card">
-                    <div class="number">${readingIdx + 1}</div>
-                    ${result.thumbnail ? `<img src="${esc(result.thumbnail)}" alt="${esc(result.glyph.name)}">` : ''}
-                    <div class="glyph">${esc(result.glyph.transliteration || result.glyph.name)}</div>
-                </div>
-            `}).join('')}
-        </div>
-    </div>
-    ` : ''}
-    
-    <div class="metadata">
-        <strong>Reading direction:</strong> ${esc(readingDirection || 'RTL')}<br>
-        <strong>Layout:</strong> ${isVertical ? 'Vertical columns' : 'Horizontal'} (${isRtl ? 'R→L' : 'L→R'})<br>
-        <strong>Total glyphs:</strong> ${recognitionResults?.length || 0}<br>
-        <strong>Generated by:</strong> Hakli Glyph Recognizer
-    </div>
-</body>
-</html>`;
     };
     
     /**
@@ -637,18 +268,9 @@ const ExportPanel = ({
      */
     const exportHtml = async () => {
         if (!hasData) return;
-        
         setIsExporting(true);
-        
         try {
-            const html = await generateHtmlContent(false);
-            const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = (inscriptionTitle || inscriptionSource || currentInscriptionId || 'inscription').replace(/\s+/g, '-') + '-report.html';
-            a.click();
-            URL.revokeObjectURL(url);
+            Reports.download(await reportHtml(false), 'text/html;charset=utf-8', Reports.fileName(reportData(), 'report', 'html'));
         } catch (error) {
             console.error('HTML export error:', error);
             alert('❌ Export failed: ' + error.message);
@@ -662,29 +284,15 @@ const ExportPanel = ({
      */
     const exportPdf = async () => {
         if (!hasData) return;
-        
         setIsExporting(true);
-        
         try {
-            const html = await generateHtmlContent(true);
-            
-            // Use Blob URL for proper UTF-8 encoding (document.write can mangle Unicode)
-            const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-            const blobUrl = URL.createObjectURL(blob);
-            const printWindow = window.open(blobUrl, '_blank');
-            
-            // Wait for window to load then print
-            printWindow.onload = () => {
-                setTimeout(() => {
-                    printWindow.print();
-                    // Clean up blob URL after a delay
-                    setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
-                    setIsExporting(false);
-                }, 500);
-            };
+            if (!Reports.open(await reportHtml(true), true)) alert(Reports.say(
+                'The browser blocked the new tab. Allow pop-ups for this site and try again.',
+                'منع المتصفّح فتح النافذة. اسمح بالنوافذ المنبثقة لهذا الموقع ثم حاول مجددًا.'));
         } catch (error) {
             console.error('PDF export error:', error);
             alert('❌ Export failed: ' + error.message);
+        } finally {
             setIsExporting(false);
         }
     };
@@ -704,13 +312,7 @@ const ExportPanel = ({
             }
             const hkiData = getHkiData();
 
-            const blob = new Blob([JSON.stringify(hkiData, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = (inscriptionTitle || inscriptionSource || currentInscriptionId || 'inscription').replace(/\s+/g, '-') + '.hki';
-            a.click();
-            URL.revokeObjectURL(url);
+            Reports.download(JSON.stringify(hkiData, null, 2), 'application/json', Reports.fileName(reportData(), '', 'hki'));
         } catch (error) {
             console.error('HKI export error:', error);
             alert('❌ Export failed: ' + error.message);
@@ -728,6 +330,7 @@ const ExportPanel = ({
                 metadata: {
                     inscriptionId: currentInscriptionId,
                     title: inscriptionTitle,
+                    source: inscriptionSource,
                     notes: inscriptionNotes,
                     exportDate: new Date().toISOString(),
                     totalGlyphs: recognitionResults.length
@@ -753,17 +356,13 @@ const ExportPanel = ({
                 },
                 translations: {
                     english: translationEnglish,
-                    arabic: translationArabic
-                }
+                    arabic: translationArabic,
+                    label: readingLabel
+                },
+                interpretations: interpretations || []
             };
             
-            const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = (currentInscriptionId || 'inscription') + '-data.json';
-            a.click();
-            URL.revokeObjectURL(url);
+            Reports.download(JSON.stringify(exportData, null, 2), 'application/json', Reports.fileName(reportData(), 'data', 'json'));
         } catch (error) {
             console.error('JSON export error:', error);
             alert('❌ Export failed: ' + error.message);
@@ -929,7 +528,7 @@ const ExportPanel = ({
                     
                     {/* Local save indicator */}
                     {localSaveTime && (
-                        <div className="text-xs text-center text-gray-500 mt-1">{tx("💾 Saved locally")}{' '}{getLocalSaveText()}
+                        <div className="text-xs text-center text-gray-500 mt-1">{tx("💾 Saved locally")}{' '}{Reports.ago(localSaveTime)}
                         </div>
                     )}
                 </div>
