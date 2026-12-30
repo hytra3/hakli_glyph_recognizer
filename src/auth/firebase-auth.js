@@ -122,6 +122,18 @@
             var u = HakliAuth._user; if (!u) return null;
             return u.displayName || u.email || u.phoneNumber || 'Contributor';
         },
+        // Names shown to everyone never fall back to a phone number or an email address.
+        asPublicName: function (name) {
+            var s = String(name == null ? '' : name).trim();
+            return /^[+\d\s().\-\u0660-\u0669]{6,}$/.test(s) || /\S@\S/.test(s) ? '' : s;
+        },
+        publicName: function () { return HakliAuth._user ? HakliAuth.asPublicName(HakliAuth._user.displayName) : ''; },
+        // The name goes into the ID token, so fetch a new one after changing it.
+        setPublicName: function (name) {
+            return HakliAuth._user.updateProfile({ displayName: name })
+                .then(function () { return HakliAuth._user.getIdToken(true); })
+                .then(function () { HakliAuth._notify(); });
+        },
         email: function () { return HakliAuth._user ? (HakliAuth._user.email || null) : null; },
         phone: function () { return HakliAuth._user ? (HakliAuth._user.phoneNumber || null) : null; },
 
@@ -266,6 +278,15 @@
               +       '<button class="ha-btn ha-primary" type="button" data-act="verify">تأكيد · Verify</button>'
               +       '<div class="ha-err" data-el="err-code"></div>'
               +     '</div>'
+                    // --- public name (phone accounts have none) ---
+              +     '<div class="ha-step ha-hidden" data-step="name">'
+              +       '<div class="ha-lbl">الاسم الذي يظهر مع مساهماتك. لن يظهر رقم هاتفك. '
+              +         '<span style="display:block">The name shown with your contributions. Your phone number is never shown.</span></div>'
+              +       '<input class="ha-in" data-el="name" type="text" maxlength="60" autocomplete="name" dir="auto" style="direction:inherit;text-align:start" aria-label="الاسم · Name" />'
+              +       '<button class="ha-btn ha-primary" type="button" data-act="save-name">حفظ · Save</button>'
+              +       '<button class="ha-back" type="button" data-act="skip-name">تخطَّ · Skip</button>'
+              +       '<div class="ha-err" data-el="err-name"></div>'
+              +     '</div>'
               +     '<div id="ha-recaptcha"></div>'
               +   '</div>'
               + '</div>';
@@ -273,7 +294,7 @@
             document.body.appendChild(ov);
             HakliAuth._modal = { el: ov, promise: promise };
 
-            var confirmationResult = null;
+            var confirmationResult = null, signedInUser = null;
             function q(sel) { return ov.querySelector(sel); }
             function show(step) {
                 ov.querySelectorAll('.ha-step').forEach(function (s) {
@@ -281,6 +302,7 @@
                 });
             }
             function close(user) {
+                user = user || signedInUser; // closing the name step still leaves them signed in
                 try { document.removeEventListener('keydown', onKey); } catch (e) {}
                 HakliAuth._clearVerifier();
                 if (ov.parentNode) ov.parentNode.removeChild(ov);
@@ -341,11 +363,24 @@
                     if (!confirmationResult) { errC.textContent = 'Please resend the code.'; return; }
                     btn.disabled = true; btn.textContent = '…';
                     HakliAuth.confirmPhone(confirmationResult, code).then(function (user) {
-                        close(user);
+                        HakliAuth._user = signedInUser = user;
+                        if (HakliAuth.publicName()) { close(user); return; }
+                        show('name'); setTimeout(function () { q('[data-el="name"]').focus(); }, 30);
                     }).catch(function (err) {
                         btn.disabled = false; btn.textContent = 'تأكيد · Verify';
                         errC.textContent = _msg(err);
                     });
+                } else if (act === 'save-name') {
+                    var errN = q('[data-el="err-name"]');
+                    var name = q('[data-el="name"]').value.trim();
+                    if (!HakliAuth.asPublicName(name)) { errN.textContent = 'أدخل اسمًا، وليس رقمًا أو بريدًا · Enter a name, not a number or email'; return; }
+                    btn.disabled = true;
+                    HakliAuth.setPublicName(name).then(function () { close(signedInUser); }).catch(function (err) {
+                        btn.disabled = false;
+                        errN.textContent = _msg(err);
+                    });
+                } else if (act === 'skip-name') {
+                    close(signedInUser);
                 } else if (act === 'x' || btn.classList.contains('ha-x')) {
                     close(null);
                 }

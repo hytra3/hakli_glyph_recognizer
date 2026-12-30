@@ -89,7 +89,7 @@ async function verifyUser(req) {
     return {
       uid: dec.uid,
       email,
-      name: dec.name || email || dec.phone_number || 'Contributor',
+      name: publicName(dec.name) || 'Contributor',
       phone: dec.phone_number || '',
       provider
     };
@@ -112,7 +112,7 @@ async function verifyUser(req) {
   return {
     uid: 'google:' + (info.sub || info.email),
     email: String(info.email).toLowerCase(),
-    name: info.name || info.email,
+    name: publicName(info.name) || 'Contributor',
     phone: '',
     provider: 'google-legacy'
   };
@@ -120,6 +120,13 @@ async function verifyUser(req) {
 
 function newId() {
   return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+}
+
+// Names are public, so a phone number or an email address is never used as one.
+// Older entries stored them, so names are also checked on the way out.
+function publicName(name) {
+  const s = String(name == null ? '' : name).trim();
+  return /^[+\d\s().\-\u0660-\u0669]{6,}$/.test(s) || /\S@\S/.test(s) ? '' : s;
 }
 
 function str(v, max) {
@@ -137,6 +144,10 @@ functions.http('submitInscription', async (req, res) => {
     const hki = body.hki;
     if (!hki || typeof hki !== 'object') {
       return res.status(400).json({ error: 'Missing hki object' });
+    }
+    // The edit history names who changed what; older app versions send email addresses.
+    if (Array.isArray(hki.changeLog)) {
+      hki.changeLog.forEach((e) => { if (e && e.user) e.user = publicName(e.user) || 'Contributor'; });
     }
     const hkiJson = JSON.stringify(hki);
     if (Buffer.byteLength(hkiJson, 'utf8') > MAX_HKI_BYTES) {
@@ -177,6 +188,7 @@ functions.http('submitInscription', async (req, res) => {
         { name: 'ownerUid', value: user.uid },
         { name: 'ownerProvider', value: user.provider },
         { name: 'ownerEmail', value: user.email },
+        { name: 'ownerPhone', value: user.phone },   // curators only (auditLog)
         { name: 'ownerName', value: str(user.name, 120) },
         { name: 'anchorProvenance', value: str(body.provenance || hki.inscriptionSource || '', 500), excludeFromIndexes: true },
         { name: 'status', value: normStatus(body) },
@@ -216,13 +228,18 @@ functions.http('listInscriptions', async (req, res) => {
     const items = [];
     for (const r of rows) {
       if (r.hidden === true) continue;
-      const key = String(r.ownerEmail || '').toLowerCase() + '|' + String(r.title || '');
+      // Phone accounts have no email, so fall back to the account id. Untitled entries
+      // can be different stones, so they are never merged.
+      const id = r[datastore.KEY].name;
+      const owner = String(r.ownerEmail || '').toLowerCase() || r.ownerUid || id;
+      const title = String(r.title || '').trim();
+      const key = owner + '|' + (title && title !== 'Untitled' ? title : id);
       if (seen.has(key)) continue;
       seen.add(key);
       items.push({
-        id: r[datastore.KEY].name,
+        id,
         title: r.title,
-        ownerName: r.ownerName,
+        ownerName: publicName(r.ownerName) || 'Contributor',
         provenance: r.anchorProvenance,
         glyphCount: r.glyphCount,
         hasAudio: r.hasAudio,
@@ -404,11 +421,12 @@ functions.http('submitGlyphSound', async (req, res) => {
       data: [
         { name: 'glyphId', value: glyphId },
         { name: 'glyphName', value: str(body.glyphName || '', 80) },
-        { name: 'speaker', value: str(body.speaker || '', 80) },
+        { name: 'speaker', value: str(publicName(body.speaker), 80) },
         { name: 'voice', value: str(body.voice || '', 24) },
         { name: 'contributorUid', value: user.uid },
         { name: 'contributorProvider', value: user.provider },
         { name: 'contributorEmail', value: user.email },
+        { name: 'contributorPhone', value: user.phone },   // curators only (auditLog)
         { name: 'contributorName', value: str(user.name, 120) },
         { name: 'url', value: url, excludeFromIndexes: true },
         { name: 'hidden', value: false },
@@ -434,7 +452,7 @@ functions.http('listGlyphSounds', async (req, res) => {
     for (const r of rows) {
       if (r.hidden === true) continue;
       (sounds[r.glyphId] = sounds[r.glyphId] || []).push({
-        id: r[datastore.KEY].name, url: r.url, speaker: r.speaker, voice: r.voice, createdAt: r.createdAt
+        id: r[datastore.KEY].name, url: r.url, speaker: publicName(r.speaker), voice: r.voice, createdAt: r.createdAt
       });
     }
     res.set('Cache-Control', 'public, max-age=60');
@@ -511,6 +529,7 @@ functions.http('auditLog', async (req, res) => {
       title: r.title || 'Untitled',
       ownerName: r.ownerName || '',
       ownerEmail: r.ownerEmail || '',
+      ownerPhone: r.ownerPhone || '',
       ownerProvider: r.ownerProvider || '',
       status: r.status || (r.visibility === 'published' ? 'final' : (r.visibility || 'draft')),
       hidden: r.hidden === true,
@@ -533,6 +552,7 @@ functions.http('auditLog', async (req, res) => {
       voice: r.voice || '',
       contributorName: r.contributorName || '',
       contributorEmail: r.contributorEmail || '',
+      contributorPhone: r.contributorPhone || '',
       contributorProvider: r.contributorProvider || '',
       hidden: r.hidden === true,
       url: r.url || '',
