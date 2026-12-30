@@ -11,7 +11,7 @@
 //     side look the same; g is the likelier reading.)
 //
 // Size matters as much as shape: a patch much larger than the other glyphs is likely two.
-// Works on the regions from Isolation, no OpenCV needed.
+// Works on the regions from Isolation. Only strength needs OpenCV, to compare marks with the photo.
 // ============================================
 
 const Regroup = {
@@ -29,6 +29,7 @@ const Regroup = {
     SURE_GAP: 0.07,    // a name is clear when the next letter fits this much worse
     SURE_SIZE: 0.6,    // marks smaller than this, in usual glyph sizes, are likely stray
     BAR_LIMIT: 0.65,   // highest confidence for a bare bar
+    FAINT: 0.55,       // marks standing out less than this, next to the clear glyphs, are left out
     PLAIN: ['n', 'r'], // a bar and a dot
     CURVE: ['l', 'b', 'f', 's²', 's¹'],
 
@@ -61,6 +62,66 @@ const Regroup = {
             if (name === 'n') trust = Math.min(trust, Regroup.BAR_LIMIT / best.confidence);
             return trust;
         });
+    },
+
+    /**
+     * How strongly each mark stands out from the rock right around it in the photo: 1 = as much as
+     * the clear glyphs on the same photo, 0 = not at all, or in another colour. Stains, cracks and
+     * shadows that cleanup turned into marks score low, whatever their shape.
+     * @param {cv.Mat} photo - colour image the marks were found on, same size and angle
+     * @returns {number[]|null} null when it can't be judged (a drawing, too few clear glyphs, or sizes differ)
+     */
+    strength: (marks, photo, size) => {
+        const typical = Regroup.typicalSize(marks);
+        if (!typical || photo.channels() < 3 || photo.cols !== size.width || photo.rows !== size.height) return null;
+        const W = photo.cols, H = photo.rows, rgb = new cv.Mat(), lab = new cv.Mat();
+        let contrast;
+        try {
+            cv.cvtColor(photo, rgb, photo.channels() === 4 ? cv.COLOR_RGBA2RGB : cv.COLOR_BGR2RGB);
+            cv.cvtColor(rgb, lab, cv.COLOR_RGB2Lab);
+            const P = lab.data, taken = new Uint8Array(W * H);
+            // A black-on-white drawing has no stains to leave out, and its thin or dashed letters are meant
+            let plain = 0;
+            for (let i = 0; i < W * H; i++) if ((P[i * 3] < 25 || P[i * 3] > 235) && Math.abs(P[i * 3 + 1] - 128) < 8 && Math.abs(P[i * 3 + 2] - 128) < 8) plain++;
+            if (plain > W * H * 0.9) return null;
+            const each = ({ mask, bounds }, pad, visit) => {
+                for (let y = -pad; y < mask.height + pad; y++) for (let x = -pad; x < mask.width + pad; x++) {
+                    const X = x + bounds.x, Y = y + bounds.y;
+                    if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
+                    const ink = x >= 0 && y >= 0 && x < mask.width && y < mask.height && mask.data[y * mask.width + x] > 0;
+                    visit(Y * W + X, ink);
+                }
+            };
+            for (const mark of marks) each(mark, 0, (i, ink) => { if (ink) taken[i] = 1; });
+            const pad = Math.max(3, Math.round(typical * 0.12));
+            contrast = marks.map(mark => {
+                const ink = [0, 0, 0, 0], rock = [0, 0, 0, 0];
+                each(mark, pad, (i, isInk) => {
+                    const sum = isInk ? ink : taken[i] ? null : rock;
+                    if (!sum) return;
+                    for (let c = 0; c < 3; c++) sum[c] += P[i * 3 + c];
+                    sum[3]++;
+                });
+                return [0, 1, 2].map(c => ink[3] && rock[3] ? ink[c] / ink[3] - rock[c] / rock[3] : 0);
+            });
+        } finally {
+            rgb.delete();
+            lab.delete();
+        }
+        // The usual difference, from the marks that clearly are glyphs
+        const clear = contrast.filter((_, i) => marks[i].matches[0].confidence >= 0.6 && !Regroup._isPlain(marks[i].matches[0])
+            && Regroup._side(marks[i].ink) > typical * 0.6);
+        if (clear.length < 4) return null;
+        const usual = [0, 1, 2].map(c => clear.map(v => v[c]).sort((a, b) => a - b)[clear.length >> 1]);
+        const length2 = usual.reduce((t, v) => t + v * v, 0);
+        if (length2 < 1) return null;
+        return contrast.map(v => v.reduce((t, x, c) => t + x * usual[c], 0) / length2);
+    },
+
+    /** Leave out marks that stand out far less than the clear glyphs do. See strength. */
+    dropFaint: (marks, photo, size) => {
+        const strength = Regroup.strength(marks, photo, size);
+        return strength ? marks.filter((_, i) => strength[i] >= Regroup.FAINT) : marks;
     },
 
     /** How badly a mark fits its best chart glyph, counting its size too. */
