@@ -1,8 +1,7 @@
 // ============================================
 // PHOTO UTILITIES
 // Keeps private details out of photos, and turns tilted photos upright.
-// Shared by the recognizer (compiled into dist/app.js), the Viewer (script tag)
-// and functions/clean-archive.js (Node).
+// Shared by the recognizer (compiled into dist/app.js) and the Viewer (script tag).
 // ============================================
 
 const PhotoUtils = {
@@ -159,12 +158,14 @@ const PhotoUtils = {
         if (!angle || !hki.image) return hki;
         const img = await PhotoUtils._loadImage(hki.image);
         const w = img.naturalWidth, h = img.naturalHeight;
-        // Same size and direction as Preprocessing.rotateImage
+        // Same size and direction as Preprocessing.rotateImage gave when the glyphs were found.
+        // Entries without a stored size are older, and got a smaller one beyond 90 degrees.
         const radians = angle * Math.PI / 180;
-        const cos = Math.abs(Math.cos(radians)), sin = Math.abs(Math.sin(radians));
+        const cos = Math.cos(radians), sin = Math.abs(Math.sin(radians));
+        const size = hki.recognitionSourceDims || {};
         const canvas = document.createElement('canvas');
-        canvas.width = Math.round(w * cos + h * sin);
-        canvas.height = Math.round(w * sin + h * cos);
+        canvas.width = size.width || Math.max(1, Math.round(w * cos + h * sin));
+        canvas.height = size.height || Math.max(1, Math.round(w * sin + h * cos));
         const ctx = canvas.getContext('2d');
         ctx.fillStyle = '#fff';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
