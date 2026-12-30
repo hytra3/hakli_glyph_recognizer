@@ -4,7 +4,7 @@
 // show up on the site until that has been run and dist/ is committed.
 // ============================================
 
-        const APP_VERSION = 'v261230l';
+        const APP_VERSION = 'v261230m';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
@@ -3038,11 +3038,25 @@
                     const allDetections = [];
                     const chart = await ShapeMatch.loadChart(chartData.glyphs);
                     
-                    const marks = await Regroup.run(regions, chart, async (i, total, cutting) => {
+                    const found = await Regroup.run(regions, chart, async (i, total, cutting) => {
                         if (!cutting && i % 8 !== 0) return;
                         setProcessingStatus(cutting ? 'Looking for joined glyphs...' : `Matching region ${i + 1}/${total}...`);
                         await new Promise(r => setTimeout(r, 0)); // let the page show it
                     });
+                    // Stains and cracks are fainter than the letters: check each mark against the photo
+                    let marks = found;
+                    const photo = originalMatRef.current;
+                    if (photo) {
+                        const turned = preprocessedMatRef.current && preprocessing.rotation ? Preprocessing.rotateImage(photo, preprocessing.rotation) : null;
+                        try {
+                            marks = Regroup.dropFaint(found, turned || photo, { width: inputMat.cols, height: inputMat.rows });
+                        } catch (e) {
+                            console.error('Faint mark check failed, keeping all marks:', e);
+                        } finally {
+                            if (turned) turned.delete();
+                        }
+                    }
+                    const faint = found.length - marks.length;
                     console.log(`✂️ ${marks.filter(m => m.regrouped === 'split').length} pieces from touching glyphs, ${marks.filter(m => m.regrouped === 'joined').length} joined from two strokes`);
                     const trust = Regroup.trust(marks);
                     for (const [i, mark] of marks.entries()) {
@@ -3100,7 +3114,8 @@
                         }
                     }
                     
-                    showToast(`✅ Recognition complete! Found ${finalDetections.length} glyphs`);
+                    showToast(`✅ Recognition complete! Found ${finalDetections.length} glyphs`
+                        + (faint ? `. Left out ${faint} faint marks` : ''));
                     
                 } catch (error) {
                     console.error('Recognition error:', error);
@@ -3109,7 +3124,7 @@
                     setIsProcessing(false);
                     setProcessingStatus('');
                 }
-            }, [displayImage, chartData, loadedGlyphImages, opencvReady, loadImageToMat, readingDirection]);
+            }, [displayImage, chartData, loadedGlyphImages, opencvReady, loadImageToMat, readingDirection, preprocessing.rotation]);
 
             // Recognizing again starts the review over, so ask once some names are reviewed
             const startRecognition = async () => {
