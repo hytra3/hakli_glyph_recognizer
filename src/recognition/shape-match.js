@@ -288,6 +288,37 @@ const ShapeMatch = {
         return best;
     },
 
+    // Plain line drawings of common ways to write three letters that the chart pictures don't show:
+    // h as a T standing on its bar, b with a flat top, y with a long or flattened loop.
+    // Only used for comparing; they are not added to the glyph chart. Each has a size, a pen width
+    // and strokes in a 0..1 box; { oval: [centre x, centre y, half width, half height] } is a ring.
+    SKETCHES: [
+        { glyph: 'h', width: 60, height: 50, pen: 7, strokes: [[[0, 1], [1, 1]], [[0.5, 1], [0.5, 0]]] },
+        { glyph: 'h', width: 60, height: 40, pen: 13, strokes: [[[0, 1], [1, 1]], [[0.5, 1], [0.5, 0]]] },
+        { glyph: 'b', width: 60, height: 36, pen: 7, strokes: [[[0, 1], [0.08, 0.1], [0.2, 0], [0.8, 0], [0.92, 0.1], [1, 1]]] },
+        { glyph: 'y', width: 70, height: 18, pen: 6, strokes: [{ oval: [0.35, 0.5, 0.35, 0.5] }, [[0.7, 0.5], [1, 0.5]]] },
+        { glyph: 'y', width: 70, height: 30, pen: 7, strokes: [{ oval: [0.3, 0.5, 0.3, 0.5] }, [[0.6, 0.5], [1, 0.5]]] }
+    ],
+
+    /** Draw a sketch as a mask. */
+    _drawSketch: ({ width, height, pen, strokes }) => {
+        const W = width + 2 * pen, H = height + 2 * pen, data = new Uint8Array(W * H), r = pen / 2;
+        for (const stroke of strokes) {
+            const path = !stroke.oval ? stroke : Array.from({ length: 41 }, (_, i) => {
+                const [cx, cy, rx, ry] = stroke.oval, angle = i * Math.PI / 20;
+                return [cx + rx * Math.cos(angle), cy + ry * Math.sin(angle)];
+            });
+            for (let i = 0; i + 1 < path.length; i++) for (let k = 0; k <= 100; k++) {
+                const x = pen + (path[i][0] + (path[i + 1][0] - path[i][0]) * k / 100) * width;
+                const y = pen + (path[i][1] + (path[i + 1][1] - path[i][1]) * k / 100) * height;
+                for (let b = -Math.ceil(r); b <= r; b++) for (let a = -Math.ceil(r); a <= r; a++) {
+                    if (a * a + b * b <= r * r) data[Math.round(y + b) * W + Math.round(x + a)] = 1;
+                }
+            }
+        }
+        return { data, width: W, height: H };
+    },
+
     _forms: new Map(),   // chart picture → prepared shape, so a second run doesn't redo them
 
     /** Read a chart picture (a data URL) as a mask: the darker part is ink. */
@@ -346,6 +377,13 @@ const ShapeMatch = {
                 const form = ShapeMatch._forms.get(src);
                 if (form) chart.push({ glyph, form, ...about });
             }
+        }
+        for (const [i, sketch] of ShapeMatch.SKETCHES.entries()) {
+            const glyph = glyphs.find(g => g.name === sketch.glyph);
+            if (!glyph) continue;
+            const key = `sketch ${i}`;
+            if (!ShapeMatch._forms.has(key)) ShapeMatch._forms.set(key, ShapeMatch.describe(ShapeMatch._drawSketch(sketch)));
+            chart.push({ glyph, form: ShapeMatch._forms.get(key), type: 'sketch', index: i, label: '✏️' });
         }
         return chart;
     }
