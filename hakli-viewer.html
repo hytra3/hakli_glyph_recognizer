@@ -393,6 +393,7 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+    <script src="src/utils/photo.js?v=261230a"></script>
     <script>
     (function () {
         'use strict';
@@ -403,7 +404,7 @@
         var LIST_URL = 'https://us-central1-tawkin-blue.cloudfunctions.net/listInscriptions';
         var BUCKET_BASE = 'https://storage.googleapis.com/hakli-archive-tawkin-blue';
         var SOUNDS_URL = 'https://us-central1-tawkin-blue.cloudfunctions.net/listGlyphSounds';
-        var VIEWER_VERSION = 'v261229d';
+        var VIEWER_VERSION = 'v261230a';
         var _glyphSounds = {}; // glyphId -> [ {url, speaker, voice}, ... ]
 
         var galleryView = document.getElementById('gallery-view');
@@ -546,6 +547,7 @@
 
             fetch(blobUrl)
                 .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+                .then(PhotoUtils.straighten)
                 .then(function (hki) { renderDetail(hki, _currentTitle, status, date); })
                 .catch(function (err) {
                     detailContent.innerHTML =
@@ -1358,6 +1360,7 @@
             var jobs = items.map(function (it) {
                 return fetch(it.blobUrl)
                     .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+                    .then(PhotoUtils.straighten)
                     .then(function (hki) { return { item: it, hki: hki }; })
                     .catch(function (err) { console.warn('Booklet: failed to load', it && it.id, err); return { item: it, hki: null }; });
             });

@@ -119,6 +119,18 @@ const ArchiveSync = {
         return await r.json();
     },
 
+    // The archive is public: no photo metadata (location), no email addresses in the
+    // edit history, and a rotated photo that matches its glyph boxes.
+    _forPublic: async (hki) => {
+        const upright = await PhotoUtils.straighten(hki);
+        const mine = HakliAuth.email();
+        const out = { ...upright, changeLog: (upright.changeLog || []).map((e) => ({
+            ...e, user: (mine && e.user === mine && HakliAuth.publicName()) || HakliAuth.asPublicName(e.user) || 'Contributor'
+        })) };
+        if (/^data:/.test(out.image || '')) out.image = await PhotoUtils.cleanPhoto(out.image);
+        return out;
+    },
+
     // ---- Publish ----
     // Every cloud save publishes a new attributed entry to the PUBLIC archive.
     // There is no in-place update: re-publishing creates a new version (the
@@ -126,6 +138,7 @@ const ArchiveSync = {
     saveHki: async (hkiData, options = {}) => {
         if (!ArchiveSync.isSignedIn()) throw new Error('Must be signed in to publish (401)');
         const { title = 'Untitled', provenance = '', status = 'draft', shareAudio = true } = options;
+        hkiData = await ArchiveSync._forPublic(hkiData);
         const body = {
             title: title,
             provenance: provenance || hkiData.inscriptionSource || '',

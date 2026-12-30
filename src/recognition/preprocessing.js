@@ -191,8 +191,8 @@ const Preprocessing = {
         
         // Calculate new bounding dimensions
         const radians = Math.abs(angle) * Math.PI / 180;
-        const sin = Math.sin(radians);
-        const cos = Math.cos(radians);
+        const sin = Math.abs(Math.sin(radians));
+        const cos = Math.abs(Math.cos(radians));
         const newWidth = Math.round(image.cols * cos + image.rows * sin);
         const newHeight = Math.round(image.cols * sin + image.rows * cos);
         

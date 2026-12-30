@@ -39,6 +39,22 @@ gcloud functions deploy setHidden \
   --set-env-vars=DS_KIND=HakliInscription,CLIENT_ID=$CID,CURATOR_EMAILS=marty@heaton.biz
 ```
 
+### Updating functions that are already deployed
+
+Settings (env vars, access) are kept when they aren't given:
+
+```bash
+gcloud config set project tawkin-blue
+cd ~/hakli_glyph_recognizer && git pull && cd functions
+for f in submitInscription listInscriptions submitGlyphSound listGlyphSounds auditLog; do
+  gcloud functions deploy $f --gen2 --runtime=nodejs22 --region=us-central1 \
+    --source=. --entry-point=$f --trigger-http --quiet
+done
+```
+
+`clean-archive.js` removes photo metadata and contact details from entries that are
+already published. It only lists them unless it is run with `--apply`.
+
 ## Composite index (once)
 
 `listInscriptions` filters on two fields and orders by a third, so Datastore

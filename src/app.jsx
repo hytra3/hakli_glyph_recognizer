@@ -4,7 +4,7 @@
 // show up on the site until that has been run and dist/ is committed.
 // ============================================
 
-        const APP_VERSION = 'v261229j';
+        const APP_VERSION = 'v261230a';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
@@ -615,6 +615,7 @@
             const [isRecording, setIsRecording] = useState(false);
             const [audioRecorder, setAudioRecorder] = useState(null);
             const audioChunksRef = useRef([]);
+            const audioTakeRef = useRef(0); // changes with every inscription, so a late recording can't land on the next one
             const audioInputRef = useRef(null);
             const audioPlayerRef = useRef(null);
             
@@ -1239,19 +1240,7 @@
                 setChangeLog([]);
                 setUndoStack([]);
                 setRedoStack([]);
-                // Reset inscription metadata for fresh start
-                setCurrentInscriptionId(null);
-                setInscriptionTitle('');
-                setInscriptionNotes('');
-                setInscriptionSource('');
-                setInscriptionComplete(false);
-                setTranslationEnglish('');
-                setTranslationArabic('');
-                setReadingLabel('');
-                setInterpretations([]);
-                setCurrentFileId(null);
-                setFileOwner(null);
-                setIsReadOnly(false);
+                clearInscriptionDetails();
                 // Reset preprocessing to defaults
                 releaseMats();
                 setPreprocessing({ rotation: 0, gaussianBlur: 0, useAdaptiveThreshold: false, blockSize: 11, constantOffset: 2, morphologyOperation: 'none', invertColors: false, colorIsolation: false, colorStrength: 50 });
@@ -1259,7 +1248,9 @@
                 
                 const reader = new FileReader();
                 reader.onload = async (e) => {
-                    const dataUrl = e.target.result;
+                    let dataUrl = e.target.result;
+                    // Drop the photo's location and camera details. If that fails here, publishing tries again.
+                    try { dataUrl = await PhotoUtils.cleanPhoto(dataUrl); } catch (err) { console.warn('Could not clean the photo:', err); }
                     setOriginalImage(dataUrl);
                     setDisplayImage(dataUrl);
                     pristineImageRef.current = dataUrl;
@@ -1282,7 +1273,7 @@
                     setIsImageLoading(false);
                 };
                 reader.readAsDataURL(file);
-            }, [opencvReady, loadImageToMat]);
+            }, [opencvReady, loadImageToMat, audioRecorder]);
 
             // ========== TRY AN EXAMPLE ==========
             // Loads a bundled sample inscription through the same path as a real upload,
@@ -1573,10 +1564,36 @@
                 console.log('↩️ Undid revert — restored pre-revert state');
             }, [revertSnapshot, opencvReady]);
             
+            // Everything that belongs to one inscription besides its photo and glyphs.
+            // Shared by New and by loading another photo, so nothing carries over.
+            const clearInscriptionDetails = () => {
+                audioTakeRef.current++;
+                if (audioRecorder && audioRecorder.state !== 'inactive') audioRecorder.stop();
+                setAudioRecorder(null);
+                setIsRecording(false);
+                setAudioData(null);
+                setShareAudio(true);
+                setVisibility('draft');
+                setCurrentInscriptionId(null);
+                setInscriptionTitle('');
+                setInscriptionNotes('');
+                setInscriptionSource('');
+                setInscriptionComplete(false);
+                setTranslationEnglish('');
+                setTranslationArabic('');
+                setReadingLabel('');
+                setInterpretations([]);
+                setExcludedDetections(new Set());
+                setCurrentFileId(null);
+                setFileOwner(null);
+                setIsReadOnly(false);
+            };
+
             // ========== START NEW INSCRIPTION ==========
             const startNewInscription = useCallback(async () => {
                 // Check for unsaved work
-                const hasWork = recognitionResults.length > 0 || inscriptionTitle || inscriptionNotes;
+                const hasWork = recognitionResults.length > 0 || inscriptionTitle || inscriptionNotes
+                    || audioData || isRecording || translationEnglish || translationArabic;
 
                 if (hasWork) {
                     const message = hasUnsavedChanges
@@ -1603,17 +1620,12 @@
                 setChangeLog([]);
                 setReadingOrder([]);
                 setSelectedRegions(new Set());
-                setExcludedDetections(new Set());
                 setWordBoundaries(new Set());
                 setColumnBreaks(new Set());
                 setLineBreaks(new Set());
                 setExpandedCards(new Set());
                 setOpenMoreCards(new Set());
-                setInscriptionTitle('');
-                setInscriptionNotes('');
-                setInscriptionSource('');
-                setInscriptionComplete(false);
-                setCurrentInscriptionId(null);
+                clearInscriptionDetails();
                 setRecognitionSourceDims(null);
                 setHasUnsavedChanges(false);
                 
@@ -1621,7 +1633,8 @@
                 releaseMats();
                 
                 console.log('🆕 Started new inscription - all data cleared');
-            }, [recognitionResults.length, inscriptionTitle, inscriptionNotes, hasUnsavedChanges]);
+            }, [recognitionResults.length, inscriptionTitle, inscriptionNotes, hasUnsavedChanges, audioData, isRecording, audioRecorder,
+                translationEnglish, translationArabic]);
             
             // ========== REAL-TIME PREPROCESSING ==========
             // Auto-apply preprocessing when settings change (with debounce)
@@ -2107,6 +2120,7 @@
                 try {
                     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
                     const recorder = new MediaRecorder(stream);
+                    const take = audioTakeRef.current;
                     audioChunksRef.current = [];
                     
                     recorder.ondataavailable = (e) => {
@@ -2119,6 +2133,7 @@
                         const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
                         const reader = new FileReader();
                         reader.onloadend = () => {
+                            if (take !== audioTakeRef.current) return; // another inscription was opened meanwhile
                             setAudioData(reader.result); // Store as data URL
                             console.log('🎤 Audio recorded successfully');
                         };
@@ -2156,7 +2171,9 @@
                     }
                     
                     const reader = new FileReader();
+                    const take = audioTakeRef.current;
                     reader.onloadend = () => {
+                        if (take !== audioTakeRef.current) return;
                         setAudioData(reader.result);
                         console.log('📎 Audio file uploaded successfully');
                     };
@@ -3151,7 +3168,9 @@
                 setInscriptionComplete(!!(data.inscriptionComplete || data.complete));
                 setCurrentInscriptionId(data.inscriptionId || data.currentInscriptionId || null);
                 setVisibility(data.visibility || 'draft');
+                audioTakeRef.current++;
                 setAudioData(data.audioData || null);
+                setShareAudio(true);
                 // Transient editing state — always reset on load
                 setSelectedRegions(new Set());
                 setUndoStack([]);
@@ -3187,6 +3206,7 @@
                 try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {}
                 fetch(blobUrl)
                     .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+                    .then(PhotoUtils.straighten)
                     .then(function (hki) { loadInscriptionData(hki, { id: id, owner: null, title: hki.inscriptionTitle || '' }); if (typeof showToast === 'function') showToast('Loaded from the archive — edit, then Save a copy or publish a new version'); })
                     .catch(function (err) { console.warn('Edit-in-recognizer load failed:', err); });
             }, [loadInscriptionData]);

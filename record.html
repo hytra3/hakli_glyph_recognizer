@@ -193,11 +193,11 @@
     </footer>
 
     <!-- Firebase Authentication (loads the Firebase SDK itself at runtime) -->
-    <script src="src/auth/firebase-auth.js?v=261212c"></script>
+    <script src="src/auth/firebase-auth.js?v=261230a"></script>
     <script>
     (function () {
         'use strict';
-        var REC_VERSION = 'v261212c';
+        var REC_VERSION = 'v261230a';
         var FN = 'https://us-central1-tawkin-blue.cloudfunctions.net';
         var CHART_URL = 'Hakli_glyphs.JSON';
         var _preview = null; // shared playback element for existing takes
@@ -270,7 +270,7 @@
                 signedIn  = !!user;
                 userEmail = user ? (user.email || null) : null;
                 userName  = user ? (user.displayName || user.email || user.phoneNumber || 'Contributor') : null;
-                if (signedIn){ var sp = document.getElementById('speaker'); if (sp && !sp.value) sp.value = userName || ''; }
+                if (signedIn){ var sp = document.getElementById('speaker'); if (sp && !sp.value) sp.value = HakliAuth.publicName(); }
                 renderAuth();
             });
         }
@@ -494,7 +494,7 @@
             saveBtn.onclick = async function(){
                 if (!pendingDataUrl) return;
                 if (!signedIn){ setStatus(card,'سجّل الدخول أولاً · Sign in first','err'); return; }
-                var speaker = (document.getElementById('speaker').value||'').trim();
+                var speaker = HakliAuth.asPublicName(document.getElementById('speaker').value); // never a phone number
                 var voice = document.getElementById('voice').value;
                 var wasEmpty = countFor(g.id) === 0;
                 saveBtn.disabled = true; setStatus(card,'جارِ الحفظ… · Saving…');

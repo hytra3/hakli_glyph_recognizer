@@ -20,6 +20,7 @@ const SOURCES = [
     'src/core/config.js',
     'src/core/i18n.js',
     'src/utils/helpers.js',
+    'src/utils/photo.js',
     'src/storage/hki.js',
     'src/storage/cache.js',
     'src/storage/corrections.js',

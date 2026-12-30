@@ -137,11 +137,11 @@
     </footer>
 
     <!-- Firebase Authentication (loads the Firebase SDK itself at runtime) -->
-    <script src="src/auth/firebase-auth.js?v=261212c"></script>
+    <script src="src/auth/firebase-auth.js?v=261230a"></script>
     <script>
     (function () {
         'use strict';
-        var VERSION = 'v261215a';
+        var VERSION = 'v261230a';
         var FN = 'https://us-central1-tawkin-blue.cloudfunctions.net';
 
         var signedIn = false, userEmail = null, userName = null;
@@ -239,14 +239,14 @@
             var ib = document.getElementById('ins-body'); ib.innerHTML = '';
             (data.inscriptions||[]).forEach(function(it){
                 if (hiddenOnly && !it.hidden) return;
-                var hay = [it.title, it.ownerName, it.ownerEmail, it.ownerProvider, it.status, it.updatedByName].join(' ');
+                var hay = [it.title, it.ownerName, it.ownerEmail, it.ownerPhone, it.ownerProvider, it.status, it.updatedByName].join(' ');
                 if (!matches(hay)) return;
                 var tr = document.createElement('tr');
                 if (it.hidden) tr.className = 'hidden-row';
                 var mod = it.updatedByName ? (esc(it.updatedByName)+'<span class="em">'+dt(it.updatedAt)+'</span>') : '<span class="en-muted">—</span>';
                 tr.innerHTML =
                     '<td>'+esc(it.title)+(it.hidden?' <span class="badge b-hidden">hidden</span>':'')+'</td>'+
-                    '<td>'+who(it.ownerName, it.ownerEmail)+'</td>'+
+                    '<td>'+who(it.ownerName, it.ownerEmail || it.ownerPhone)+'</td>'+
                     '<td><span class="badge b-prov">'+esc(prov(it.ownerProvider))+'</span></td>'+
                     '<td>'+statusBadge(it.status)+'</td>'+
                     '<td>'+(it.hasAudio?'🔊':'—')+'</td>'+
@@ -275,7 +275,7 @@
             var sb = document.getElementById('snd-body'); sb.innerHTML = '';
             (data.sounds||[]).forEach(function(s){
                 if (hiddenOnly && !s.hidden) return;
-                var hay = [s.glyphName, s.glyphId, s.speaker, s.voice, s.contributorName, s.contributorEmail, s.updatedByName].join(' ');
+                var hay = [s.glyphName, s.glyphId, s.speaker, s.voice, s.contributorName, s.contributorEmail, s.contributorPhone, s.updatedByName].join(' ');
                 if (!matches(hay)) return;
                 var tr = document.createElement('tr');
                 if (s.hidden) tr.className = 'hidden-row';
@@ -285,7 +285,7 @@
                     '<td>'+glyph+'</td>'+
                     '<td>'+esc(s.speaker||'—')+'</td>'+
                     '<td>'+esc(s.voice||'—')+'</td>'+
-                    '<td>'+who(s.contributorName, s.contributorEmail)+'</td>'+
+                    '<td>'+who(s.contributorName, s.contributorEmail || s.contributorPhone)+'</td>'+
                     '<td><span class="badge b-prov">'+esc(prov(s.contributorProvider))+'</span></td>'+
                     '<td class="en">'+dt(s.createdAt)+'</td>'+
                     '<td>'+(s.updatedByName ? (esc(s.updatedByName)+'<span class="em">'+dt(s.updatedAt)+'</span>') : '<span class="en-muted">—</span>')+'</td>'+
