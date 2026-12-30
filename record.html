@@ -35,6 +35,7 @@
         .btn-rust { background:var(--rust); color:#fff; }
         .btn-ghost { background:var(--sand-deep); color:var(--ink); }
         .btn:disabled { opacity:.5; cursor:not-allowed; }
+        .btn-rust .en-muted, .btn-patina .en-muted { color:rgba(255,255,255,.9); }
         .panel { background:var(--card); border:1px solid var(--sand-deep); border-radius:var(--radius);
             box-shadow:var(--shadow); padding:16px; margin-bottom:18px; }
         .intro .ar { font-size:1.15rem; }
@@ -193,13 +194,16 @@
     </footer>
 
     <!-- Firebase Authentication (loads the Firebase SDK itself at runtime) -->
-    <script src="src/auth/firebase-auth.js?v=261230c"></script>
+    <script src="src/auth/firebase-auth.js?v=261230d"></script>
     <script>
     (function () {
         'use strict';
-        var REC_VERSION = 'v261230c';
+        var REC_VERSION = 'v261230d';
         var FN = 'https://us-central1-tawkin-blue.cloudfunctions.net';
         var CHART_URL = 'Hakli_glyphs.JSON';
+        var MAX_BYTES = 5000000; // the server's limit (MAX_SOUND_BYTES)
+        var AUDIO_TYPES = { opus:'audio/ogg', ogg:'audio/ogg', oga:'audio/ogg', mp3:'audio/mpeg', m4a:'audio/mp4',
+                            aac:'audio/aac', wav:'audio/wav', amr:'audio/amr', flac:'audio/flac', webm:'audio/webm' };
         var _preview = null; // shared playback element for existing takes
 
         var signedIn = false, userName = null, userEmail = null;
@@ -335,10 +339,11 @@
                     '<div class="gctrls">' +
                         '<button class="btn btn-rust rec-btn" type="button">🎙 <span class="ar">سجّل</span> <span class="en-muted en">Record</span></button>' +
                         '<label class="btn btn-ghost up-label" style="cursor:pointer" role="button" tabindex="0">⬆ <span class="ar">رفع</span> <span class="en-muted en">Upload</span>' +
-                            '<input type="file" accept="audio/*" class="file-in" style="display:none"></label>' +
+                            '<input type="file" accept="audio/*,.opus,.ogg,.m4a,.mp3,.wav,.aac,.amr" class="file-in" style="display:none"></label>' +
                     '</div>' +
                     '<audio class="preview hidden" controls></audio>' +
-                    '<div class="gctrls save-row hidden"><button class="btn btn-patina save-btn" type="button">💾 <span class="ar">حفظ</span> <span class="en-muted en">Save</span></button></div>' +
+                    '<div class="gctrls save-row hidden"><button class="btn btn-patina save-btn" type="button">💾 <span class="ar">حفظ</span> <span class="en-muted en">Save</span></button>' +
+                        '<button class="btn btn-ghost discard-btn" type="button">🗑 <span class="ar">تجاهل</span> <span class="en-muted en">Discard</span></button></div>' +
                     '<div class="gstatus" data-status></div>';
                 wireCard(card, g);
                 gridEl.appendChild(card);
@@ -470,6 +475,20 @@
             var saveBtn = card.querySelector('.save-btn');
             var pendingDataUrl = null;
 
+            // Forget the take that hasn't been saved. Nothing has been sent yet.
+            function clearPending(){
+                pendingDataUrl = null;
+                preview.pause();
+                if (preview.src) URL.revokeObjectURL(preview.src);
+                preview.removeAttribute('src'); preview.load();
+                preview.classList.add('hidden');
+                saveRow.classList.add('hidden');
+            }
+            card.querySelector('.discard-btn').onclick = function(){
+                clearPending();
+                setStatus(card, 'تم التجاهل، لم يُحفظ شيء · Discarded, nothing was saved');
+            };
+
             function showPending(blobUrl, dataUrl){
                 pendingDataUrl = dataUrl;
                 preview.src = blobUrl; preview.classList.remove('hidden');
@@ -486,10 +505,16 @@
 
             fileIn.onchange = function(){
                 var f = fileIn.files && fileIn.files[0]; if (!f) return;
-                var reader = new FileReader();
-                reader.onload = function(){ showPending(URL.createObjectURL(f), reader.result); };
-                reader.readAsDataURL(f);
                 fileIn.value='';
+                // Some phones don't say what kind of file a voice note is, so go by its name
+                var ext = (/\.(\w+)$/.exec(f.name) || [])[1];
+                var type = /^audio\//.test(f.type) ? f.type : AUDIO_TYPES[(ext || '').toLowerCase()];
+                if (!type){ setStatus(card, 'هذا ليس ملفًا صوتيًا · This is not an audio file', 'err'); return; }
+                if (f.size > MAX_BYTES){ setStatus(card, 'الملف كبير جدًا، الحد 5 ميغابايت · File too large, the limit is 5 MB', 'err'); return; }
+                var audio = new Blob([f], { type: type });
+                var reader = new FileReader();
+                reader.onload = function(){ showPending(URL.createObjectURL(audio), reader.result); };
+                reader.readAsDataURL(audio);
             };
 
             saveBtn.onclick = async function(){
@@ -510,7 +535,7 @@
                     var resp = {}; try { resp = JSON.parse(t); } catch(e){}
                     (sounds[String(g.id)] = sounds[String(g.id)] || []).unshift({ id: resp.id, url: resp.url, voice: voice, speaker: speaker });
                     refreshCount(card, g); renderTakes(card, g); updateCoverage(); updateJumpChip(g.id);
-                    preview.classList.add('hidden'); preview.src=''; saveRow.classList.add('hidden'); pendingDataUrl=null;
+                    clearPending();
                     setStatus(card,'✓ تم الحفظ · saved','ok');
                     // Auto-advance to the next unrecorded letter after a first take.
                     if (wasEmpty) advanceToNextUnrecorded(g.id);
@@ -562,6 +587,6 @@
         })();
     })();
     </script>
-    <script src="src/utils/offline.js?v=261230c" data-offline-note="التسجيل يحتاج إلى اتصال.|Recording needs a connection."></script>
+    <script src="src/utils/offline.js?v=261230d" data-offline-note="التسجيل يحتاج إلى اتصال.|Recording needs a connection."></script>
 </body>
 </html>
