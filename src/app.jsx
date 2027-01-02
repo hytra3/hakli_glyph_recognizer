@@ -4,7 +4,7 @@
 // show up on the site until that has been run and dist/ is committed.
 // ============================================
 
-        const APP_VERSION = 'v270102c';
+        const APP_VERSION = 'v270102d';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
