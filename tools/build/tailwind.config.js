@@ -8,6 +8,11 @@ module.exports = {
     safelist: ['green', 'amber', 'blue', 'red', 'gray'].map((c) => `border-${c}-600/20`),
     theme: {
         extend: {
+            // Larger than Tailwind's own 12 and 14px, for elders and phones in sunlight
+            fontSize: {
+                xs: ['0.84375rem', '1.1875rem'],
+                sm: ['0.9375rem', '1.375rem'],
+            },
             colors: {
                 'ancient-purple': '#5d4e6d',
                 'stone': '#8b7d6b',
