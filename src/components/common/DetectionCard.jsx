@@ -195,8 +195,8 @@ const DetectionCard = ({
     const thumbs = (
         <div className="flex gap-1 flex-shrink-0">
             {result.thumbnail && (
-                <div className="relative cursor-pointer group" onClick={(e) => { e.stopPropagation(); openRegionEditor(idx); }} title={t('clickEditRegion')}>
-                    {viewMode === 'reading' && <span className="absolute -top-1.5 -left-1.5 w-4 h-4 rounded-full bg-ancient-purple text-white text-[10px] flex items-center justify-center z-10">{displayIdx + 1}</span>}
+                <div className="relative cursor-pointer group" {...pressable(() => openRegionEditor(idx))} onClick={(e) => { e.stopPropagation(); openRegionEditor(idx); }} title={t('clickEditRegion')} aria-label={t('clickEditRegion')}>
+                    {viewMode === 'reading' && <span className="absolute -top-1.5 -left-1.5 w-4 h-4 rounded-full bg-ancient-purple text-white text-xs flex items-center justify-center z-10">{displayIdx + 1}</span>}
                     <div className={`${isMobile ? 'w-11 h-11' : 'w-9 h-9'} bg-gray-100 rounded overflow-hidden border-2 ${result.thumbnailEdited ? 'border-patina' : 'border-gray-300'} group-hover:border-blue-400`}>
                         <img src={result.thumbnail} alt={tx("Detected")} className="w-full h-full object-contain" />
                     </div>
@@ -204,7 +204,7 @@ const DetectionCard = ({
                 </div>
             )}
             {chartPicture(result.glyph) && (
-                <div className="relative cursor-pointer group" onClick={(e) => { e.stopPropagation(); openChartSelector(idx); }} onTouchEnd={(e) => { e.stopPropagation(); e.preventDefault(); openChartSelector(idx); }} title={t('tapChangeGlyph')}>
+                <div className="relative cursor-pointer group" {...pressable(() => openChartSelector(idx))} aria-label={t('tapChangeGlyph')} onClick={(e) => { e.stopPropagation(); openChartSelector(idx); }} onTouchEnd={(e) => { e.stopPropagation(); e.preventDefault(); openChartSelector(idx); }} title={t('tapChangeGlyph')}>
                     <div className={`${isMobile ? 'w-11 h-11' : 'w-9 h-9'} bg-white rounded overflow-hidden border-2 border-ancient-purple/50 group-hover:border-ochre`}>
                         <img src={chartPicture(result.glyph)} alt={tx("Chart")} className="w-full h-full object-contain" />
                     </div>
@@ -245,6 +245,8 @@ const DetectionCard = ({
     return (
         <div key={`${isMobile ? 'm' : 'd'}-card-${idx}-${result.position.x}-${result.position.y}`}
             id={`det-card-${idx}`}
+            role="group"
+            aria-label={`${displayIdx + 1}: ${featured}`}
             dir={isRTL ? 'rtl' : 'ltr'}
             className={`border-2 ${borderColor} rounded-lg ${flashCardIdx === idx ? 'card-flash' : ''} ${isSelected ? 'bg-yellow-50' : ''} ${isExcluded ? 'opacity-50' : ''} ${dragEnabled ? 'cursor-grab' : ''} ${!isMobile && draggedCardIdx === displayIdx ? 'opacity-50' : ''} ${!isMobile && dragOverCardIdx === displayIdx ? 'border-ochre border-dashed' : ''}`}
             draggable={dragEnabled}
@@ -259,17 +261,17 @@ const DetectionCard = ({
                 <div className="px-2 py-1 flex items-center gap-2 cursor-pointer hover:bg-gray-50" onClick={handleRowClick}>
                     {viewMode === 'reading' && <span className="text-xs text-gray-500 w-4 text-center flex-shrink-0">{displayIdx + 1}</span>}
                     {result.thumbnail && (
-                        <div className="w-7 h-7 bg-gray-100 rounded overflow-hidden border border-gray-200 flex-shrink-0 cursor-pointer" onClick={(e) => { e.stopPropagation(); openRegionEditor(idx); }} title={t('clickEditRegion')}>
+                        <div className="w-7 h-7 bg-gray-100 rounded overflow-hidden border border-gray-200 flex-shrink-0 cursor-pointer" {...pressable(() => openRegionEditor(idx))} onClick={(e) => { e.stopPropagation(); openRegionEditor(idx); }} title={t('clickEditRegion')} aria-label={t('clickEditRegion')}>
                             <img src={result.thumbnail} alt={tx("Detected")} className="w-full h-full object-contain" />
                         </div>
                     )}
-                    <span className="text-sm text-ancient-purple leading-tight" dir={_featuredIsArabic ? 'rtl' : 'ltr'}>{featured}</span>
-                    {complement && complement !== featured && <span className="text-xs text-gray-400">{complement}</span>}
+                    <span className="text-lg text-ancient-purple leading-tight" dir={_featuredIsArabic ? 'rtl' : 'ltr'}>{featured}</span>
+                    {complement && complement !== featured && <span className="text-base leading-tight text-gray-500">{complement}</span>}
                     {breakIcons}
                     {result.note && <span title={t('hasNoteTitle')} className="text-xs text-ochre">📝</span>}
                     <span className="flex-1"></span>
-                    <span className={`text-[11px] font-medium flex items-center gap-1 flex-shrink-0 ${validation.isCorrect ? 'text-patina' : 'text-rust'}`}>
-                        {validation.isCorrect ? ('✓ ' + t('confirmed')) : ('✗ ' + t('flagged'))}
+                    <span className={`text-xs font-medium flex items-center gap-1 flex-shrink-0 ${validation.isCorrect ? 'text-patina' : 'text-rust'}`}>
+                        {validation.isCorrect ? t('confirmed') : t('flagged')}
                     </span>
                     <button onClick={(e) => { e.stopPropagation(); setValidations(prev => { const n = { ...prev }; delete n[idx]; return n; }); }}
                         className={`${isMobile ? 'w-9 h-9' : 'w-7 h-7'} bg-gray-200 text-gray-600 rounded text-xs hover:bg-gray-300 flex items-center justify-center flex-shrink-0`} title={t('clearReview')} aria-label={t('clearReview')}>↩</button>
@@ -281,14 +283,14 @@ const DetectionCard = ({
                         {reorderCtrl}
                         {thumbs}
                         <div className="flex-1 min-w-0 flex items-center flex-wrap gap-x-2 gap-y-0.5">
-                            <span className="text-sm text-ancient-purple leading-tight" dir={_featuredIsArabic ? 'rtl' : 'ltr'}>{featured}</span>
-                            {complement && complement !== featured && <span className="text-xs text-gray-500">{complement}</span>}
-                            <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${confBand.cls}`} title={`${t('matchConfidence')}: ${conf}%`}>{t(confBand.key)}</span>
-                            {isOverlapping && <button type="button" onClick={(e) => { e.stopPropagation(); if (onDismissOverlap) onDismissOverlap(idx); }} className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-rust/15 text-rust hover:bg-rust/25 inline-flex items-center gap-0.5" title={t('overlapTitle') + (" "+tx("— tap to dismiss"))}>{t('overlap')}<span aria-hidden="true">×</span></button>}
+                            <span className="text-lg text-ancient-purple leading-tight" dir={_featuredIsArabic ? 'rtl' : 'ltr'}>{featured}</span>
+                            {complement && complement !== featured && <span className="text-base leading-tight text-gray-500">{complement}</span>}
+                            <span className={`text-xs font-semibold px-1.5 py-0.5 rounded ${confBand.cls}`} title={`${t('matchConfidence')}: ${conf}%`}>{t(confBand.key)}</span>
+                            {isOverlapping && <button type="button" onClick={(e) => { e.stopPropagation(); if (onDismissOverlap) onDismissOverlap(idx); }} className="text-xs font-semibold px-1.5 py-0.5 rounded bg-rust/15 text-rust hover:bg-rust/25 inline-flex items-center gap-0.5" title={t('overlapTitle') + (" "+tx("— tap to dismiss"))}>{t('overlap')}<span aria-hidden="true">×</span></button>}
                             {breakIcons}
                             {result.note && <span title={t('hasNoteTitle')} className="text-xs text-ochre">📝</span>}
                             {hasHistory && <span className="w-2 h-2 rounded-full bg-blue-400" title={t('hasHistoryTitle')}></span>}
-                            {isExcluded && <span className="text-xs text-gray-400">({t('excluded')})</span>}
+                            {isExcluded && <span className="text-xs text-gray-500">({t('excluded')})</span>}
                             {result.isMerged && <span className="text-xs text-blue-500">🔗</span>}
                         </div>
                         <button onClick={(e) => { e.stopPropagation(); validateDetection(idx, true); }}
@@ -314,7 +316,7 @@ const DetectionCard = ({
                             📝 {result.note ? (t('editNote') + ' ✓') : t('addNote')}
                         </button>
                         <div className="border-t border-gray-100 my-1"></div>
-                        <div className="text-[10px] text-gray-400 px-3 pb-0.5">{t('breakAfter')}</div>
+                        <div className="text-xs text-gray-500 px-3 pb-0.5">{t('breakAfter')}</div>
                         {breakMenuItems}
                         <div className="border-t border-gray-100 my-1"></div>
                         {editMenuItems}
@@ -339,7 +341,7 @@ const DetectionCard = ({
                                     <img src={chartPicture(alt.glyph)} alt="" className={`${isMobile ? 'w-8 h-8' : 'w-5 h-5'} object-contain`} />
                                 )}
                                 <span className="text-xs font-medium">{alt.glyph.transliteration || alt.glyph.name}</span>
-                                <span className="text-xs text-gray-400">{Math.round(alt.confidence * 100)}%</span>
+                                <span className="text-xs text-gray-500">{Math.round(alt.confidence * 100)}%</span>
                             </button>
                         ))}
                         {openGlyphSelector && (
@@ -360,10 +362,11 @@ const DetectionCard = ({
                     <div className="flex items-center justify-between pt-1 mb-1">
                         <div className="text-xs text-gray-500">📝 {t('noteOnSymbol')}</div>
                         <button onClick={(e) => { e.stopPropagation(); setNoteCardIdx(null); }}
-                            className="text-xs text-gray-400 hover:text-gray-600">✕</button>
+                            className="text-xs text-gray-500 hover:text-gray-600" aria-label={tx("Close")}>✕</button>
                     </div>
                     <textarea
                         value={result.note || ''}
+                        aria-label={t('noteOnSymbol')}
                         onClick={(e) => e.stopPropagation()}
                         onChange={(e) => setDetectionNote(idx, e.target.value)}
                         placeholder={t('notePlaceholder')}
@@ -378,12 +381,12 @@ const DetectionCard = ({
                     <div className="flex items-center justify-between pt-1 mb-1">
                         <div className="text-xs text-gray-500">📜 {t('editHistory')}</div>
                         <button onClick={(e) => { e.stopPropagation(); setHistoryCardIdx(null); }}
-                            className="text-xs text-gray-400 hover:text-gray-600">✕</button>
+                            className="text-xs text-gray-500 hover:text-gray-600" aria-label={tx("Close")}>✕</button>
                     </div>
                     {(() => {
                         const history = ChangeTracker.getDetectionHistory(changeLog, idx, result.detId);
                         if (history.length === 0) {
-                            return <div className="text-xs text-gray-400 italic">{t('noChanges')}</div>;
+                            return <div className="text-xs text-gray-500 italic">{t('noChanges')}</div>;
                         }
                         return (
                             <div className="space-y-1 max-h-24 overflow-y-auto">
@@ -393,7 +396,7 @@ const DetectionCard = ({
                                     </div>
                                 ))}
                                 {history.length > 5 && (
-                                    <div className="text-xs text-gray-400">+{history.length - 5}{' '}{tx("more")}</div>
+                                    <div className="text-xs text-gray-500">+{history.length - 5}{' '}{tx("more")}</div>
                                 )}
                             </div>
                         );

@@ -43,6 +43,7 @@ const ExportPanel = ({
     readingLabel = '',
     interpretations = [],
     getHkiData = null,
+    showToast = () => {},
     t = (k) => k,
     isRTL = false,
     className = ''
@@ -79,9 +80,15 @@ const ExportPanel = ({
     };
     
     const getSyncStatusClass = () => {
-        if (!archiveSignedIn) return 'text-gray-400';
+        if (!archiveSignedIn) return 'text-gray-500';
         if (!isOnline) return 'text-gray-500';
         return 'text-patina';
+    };
+    
+    // Say what went wrong and what to do next; the technical reason goes to the console
+    const exportFailed = (message, error) => {
+        console.error('Export error:', error);
+        showToast(message, false, 'error');
     };
     
     // What every export is made from (see src/storage/export.js)
@@ -153,6 +160,8 @@ const ExportPanel = ({
             resolve(canvas.toDataURL('image/png'));
         });
     };
+    
+    const IMAGE_FAILED = '❌ The image could not be made. The photo may be too large for this device. Try PDF instead.';
     
     /**
      * Export annotated image: the picture with its boxes, and the reading below it
@@ -239,10 +248,13 @@ const ExportPanel = ({
                 ctx.fillText(line.text, arabic ? canvas.width - padding : padding, y - 6);
             });
             
-            canvas.toBlob(blob => Reports.download(blob, 'image/png', Reports.fileName(data, '', 'png')), 'image/png');
+            canvas.toBlob(blob => {
+                // No blob: the picture is too big for this device to draw
+                if (blob) Reports.download(blob, 'image/png', Reports.fileName(data, '', 'png'));
+                else exportFailed(IMAGE_FAILED, 'canvas.toBlob gave nothing');
+            }, 'image/png');
         } catch (error) {
-            console.error('Image export error:', error);
-            alert('❌ Export failed: ' + error.message);
+            exportFailed(IMAGE_FAILED, error);
         }
     };
     
@@ -267,8 +279,7 @@ const ExportPanel = ({
         try {
             Reports.download(await reportHtml(false), 'text/html;charset=utf-8', Reports.fileName(reportData(), 'report', 'html'));
         } catch (error) {
-            console.error('HTML export error:', error);
-            alert('❌ Export failed: ' + error.message);
+            exportFailed('❌ The HTML report could not be made. Untick “Image” under HTML Report and try again.', error);
         } finally {
             setIsExporting(false);
         }
@@ -281,16 +292,17 @@ const ExportPanel = ({
         if (!hasData) return;
         setIsExporting(true);
         try {
-            if (!Reports.open(await reportHtml(true), true)) alert(Reports.say(
-                'The browser blocked the new tab. Allow pop-ups for this site and try again.',
-                'منع المتصفّح فتح النافذة. اسمح بالنوافذ المنبثقة لهذا الموقع ثم حاول مجددًا.'));
+            if (!Reports.open(await reportHtml(true), true)) {
+                showToast('⚠️ The browser blocked the new tab. Allow pop-ups for this site, then tap PDF again.');
+            }
         } catch (error) {
-            console.error('PDF export error:', error);
-            alert('❌ Export failed: ' + error.message);
+            exportFailed('❌ The PDF could not be made. Untick “Image” under HTML Report and try again.', error);
         } finally {
             setIsExporting(false);
         }
     };
+    
+    const COPY_FAILED = '❌ The copy could not be saved. Check that this device has free space, then try again.';
     
     /**
      * Export HKI file locally (for offline backup)
@@ -302,15 +314,14 @@ const ExportPanel = ({
             // One canonical .hki payload — the exact object publish and autosave use
             // (buildHkiData in index.html), so every .hki file is one consistent format.
             if (typeof getHkiData !== 'function') {
-                if (typeof showToast === 'function') showToast('Export unavailable');
+                exportFailed(COPY_FAILED, 'no getHkiData');
                 return;
             }
             const hkiData = getHkiData();
 
             Reports.download(JSON.stringify(hkiData, null, 2), 'application/json', Reports.fileName(reportData(), '', 'hki'));
         } catch (error) {
-            console.error('HKI export error:', error);
-            alert('❌ Export failed: ' + error.message);
+            exportFailed(COPY_FAILED, error);
         }
     };
     
@@ -359,8 +370,7 @@ const ExportPanel = ({
             
             Reports.download(JSON.stringify(exportData, null, 2), 'application/json', Reports.fileName(reportData(), 'data', 'json'));
         } catch (error) {
-            console.error('JSON export error:', error);
-            alert('❌ Export failed: ' + error.message);
+            exportFailed('❌ The JSON file could not be made. Use “Save copy” instead; it holds the same data.', error);
         }
     };
     
@@ -377,7 +387,7 @@ const ExportPanel = ({
                     {hasData ? (
                         <span className="text-patina">✅ {recognitionResults.length} {t('glyphsReady')}</span>
                     ) : (
-                        <span className="text-gray-400">{t('noRecognitionData')}</span>
+                        <span className="text-gray-500">{t('noRecognitionData')}</span>
                     )}
                 </div>
                 
@@ -413,6 +423,7 @@ const ExportPanel = ({
                                             'bg-gray-200 text-gray-700'
                                         )}
                                         title={currentVisibility.desc}
+                                        aria-label={tx("How settled the reading is")}
                                     >
                                         {visibilityOptions.map(opt => (
                                             <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -485,7 +496,7 @@ const ExportPanel = ({
                                 className="flex flex-col items-center justify-center gap-0.5 px-2 py-2 bg-gray-100 hover:bg-gray-200 disabled:bg-gray-50 disabled:text-gray-400 rounded-lg transition-colors text-xs font-medium text-gray-700 text-center"
                             >
                                 <span className="text-lg leading-none">⬇️</span>
-                                <span>{t('tileSaveCopy')} <bdi dir="ltr" className="text-gray-400">.hki</bdi></span>
+                                <span>{t('tileSaveCopy')} <bdi dir="ltr" className="text-gray-500">.hki</bdi></span>
                             </button>
                         </div>
                     </div>
@@ -509,6 +520,7 @@ const ExportPanel = ({
                 <div className="border border-gray-200 rounded-lg overflow-hidden">
                     <button
                         onClick={() => setShowExportFormats(!showExportFormats)}
+                        aria-expanded={showExportFormats}
                         className="w-full px-3 py-2 bg-gray-50 hover:bg-gray-100 flex items-center justify-between text-sm text-gray-600"
                     >
                         <span>{tx("📤 Share & Export")}</span>

@@ -17,6 +17,8 @@
 var HGR_AR = {
     // ---- Toast / dialogs / generic ----
     'Undo': 'تراجع',
+    'Redo': 'إعادة',
+    'How settled the reading is': 'مدى ثبات القراءة',
     'Dismiss': 'إغلاق',
     'Cancel': 'إلغاء',
     'Clear': 'مسح',
@@ -387,6 +389,12 @@ var HGR_AR = {
 // These are built in code (often with numbers or error text appended), so they
 // are translated when shown, via txMsg(): exact match first, then the patterns.
 var HGR_AR_MSG = {
+    '❌ The image could not be made. The photo may be too large for this device. Try PDF instead.': '❌ تعذّر إنشاء الصورة. قد تكون الصورة الأصلية كبيرة جدًا على هذا الجهاز. جرّب PDF بدلًا منها.',
+    '❌ The HTML report could not be made. Untick “Image” under HTML Report and try again.': '❌ تعذّر إنشاء تقرير HTML. أزل علامة «الصورة» تحت تقرير HTML ثم حاول مجددًا.',
+    '❌ The PDF could not be made. Untick “Image” under HTML Report and try again.': '❌ تعذّر إنشاء ملف PDF. أزل علامة «الصورة» تحت تقرير HTML ثم حاول مجددًا.',
+    '⚠️ The browser blocked the new tab. Allow pop-ups for this site, then tap PDF again.': '⚠️ منع المتصفّح فتح النافذة. اسمح بالنوافذ المنبثقة لهذا الموقع ثم اضغط PDF مجددًا.',
+    '❌ The copy could not be saved. Check that this device has free space, then try again.': '❌ تعذّر حفظ النسخة. تأكد من وجود مساحة فارغة على هذا الجهاز ثم حاول مجددًا.',
+    '❌ The JSON file could not be made. Use “Save copy” instead; it holds the same data.': '❌ تعذّر إنشاء ملف JSON. استخدم «احفظ نسخة» بدلًا منه؛ فهي تحفظ البيانات نفسها.',
     'Processing...': 'جارِ المعالجة…',
     'Isolating glyphs...': 'جارِ عزل الرموز…',
     'Looking for joined glyphs...': 'جارِ البحث عن الرموز المتلاصقة…',
