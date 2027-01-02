@@ -1,8 +1,7 @@
 // ============================================
 // REPORTS AND EXPORTS
 // The one place that decides how an exported inscription looks, what it contains
-// and what the file is called. Used by Storage > Share & Export and by the
-// transcription view's booklet and text buttons.
+// and what the file is called. Used by Storage > Share & Export.
 //
 // `data` is what every function takes:
 //   pairs [{result, idx}] in reading order, wordBoundaries, lineBreaks, columnBreaks (Sets),
@@ -74,30 +73,9 @@ const Reports = {
         return columns.filter((c) => c.length);
     },
 
-    /** Plain text file */
-    text: (data) => {
-        const say = Reports.say;
-        const rule = '='.repeat(60);
-        const readings = Reports.readings(data);
-        const out = [rule, say('HAKLI INSCRIPTION', 'نقش حكلي'), `${say('Title', 'العنوان')}: ${Reports.title(data)}`];
-        if (data.source) out.push(`${say('Source', 'المصدر')}: ${data.source}`);
-        out.push(`${say('Date', 'التاريخ')}: ${Reports.date()}`, rule, '',
-            say('TRANSLITERATION', 'النقل الحرفي') + ':', Reports.transcription(data, 'translit'), '',
-            say('ARABIC SCRIPT', 'بالحرف العربي') + ':', Reports.transcription(data, 'arabic'), '');
-        readings.forEach((r, i) => {
-            const by = r.label || (readings.length > 1 ? say('Anonymous', 'مجهول') : '');
-            out.push(say('TRANSLATION', 'الترجمة') + (readings.length > 1 ? ` ${i + 1}` : '') + (by ? ` (${by})` : '') + ':');
-            [r.ar, r.en, r.note].filter((s) => s.trim()).forEach((s) => out.push(s));
-            out.push('');
-        });
-        if (data.notes) out.push(say('NOTES', 'ملاحظات') + ':', data.notes, '');
-        out.push(rule, `${say('Total glyphs', 'عدد الرموز')}: ${data.pairs.length}`, 'Hakli Glyph Recognizer · hudhud.dev');
-        return out.join('\n');
-    },
-
     /**
      * The HTML report. Options: image (picture to show, or null), imageNote, showDetections,
-     * showTranscription, showTranslation, booklet (small pages and a print button), white.
+     * showTranscription, showTranslation, white.
      */
     html: (data, options) => {
         const say = Reports.say;
@@ -164,12 +142,9 @@ const Reports = {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${esc(Reports.title(data))}</title>
     <style>
-        ${options.booklet ? '@page { size: A5 portrait; margin: 1.5cm; }' : ''}
         * { box-sizing: border-box; }
         body { margin: 0; background: ${options.white ? '#fff' : '#f7f3ed'}; color: #3a332e; line-height: 1.6;
             font-family: ${ar ? arabicFont.replace(', serif', ', "Segoe UI", system-ui, serif') : '"Segoe UI", system-ui, -apple-system, sans-serif'}; ${ar ? 'font-size: 1.15rem;' : ''} }
-        .bar { position: sticky; top: 0; background: #2b2233; padding: 10px; text-align: center; }
-        .bar button { background: #b8956a; color: #fff; border: 0; border-radius: 8px; padding: 9px 18px; font: inherit; cursor: pointer; }
         main { max-width: 820px; margin: 0 auto; padding: 32px 16px; }
         header { text-align: center; margin-bottom: 24px; }
         h1 { font-size: 1.7rem; color: #5d4e6d; margin: 0 0 4px; }
@@ -193,11 +168,10 @@ const Reports = {
         .glyph .n { margin: 0; } .glyph img { display: block; width: 42px; height: 42px; object-fit: contain; margin: 4px auto; }
         .glyph .arabic { font-size: 1.2rem; line-height: 1.2; font-family: ${arabicFont}; }
         footer { text-align: center; margin-top: 24px; }
-        @media print { body { background: #fff; } .bar { display: none; } main { padding: 0; max-width: none; } }
+        @media print { body { background: #fff; } main { padding: 0; max-width: none; } }
     </style>
 </head>
 <body>
-    ${options.booklet ? `<div class="bar"><button type="button" onclick="window.print()">🖨️ ${say('Print / Save as PDF', 'طباعة / حفظ PDF')}</button></div>` : ''}
     <main>
     <header>
         <h1 dir="auto">${esc(Reports.title(data))}</h1>

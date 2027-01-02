@@ -4,7 +4,7 @@
 // show up on the site until that has been run and dist/ is committed.
 // ============================================
 
-        const APP_VERSION = 'v261230q';
+        const APP_VERSION = 'v270102a';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
@@ -34,9 +34,6 @@
             tryExampleTitle:{ en: 'Load a sample Dhofari inscription and run recognition automatically', ar: 'حمّل نقشًا ظفاريًا نموذجيًا وشغّل التعرّف تلقائيًا' },
             uploadAnImage:  { en: '📤 Upload an image', ar: '📤 ارفع صورة' },
             browseViewerArchive: { en: 'Looking for existing inscriptions? Browse the archive →', ar: 'تبحث عن نقوش موجودة؟ تصفّح الأرشيف ←' },
-            browseArchiveLink: { en: '🏛️ Browse the community archive →', ar: '🏛️ تصفّح أرشيف المجتمع ←' },
-            tileOpen:       { en: 'Open', ar: 'افتح' },
-            tileArchive:    { en: 'Archive', ar: 'الأرشيف' },
             tileSaveCopy:   { en: 'Save copy', ar: 'احفظ نسخة' },
             loadingEllipsis:{ en: '⏳ Loading…', ar: '⏳ جارِ التحميل…' },
             noDetections:   { en: 'No detections yet', ar: 'لا رموز بعد' },
@@ -109,7 +106,6 @@
             signInPublishHint:{ en: '☁️ Sign in to publish to the community archive', ar: '☁️ سجّل الدخول للنشر في أرشيف المجتمع' },
             signedInHint:   { en: '✅ Signed in — publishing adds a public entry', ar: '✅ تم تسجيل الدخول — النشر يضيف مُدخلًا عامًا' },
             glyphsReady:    { en: 'glyphs ready', ar: 'رمزًا جاهزًا' },
-            openSavedFile:  { en: '📂 Open a saved file', ar: '📂 افتح ملفًا محفوظًا' },
             saveHkiTitle:   { en: 'Save a .hki file to this device — it contains everything needed to resume work later', ar: 'احفظ ملف ‎.hki على هذا الجهاز — يحتوي على كل ما يلزم لاستئناف العمل لاحقًا' },
             shareAudioNote: { en: '🔊 Include the audio in the public archive. Uncheck to withhold it (e.g. pending the speaker\'s permission) — the inscription still publishes, just without the recording.', ar: '🔊 ضمّن الصوت في الأرشيف العام. أزل التحديد لحجبه (مثلًا بانتظار إذن المتحدث) — يُنشر النقش على كل حال، لكن دون التسجيل.' },
             // Storage / publish panel
@@ -2642,24 +2638,6 @@
                 });
             }, [getReadingOrderedPairs, showArabicLabels, transcriptionScript, wordBoundaries, lineBreaks]);
             
-            // Text file and booklets: same look, contents and file names as Storage > Share & Export
-            const transcriptionReport = () => ({
-                pairs: getReadingOrderedPairs(), wordBoundaries, lineBreaks, columnBreaks,
-                title: inscriptionTitle, source: inscriptionSource, notes: inscriptionNotes, id: currentInscriptionId,
-                translationEnglish, translationArabic, readingLabel, interpretations,
-                vertical: transcriptionFormat.startsWith('vertical'), rtl: transcriptionFormat.includes('rtl')
-            });
-            const exportTranscription = () => {
-                const data = transcriptionReport();
-                Reports.download(Reports.text(data), 'text/plain;charset=utf-8', Reports.fileName(data, 'transcription', 'txt'));
-            };
-            const openBooklet = (print) => {
-                const html = Reports.html(transcriptionReport(), {
-                    image: originalImage, showTranscription: true, showTranslation: true, showDetections: false, booklet: true
-                });
-                if (!Reports.open(html, print)) showToast('❌ The browser blocked the new tab. Allow pop-ups for this site and try again.');
-            };
-
             // Load an inscription into the editor — from a local .hki or the Viewer's
             // "Edit in recognizer" link. (Extracted from the retired Warehouse modal.)
             // ---- One shared .hki -> state loader: every opener calls this ----
@@ -2682,6 +2660,14 @@
                 setAutoLooks([]);
                 setPreprocessing(_pre);
                 setRecognitionSourceDims(data.recognitionSourceDims || null);
+                // Published files leave out the processed picture. The boxes were measured on the
+                // rotated photo, so show it rotated; the photo and its settings stay as saved.
+                if (_pre.rotation && !data.displayImage && !data.images?.preprocessed && autoImageRef.current) {
+                    const opened = loadedPreRef.current;
+                    PhotoUtils.straighten({ image: opened.image, preprocessing: _pre, recognitionSourceDims: data.recognitionSourceDims })
+                        .then(upright => { if (loadedPreRef.current === opened) setDisplayImage(upright.image); })
+                        .catch(e => console.warn('Could not rotate the opened photo:', e));
+                }
                 // Detections — canonical recognitionResults, else legacy detections[]
                 if (Array.isArray(data.recognitionResults)) {
                     setRecognitionResults(data.recognitionResults);
@@ -3699,18 +3685,8 @@
                                 </div>
 
                                 <div className="flex items-center gap-2 flex-wrap justify-end ml-auto">
-                                    {/* Manage Chart Button */}
-                                    <button
-                                        onClick={() => setShowChartManager(true)}
-                                        disabled={chartStatus !== 'loaded'}
-                                        className={`px-3 py-1 rounded-lg text-xs font-medium disabled:opacity-50 ${chartModified ? 'bg-ochre hover:bg-ochre/80' : 'bg-white/20 hover:bg-white/30'}`}
-                                        title={chartVersion ? (isArUI() ? `المخطط v${chartVersion} · ${chartData?.glyphs?.length || 0} رمزًا — انقر للإدارة` : `Chart v${chartVersion} · ${chartData?.glyphs?.length || 0} glyphs — click to manage`) : tx("Manage glyph chart")}
-                                    >
-                                        {chartModified ? '⚠️' : '📊'} {t('chart')}{chartModified ? '*' : ''}
-                                    </button>
-                                    
                                     {/* Status indicators - grouped on right */}
-                                    <div className="flex items-center gap-1 ml-2 pl-2 border-l border-white/20">
+                                    <div className="flex items-center gap-1">
                                         {/* Offline indicator — field reassurance */}
                                         {!isOnline && (
                                             <div
@@ -4909,21 +4885,6 @@
                                                     className="px-2 py-1 bg-stone text-white text-xs rounded hover:bg-[#6d6355]"
                                                     title={tx("Copy transcription to clipboard")}
                                                 >{tx("📋 Copy")}</button>
-                                                <button 
-                                                    onClick={exportTranscription}
-                                                    className="px-2 py-1 bg-patina text-white text-xs rounded hover:bg-[#5d7a6d]"
-                                                    title={tx("Download transcription as text file")}
-                                                >{tx("💾 Export")}</button>
-                                                <button 
-                                                    onClick={() => openBooklet(false)}
-                                                    className="px-2 py-1 bg-ancient-purple text-white text-xs rounded hover:bg-[#4a3d5a]"
-                                                    title={tx("Generate print-friendly HTML booklet (perfect Arabic)")}
-                                                >{tx("📖 HTML Booklet")}</button>
-                                                <button 
-                                                    onClick={() => openBooklet(true)}
-                                                    className="px-2 py-1 bg-ochre text-white text-xs rounded hover:bg-[#a67c52]"
-                                                    title={tx("Open the booklet and save it as a PDF")}
-                                                >{tx("📕 PDF Booklet")}</button>
                                             </div>
                                         )}
                                         <svg 
@@ -5116,13 +5077,11 @@
                                     inscriptionTitle={inscriptionTitle}
                                     inscriptionSource={inscriptionSource}
                                     inscriptionNotes={inscriptionNotes}
-                                    inscriptionComplete={inscriptionComplete}
                                     translationEnglish={translationEnglish}
                                     translationArabic={translationArabic}
                                     onTitleChange={setInscriptionTitle}
                                     onNotesChange={setInscriptionNotes}
                                     onSourceChange={setInscriptionSource}
-                                    onCompleteChange={setInscriptionComplete}
                                     onTranslationEnglishChange={setTranslationEnglish}
                                     onTranslationArabicChange={setTranslationArabic}
                                     readingLabel={readingLabel}
@@ -5158,7 +5117,6 @@
                                     inscriptionTitle={inscriptionTitle}
                                     inscriptionSource={inscriptionSource}
                                     inscriptionNotes={inscriptionNotes}
-                                    inscriptionComplete={inscriptionComplete}
                                     transcriptionFormat={transcriptionFormat}
                                     isCollapsed={!showStorageSection}
                                     onToggleCollapse={() => setShowStorageSection(!showStorageSection)}
@@ -5264,31 +5222,6 @@
                                             }
                                         }
                                     }}
-                                    onLoadHki={(e) => {
-                                        // Load from local file (for offline work)
-                                        const file = e.target.files[0];
-                                        if (!file) return;
-                                        const reader = new FileReader();
-                                        reader.onload = (ev) => {
-                                            try {
-                                                const data = JSON.parse(ev.target.result);
-                                                
-                                                applyHkiToState(data);
-                                                
-                                                const detectionCount = data.recognitionResults?.length || data.detections?.length || 0;
-                                                
-                                                // Auto-switch to reading mode if detections exist
-                                                if (detectionCount > 0) {
-                                                    setViewMode('reading');
-                                                }
-                                                
-                                                showToast(`✅ Loaded from local file!\n\n📊 ${detectionCount} detections`);
-                                            } catch (err) {
-                                                showToast('❌ Failed to load: ' + err.message);
-                                            }
-                                        };
-                                        reader.readAsText(file);
-                                    }}
                                     visibility={visibility}
                                     onVisibilityChange={(newVis) => setVisibility(newVis)}
                                     shareAudio={shareAudio}
@@ -5326,6 +5259,13 @@
                                 <a href="sounds.html" className="text-ancient-purple hover:underline">{tx("Sounds")}</a>
                                 <span className="mx-1.5 text-gray-300">·</span>
                                 <a href="intro/" className="text-ancient-purple hover:underline">{tx("About")}</a>
+                                <span className="mx-1.5 text-gray-300">·</span>
+                                {/* Letter templates: for researchers, so not in the header */}
+                                <button type="button" onClick={() => setShowChartManager(true)}
+                                    disabled={chartStatus !== 'loaded'}
+                                    className={`hover:underline bg-transparent border-0 p-0 cursor-pointer text-sm align-baseline disabled:opacity-50 ${chartModified ? 'text-amber-700 font-semibold' : 'text-ancient-purple'}`}
+                                    title={chartVersion ? (isArUI() ? `المخطط v${chartVersion} · ${chartData?.glyphs?.length || 0} رمزًا — انقر للإدارة` : `Chart v${chartVersion} · ${chartData?.glyphs?.length || 0} glyphs — click to manage`) : tx("Manage glyph chart")}
+                                >{t('chart')}{chartModified ? ' *' : ''}</button>
                             </div>
                             <div>{tx("Based on Ahmad Al-Jallad (2025),")}{' '}<em>{tx("The Decipherment of the Dhofari Script")}</em></div>
                             <div>{tx("beta")}{' '}{APP_VERSION} · © {new Date().getFullYear()} · <a href="azeeb.html" className="hover:text-gray-600">{tx("Azeeb")}</a></div>
@@ -6163,7 +6103,7 @@
                                         {
                                             icon: '🎓',
                                             title: '6. Train the Chart',
-                                            desc: 'Open Manage Chart and enable Training mode. Add good detections as templates to improve future recognition.',
+                                            desc: 'Open Chart at the bottom of the page and enable Training mode. Add good detections as templates to improve future recognition.',
                                             tip: 'Tip: Variants capture different writing styles of the same glyph.'
                                         }
                                     ].map((step, idx) => (
