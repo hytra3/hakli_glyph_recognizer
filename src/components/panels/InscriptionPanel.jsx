@@ -7,7 +7,6 @@ const InscriptionPanel = ({
     inscriptionTitle,
     inscriptionSource,
     inscriptionNotes,
-    inscriptionComplete,
     translationEnglish,
     translationArabic,
     readingLabel = '',
@@ -15,7 +14,6 @@ const InscriptionPanel = ({
     onTitleChange,
     onNotesChange,
     onSourceChange,
-    onCompleteChange,
     onTranslationEnglishChange,
     onTranslationArabicChange,
     onReadingLabelChange = () => {},
@@ -40,7 +38,6 @@ const InscriptionPanel = ({
             title={tx("🌍 Translation & Notes")}
             isCollapsed={isCollapsed}
             onToggle={onToggleCollapse}
-            badge={inscriptionComplete ? '✅' : null}
             className={`bg-[#f0f5f3] border-2 border-patina ${className}`}
             headerClassName="bg-[#e5ede9]"
             actions={onPopOut && (
@@ -57,18 +54,6 @@ const InscriptionPanel = ({
                 <div className="pb-4 border-b border-[#b5d4c8]">
                     <div className="flex items-center gap-2 mb-2">
                         <label className="block text-sm font-semibold text-gray-700">{tx("🏷️ Inscription Title")}</label>
-                        <button
-                            type="button"
-                            onClick={() => onCompleteChange(!inscriptionComplete)}
-                            title={inscriptionComplete ? tx("Mark as in progress") : tx("Mark as complete")}
-                            className={`text-xs px-2 py-0.5 rounded transition-colors cursor-pointer ${
-                                inscriptionComplete 
-                                    ? 'bg-green-100 text-green-700 hover:bg-green-200' 
-                                    : 'bg-yellow-100 text-yellow-700 hover:bg-yellow-200'
-                            }`}
-                        >
-                            {inscriptionComplete ? tx("✅ Complete") : tx("⏳ In Progress")}
-                        </button>
                     </div>
                     <input
                         type="text"

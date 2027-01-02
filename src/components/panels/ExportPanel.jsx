@@ -22,13 +22,11 @@ const ExportPanel = ({
     inscriptionTitle,
     inscriptionSource,
     inscriptionNotes,
-    inscriptionComplete,
     transcriptionFormat = 'horizontal-rtl', // Added for vertical layout support
     isCollapsed,
     onToggleCollapse,
     onSaveHki,
     onSaveAsNew,
-    onLoadHki,
     visibility = 'draft',
     onVisibilityChange,
     shareAudio = true,
@@ -61,7 +59,6 @@ const ExportPanel = ({
         showTranscription: true,
         showTranslation: true
     });
-    const fileInputRef = useRef(null);
     
     const hasData = recognitionResults && recognitionResults.length > 0;
     
@@ -479,31 +476,8 @@ const ExportPanel = ({
                             </label>
                         )}
 
-                        {/* Open / browse / save — compact tiles. Local .hki files and the
-                           community archive, which lives in the Viewer. */}
-                        <div className="grid grid-cols-3 gap-2 pt-2 mt-1 border-t border-gray-200">
-                            <label title={t('openSavedFile') + " (.hki)"}
-                                className="flex flex-col items-center justify-center gap-0.5 px-2 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg cursor-pointer transition-colors text-xs font-medium text-gray-700 text-center">
-                                <span className="text-lg leading-none">📂</span>
-                                <span>{t('tileOpen')} <bdi dir="ltr" className="text-gray-400">.hki</bdi></span>
-                                <input
-                                    ref={fileInputRef}
-                                    type="file"
-                                    accept=".hki,.json"
-                                    className="hidden"
-                                    onChange={(e) => {
-                                        if (onLoadHki && e.target.files && e.target.files[0]) {
-                                            onLoadHki(e);
-                                            e.target.value = '';
-                                        }
-                                    }}
-                                />
-                            </label>
-                            <a href="hakli-viewer.html" title={t('browseArchiveLink')}
-                                className="flex flex-col items-center justify-center gap-0.5 px-2 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors text-xs font-medium text-gray-700 text-center">
-                                <span className="text-lg leading-none">🏛️</span>
-                                <span>{t('tileArchive')}</span>
-                            </a>
+                        {/* Save a local .hki file. Open is with the image; the archive is the Viewer. */}
+                        <div className="grid pt-2 mt-1 border-t border-gray-200">
                             <button
                                 onClick={exportHki}
                                 disabled={!hasData}
