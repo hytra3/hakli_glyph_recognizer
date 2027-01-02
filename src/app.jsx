@@ -4,7 +4,7 @@
 // show up on the site until that has been run and dist/ is committed.
 // ============================================
 
-        const APP_VERSION = 'v270102a';
+        const APP_VERSION = 'v270102b';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
@@ -43,8 +43,8 @@
             recognizing:    { en: '⏳ Recognizing…', ar: '⏳ جارِ التعرّف…' },
             viewDetection:  { en: '🔍 Detection', ar: '🔍 كشف' },
             viewReading:    { en: '📖 Reading', ar: '📖 قراءة' },
-            showAllOpts:    { en: 'Show the More menu on every card', ar: 'إظهار قائمة المزيد على كل بطاقة' },
-            hideAllOpts:    { en: 'Hide the More menu on every card', ar: 'إخفاء قائمة المزيد على كل بطاقة' },
+            showAllOpts:    { en: 'Open the ⋯ options of every letter at once', ar: 'افتح خيارات ⋯ لكل الحروف دفعة واحدة' },
+            hideAllOpts:    { en: 'Close the ⋯ options of every letter', ar: 'أغلق خيارات ⋯ لكل الحروف' },
             optsAll:        { en: '⋯ All', ar: '⋯ الكل' },
             // Detection card
             confHigh:       { en: 'high', ar: 'عالية' },
@@ -4192,9 +4192,9 @@
                                         <div className="flex items-center gap-1 relative">
                                             {/* Keyboard shortcuts help */}
                                             <div className="group">
-                                                <button className="w-5 h-5 rounded-full bg-gray-100 text-gray-500 text-xs hover:bg-gray-200" title={tx("Keyboard shortcuts")}>?</button>
-                                                {/* Anchored to the header's right edge (not the button) so the panel's overflow clip can't cut it off */}
-                                                <div className="absolute right-0 top-full mt-1 bg-gray-900 text-white text-xs rounded-lg p-3 w-56 max-w-[90vw] z-30 opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity shadow-lg">
+                                                <button className="w-5 h-5 rounded-full bg-gray-100 text-gray-500 text-xs hover:bg-gray-200" aria-label={tx("Keyboard shortcuts")}>?</button>
+                                                {/* Anchored to the header's right edge (not the button) (left in Arabic) so the panel's overflow clip can't cut it off */}
+                                                <div className="absolute end-0 top-full mt-1 bg-gray-900 text-white text-xs rounded-lg p-3 w-56 max-w-[90vw] z-30 opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity shadow-lg">
                                                     <div className="font-bold mb-2">{tx("⌨️ Shortcuts & Selection")}</div>
                                                     <div className="space-y-1">
                                                         <div><span className="bg-gray-700 px-1.5 py-0.5 rounded font-mono">1-9</span>{' '}{tx("Select detection")}</div>
@@ -4236,10 +4236,15 @@
                                                     className={`flex-1 px-2 py-1 rounded text-xs ${viewMode === 'detection' ? 'bg-ancient-purple text-white' : 'bg-gray-100'}`}>{t('viewDetection')}</button>
                                                 <button onClick={() => setViewMode('reading')}
                                                     className={`flex-1 px-2 py-1 rounded text-xs ${viewMode === 'reading' ? 'bg-ancient-purple text-white' : 'bg-gray-100'}`}>{t('viewReading')}</button>
+                                                <div className="relative group flex">
                                                 <button onClick={toggleShowAllMore}
                                                     className={`px-2.5 py-1 rounded text-xs font-medium whitespace-nowrap ${allMoreOpen ? 'bg-ancient-purple text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
-                                                    title={allMoreOpen ? t('hideAllOpts') : t('showAllOpts')}
+                                                    aria-label={allMoreOpen ? t('hideAllOpts') : t('showAllOpts')}
                                                     aria-pressed={allMoreOpen}>{t('optsAll')}</button>
+                                                {/* Same look as the "?" hover beside it */}
+                                                <div className="absolute end-0 top-full mt-1 bg-gray-900 text-white text-xs rounded-lg p-3 w-48 z-30 opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity shadow-lg">
+                                                    {allMoreOpen ? t('hideAllOpts') : t('showAllOpts')}</div>
+                                                </div>
                                                 <button onClick={clearAllDetections}
                                                     className="px-2 py-1 bg-red-100 text-red-600 rounded text-xs hover:bg-red-200" title={tx("Clear all detections")}>🗑</button>
                                             </div>
