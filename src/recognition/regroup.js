@@ -29,7 +29,10 @@ const Regroup = {
     SURE_GAP: 0.07,    // a name is clear when the next letter fits this much worse
     SURE_SIZE: 0.6,    // marks smaller than this, in usual glyph sizes, are likely stray
     BAR_LIMIT: 0.65,   // highest confidence for a bare bar
-    FAINT: 0.55,       // marks standing out less than this, next to the clear glyphs, are left out
+    FAINT: 0.6,        // marks standing out less than this, next to the clear glyphs, are left out
+    FAINT_SMALL: 0.7,  // the same for small marks: with so little to go by, they must be clearer
+    SMALL: 0.75,       // what counts as small there, in usual glyph sizes
+    HUGE: 4,           // marks larger than this, in usual glyph sizes, are drawings, not glyphs
     SHADOW: 0.6,       // marks coloured more like a shadow than this (0 paint, 1 shadow) are left out
     TINT_GAP: 0.3,     // paint and shadow must differ this much in colour before that is used
     PLAIN: ['n', 'r'], // a bar and a dot
@@ -169,15 +172,20 @@ const Regroup = {
     },
 
     /**
-     * Leave out marks that are not paint or carving: those much fainter than the clear glyphs, and
-     * dark ones that are only shadow. Anything that can't be judged is kept.
+     * Leave out marks that are not glyphs: those much fainter than the clear glyphs,
+     * dark ones that are only shadow, and drawings. Anything that can't be judged is kept.
      */
     dropStray: (marks, photo, size) => {
         const typical = Regroup.typicalSize(marks);
         const colours = typical && Regroup._colours(marks, photo, size, typical);
         if (!colours) return marks;
         const strength = Regroup._strength(marks, colours, typical), shadow = Regroup._shadow(marks, colours, typical);
-        return marks.filter((_, i) => !(strength && strength[i] < Regroup.FAINT) && !(shadow && shadow[i] > Regroup.SHADOW));
+        return marks.filter(({ ink }, i) => {
+            const size = Regroup._side(ink) / typical;
+            if (shadow && shadow[i] > Regroup.SHADOW) return false;
+            if (!strength) return true;
+            return size < Regroup.HUGE && strength[i] >= (size < Regroup.SMALL ? Regroup.FAINT_SMALL : Regroup.FAINT);
+        });
     },
 
     /** How badly a mark fits its best chart glyph, counting its size too. */

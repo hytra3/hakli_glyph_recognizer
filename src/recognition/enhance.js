@@ -208,7 +208,14 @@ const Enhance = {
         if (Enhance._maskCache && Enhance._maskCache.mat === src) return Enhance._maskCache.rock;
         if (Enhance._maskCache && Enhance._maskCache.rock) Enhance._maskCache.rock.mask.delete();
         Enhance._maskCache = null;
+        const clear = (r) => r && r.distinct >= Enhance.ROCK_DISTINCT && r.solid >= Enhance.ROCK_SOLID;
         let rock = Enhance._outline(src);
+        // People hold the stone in the middle of the photo; an outline elsewhere is the shelf
+        const central = (r) => r.box[0] < 0.5 && r.box[0] + r.box[2] > 0.5 && r.box[1] < 0.5 && r.box[1] + r.box[3] > 0.5;
+        if (!clear(rock) || !central(rock)) {
+            const inner = Enhance._outlineNearer(src);
+            if (inner) { if (rock) rock.mask.delete(); rock = inner; }
+        }
         // A near-perfect rectangle is usually a picture inside a screenshot or a framed
         // page rather than a stone, so look for the stone inside it.
         if (rock && rock.fill > 0.95) {
@@ -217,6 +224,22 @@ const Enhance = {
         }
         Enhance._maskCache = { mat: src, rock };
         return rock;
+    },
+
+    /**
+     * Second try for when a wall or shelf behind the stone got mixed up with it: start from nearer
+     * the middle, then once more around what was found, since the stone may reach further out.
+     * Null unless a distinctly outlined, solid shape turns up.
+     */
+    _outlineNearer: (src) => {
+        const clear = (r) => r && r.distinct >= Enhance.ROCK_DISTINCT && r.solid >= 0.95;
+        const near = Enhance._outline(src, [0.16, 0.16, 0.68, 0.68]);
+        if (!clear(near)) { if (near) near.mask.delete(); return null; }
+        const [x, y, w, h] = near.box, x0 = Math.max(0.03, x - 0.1), y0 = Math.max(0.03, y - 0.1);
+        const whole = Enhance._outline(src, [x0, y0, Math.min(0.97, x + w + 0.1) - x0, Math.min(0.97, y + h + 0.1) - y0]);
+        const better = clear(whole), spare = better ? near : whole;
+        if (spare) spare.mask.delete();
+        return better ? whole : near;
     },
 
     /** The stone inside a rectangular outline, in whole-photo terms; null if there is none. */
@@ -244,8 +267,11 @@ const Enhance = {
         }
     },
 
-    /** One GrabCut pass over an image. Same result as _findRock, plus `fill`: how much of its box it fills. */
-    _outline: (src) => {
+    /**
+     * One GrabCut pass over an image. Same result as _findRock, plus `fill`: how much of its box it fills.
+     * @param {number[]} start - box to look in, as fractions [x, y, w, h]; all outside it is background
+     */
+    _outline: (src, start = [0.03, 0.03, 0.94, 0.94]) => {
         const A = Enhance._arena();
         let rock = null;
         try {
@@ -253,8 +279,9 @@ const Enhance = {
             cv.cvtColor(small, rgb, src.channels() === 1 ? cv.COLOR_GRAY2RGB : cv.COLOR_RGBA2RGB);
             const w = rgb.cols, h = rgb.rows, mask = A.mat(), bg = A.mat(), fg = A.mat();
             if (cv.setRNGSeed) cv.setRNGSeed(1); // same photo, same outline
-            const mx = Math.max(2, Math.round(w * 0.03)), my = Math.max(2, Math.round(h * 0.03));
-            cv.grabCut(rgb, mask, new cv.Rect(mx, my, w - 2 * mx, h - 2 * my), bg, fg, 4, cv.GC_INIT_WITH_RECT);
+            const mx = Math.max(2, Math.round(w * start[0])), my = Math.max(2, Math.round(h * start[1]));
+            const inside = new cv.Rect(mx, my, Math.min(w - 2 - mx, Math.round(w * start[2])), Math.min(h - 2 - my, Math.round(h * start[3])));
+            cv.grabCut(rgb, mask, inside, bg, fg, 4, cv.GC_INIT_WITH_RECT);
             for (let i = 0; i < mask.data.length; i++) mask.data[i] = (mask.data[i] & 1) ? 255 : 0;
             const kernel = A.keep(cv.getStructuringElement(cv.MORPH_ELLIPSE, new cv.Size(9, 9)));
             cv.morphologyEx(mask, mask, cv.MORPH_CLOSE, kernel);
@@ -380,7 +407,7 @@ const Enhance = {
                         cv.bitwise_not(view, view);
                         const canvas = document.createElement('canvas');
                         cv.imshow(canvas, view);
-                        top[name] = { look: name, stroke: size, score, thumbnail: canvas.toDataURL('image/png') };
+                        top[name] = { look: name, stroke: size, score, evidence, thumbnail: canvas.toDataURL('image/png') };
                     }
                 } finally {
                     A.free();
@@ -390,9 +417,13 @@ const Enhance = {
             }
             best.push(...Object.values(top));
         }
-        best.sort((a, b) => b.score - a.score);
         // Leave out versions with next to nothing in them
-        return { looks: best.filter(l => l.score >= best[0].score * 0.05), rockOnly: !!rock };
+        const top = Math.max(0, ...best.map(l => l.score)), looks = best.filter(l => l.score >= top * 0.05);
+        // A few tidy marks can score as well as a whole inscription, so the look that
+        // shows more of them goes first
+        const rank = (l) => l.score * Math.cbrt(l.evidence);
+        looks.sort((a, b) => rank(b) - rank(a));
+        return { looks, rockOnly: !!rock };
     },
 
     /**
