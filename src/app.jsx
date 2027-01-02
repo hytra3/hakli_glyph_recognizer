@@ -4,7 +4,7 @@
 // show up on the site until that has been run and dist/ is committed.
 // ============================================
 
-        const APP_VERSION = 'v270102b';
+        const APP_VERSION = 'v270102c';
         console.log('🚀 Hakli Glyph Recognizer ' + APP_VERSION + ' (Transcription Syncs with Reading Order!)');
 
         // ===== Bilingual UI (EN / عربي) — per-surface, incremental =====
@@ -403,10 +403,11 @@
                 if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
                 const resolvedType = type || detectToastType(msg);
                 setToast({ msg, canUndo, type: resolvedType });
-                const duration = canUndo ? 8000
+                // Longer messages stay longer, so slow readers can finish them
+                const duration = Math.max(String(msg || '').length * 80, canUndo ? 8000
                     : resolvedType === 'error' ? 6000
                     : resolvedType === 'warning' ? 5000
-                    : 3000;
+                    : 3000);
                 toastTimerRef.current = setTimeout(() => setToast(null), duration);
             }, []);
 
@@ -1766,7 +1767,7 @@
                                         {preprocessing.colorIsolation && (
                                             <div>
                                                 {preSlider('colorStrength', tx("Strength"), 0, 100, preprocessing.colorStrength)}
-                                                <p className="text-xs text-gray-400 mt-0.5">{tx("Separates red glyphs from rock. Then add Morphology → Open to clean speckle (leave Adaptive off).")}</p>
+                                                <p className="text-xs text-gray-500 mt-0.5">{tx("Separates red glyphs from rock. Then add Morphology → Open to clean speckle (leave Adaptive off).")}</p>
                                             </div>
                                         )}
                                         {toolSwitch(tx("📊 Adaptive Threshold"), preprocessing.useAdaptiveThreshold, () => setPreprocessing(p => ({ ...p, useAdaptiveThreshold: !p.useAdaptiveThreshold })))}
@@ -1777,7 +1778,7 @@
                                         </>)}
                                         <div>
                                             <span className="text-gray-600 block mb-1">{tx("🔲 Morphology")}</span>
-                                            <select name="morphologyOperation" value={preprocessing.morphologyOperation}
+                                            <select name="morphologyOperation" aria-label={tx("🔲 Morphology")} value={preprocessing.morphologyOperation}
                                                 onChange={(e) => setPreprocessing(p => ({ ...p, morphologyOperation: e.target.value }))}
                                                 className="w-full px-2 py-1.5 border border-gray-300 rounded text-sm">
                                                 <option value="none">{tx("None")}</option>
@@ -3613,13 +3614,14 @@
                         />
                     )}
                     {/* Toast — self-dismissing status messages (success / error / warning / info), optional Undo */}
+                    {/* Always on the page: screen readers only announce changes inside a region they already know */}
+                    <div className="sr-only" role="status" aria-live="polite">{toast ? txMsg(toast.msg) : ''}</div>
                     {toast && (
-                        <div className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] flex items-center gap-3 text-white text-sm rounded-lg shadow-lg px-4 py-2.5 max-w-[92vw] ${
+                        <div className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] w-max flex items-center gap-3 text-white text-sm rounded-lg shadow-lg px-4 py-2.5 max-w-[92vw] ${
                             toast.type === 'success' ? 'bg-patina'
                             : toast.type === 'error' ? 'bg-rust'
                             : toast.type === 'warning' ? 'bg-ochre'
-                            : 'bg-gray-900'}`}
-                            role="status" aria-live="polite">
+                            : 'bg-gray-900'}`}>
                             <span className="whitespace-pre-line break-words">{txMsg(toast.msg)}</span>
                             {toast.canUndo && (
                                 <button onClick={() => { undo(); setToast(null); }}
@@ -3743,7 +3745,7 @@
                                                         }
                                                     }}
                                                     className="text-white/60 hover:text-white text-xs"
-                                                    title={tx("Sign out")}
+                                                    title={tx("Sign out")} aria-label={tx("Sign out")}
                                                 >✕</button>
                                             </div>
                                         ) : (
@@ -3793,7 +3795,7 @@
                                 <button 
                                     onClick={() => setIsLeftPanelHidden(false)}
                                     className="fixed left-2 top-24 z-30 bg-ancient-purple text-white p-2 rounded-r-lg shadow-lg hover:bg-[#4a3d5a]"
-                                    title={tx("Show preprocessing panel")}
+                                    title={tx("Show preprocessing panel")} aria-label={tx("Show preprocessing panel")}
                                 >
                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
@@ -3877,7 +3879,7 @@
                                             className="mt-2 w-full flex items-center gap-2 p-1.5 rounded-lg border border-gray-200 hover:border-ancient-purple bg-white transition-colors"
                                             title={tx("View the original color source image")}>
                                             <img src={originalImage} alt={tx("Source")} className="w-10 h-10 object-cover rounded border border-gray-200 flex-shrink-0" />
-                                            <span className="text-xs text-gray-500 text-left leading-tight">{tx("source image")}<br/><span className="text-gray-400">{tx("click to view color original")}</span></span>
+                                            <span className="text-xs text-gray-500 text-left leading-tight">{tx("source image")}<br/><span className="text-gray-500">{tx("click to view color original")}</span></span>
                                         </button>
                                     )}
                                 </div>
@@ -3918,7 +3920,7 @@
                                                             onClick={undo}
                                                             disabled={undoStack.length === 0}
                                                             className="w-7 h-7 flex items-center justify-center rounded bg-gray-100 hover:bg-gray-200 disabled:opacity-30 disabled:cursor-not-allowed text-sm"
-                                                            title={`Undo (Ctrl+Z)${undoStack.length > 0 ? ` - ${undoStack.length} action${undoStack.length > 1 ? 's' : ''}` : ''}`}
+                                                            title={`${tx("Undo")} (Ctrl+Z)${undoStack.length > 0 ? ` · ${undoStack.length}` : ''}`} aria-label={tx("Undo")} aria-label={`Undo (Ctrl+Z)${undoStack.length > 0 ? ` - ${undoStack.length} action${undoStack.length > 1 ? 's' : ''}` : ''}`}
                                                         >
                                                             ↩️
                                                         </button>
@@ -3926,7 +3928,7 @@
                                                             onClick={redo}
                                                             disabled={redoStack.length === 0}
                                                             className="w-7 h-7 flex items-center justify-center rounded bg-gray-100 hover:bg-gray-200 disabled:opacity-30 disabled:cursor-not-allowed text-sm"
-                                                            title={`Redo (Ctrl+Y)${redoStack.length > 0 ? ` - ${redoStack.length} action${redoStack.length > 1 ? 's' : ''}` : ''}`}
+                                                            title={`${tx("Redo")} (Ctrl+Y)${redoStack.length > 0 ? ` · ${redoStack.length}` : ''}`} aria-label={tx("Redo")} aria-label={`Redo (Ctrl+Y)${redoStack.length > 0 ? ` - ${redoStack.length} action${redoStack.length > 1 ? 's' : ''}` : ''}`}
                                                         >
                                                             ↪️
                                                         </button>
@@ -3940,13 +3942,13 @@
                                                 {/* Zoom controls - top right */}
                                                 <div className="flex items-center gap-1 bg-white/90 rounded-lg shadow px-2 py-1">
                                                     <button onClick={() => setCanvasZoom(z => Math.max(0.5, z - 0.25))} 
-                                                        className="w-6 h-6 rounded bg-gray-100 hover:bg-gray-200 text-sm font-bold" title={tx("Zoom out")}>−</button>
+                                                        className="w-6 h-6 rounded bg-gray-100 hover:bg-gray-200 text-sm font-bold" title={tx("Zoom out")} aria-label={tx("Zoom out")}>−</button>
                                                     <span className="text-xs w-12 text-center font-medium" style={{ fontVariantNumeric: 'tabular-nums' }}>{Math.round(canvasZoom * 100)}%</span>
                                                     <button onClick={() => setCanvasZoom(z => Math.min(3, z + 0.25))} 
-                                                        className="w-6 h-6 rounded bg-gray-100 hover:bg-gray-200 text-sm font-bold" title={tx("Zoom in")}>+</button>
+                                                        className="w-6 h-6 rounded bg-gray-100 hover:bg-gray-200 text-sm font-bold" title={tx("Zoom in")} aria-label={tx("Zoom in")}>+</button>
                                                     {/* Reset always occupies its slot (invisible at 100%) so + / − never shift */}
                                                     <button onClick={() => setCanvasZoom(1)} tabIndex={canvasZoom === 1 ? -1 : 0}
-                                                        className={`w-6 h-6 rounded text-xs ${canvasZoom !== 1 ? 'bg-gray-200 hover:bg-gray-300' : 'invisible'}`} title={tx("Reset zoom")}>⟲</button>
+                                                        className={`w-6 h-6 rounded text-xs ${canvasZoom !== 1 ? 'bg-gray-200 hover:bg-gray-300' : 'invisible'}`} title={tx("Reset zoom")} aria-label={tx("Reset zoom")}>⟲</button>
                                                 </div>
                                             </div>
                                             
@@ -4138,7 +4140,7 @@
                                 <button 
                                     onClick={() => setIsRightPanelHidden(false)}
                                     className="fixed right-2 top-24 z-30 bg-ancient-purple text-white p-2 rounded-l-lg shadow-lg hover:bg-[#4a3d5a]"
-                                    title={tx("Show detection panel")}
+                                    title={tx("Show detection panel")} aria-label={tx("Show detection panel")}
                                 >
                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -4169,7 +4171,7 @@
                                         <button 
                                             onClick={() => setIsToolsCollapsed(!isToolsCollapsed)}
                                             className="px-2 py-2.5 bg-gray-100 rounded-lg hover:bg-gray-200 text-gray-500 text-xs"
-                                            title={isToolsCollapsed ? tx("Show tools") : tx("Hide tools")}
+                                            title={isToolsCollapsed ? tx("Show tools") : tx("Hide tools")} aria-label={isToolsCollapsed ? tx("Show tools") : tx("Hide tools")}
                                         >
                                             {isToolsCollapsed ? '▼' : '▲'}
                                         </button>
@@ -4194,7 +4196,7 @@
                                             <div className="group">
                                                 <button className="w-5 h-5 rounded-full bg-gray-100 text-gray-500 text-xs hover:bg-gray-200" aria-label={tx("Keyboard shortcuts")}>?</button>
                                                 {/* Anchored to the header's right edge (not the button) (left in Arabic) so the panel's overflow clip can't cut it off */}
-                                                <div className="absolute end-0 top-full mt-1 bg-gray-900 text-white text-xs rounded-lg p-3 w-56 max-w-[90vw] z-30 opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity shadow-lg">
+                                                <div className="absolute end-0 top-full mt-1 bg-gray-900 text-white text-xs rounded-lg p-3 w-56 max-w-[90vw] z-30 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 pointer-events-none transition-opacity shadow-lg">
                                                     <div className="font-bold mb-2">{tx("⌨️ Shortcuts & Selection")}</div>
                                                     <div className="space-y-1">
                                                         <div><span className="bg-gray-700 px-1.5 py-0.5 rounded font-mono">1-9</span>{' '}{tx("Select detection")}</div>
@@ -4212,10 +4214,10 @@
                                             </div>
                                             {recognitionResults.length > 0 && (
                                                 <div className="inline-flex rounded overflow-hidden border border-gray-300 text-xs">
-                                                    <button onClick={() => setShowArabicLabels(false)}
+                                                    <button onClick={() => setShowArabicLabels(false)} aria-pressed={!showArabicLabels}
                                                         className={`px-2 py-1 ${!showArabicLabels ? 'bg-ancient-purple text-white' : 'bg-gray-100 text-gray-600'}`}
                                                         title={tx("Show Latin transliteration")}>{tx("ABC")}</button>
-                                                    <button onClick={() => setShowArabicLabels(true)}
+                                                    <button onClick={() => setShowArabicLabels(true)} aria-pressed={showArabicLabels}
                                                         className={`px-2 py-1 border-l border-gray-300 ${showArabicLabels ? 'bg-ancient-purple text-white' : 'bg-gray-100 text-gray-600'}`}
                                                         title={tx("Show Arabic script")}>عربي</button>
                                                 </div>
@@ -4224,7 +4226,7 @@
                                     </div>
                                     
                                     {recognitionResults.length === 0 ? (
-                                        <div className="flex-1 flex flex-col items-center justify-center text-gray-400 text-sm" dir={isRTL ? 'rtl' : 'ltr'}>
+                                        <div className="flex-1 flex flex-col items-center justify-center text-gray-500 text-sm" dir={isRTL ? 'rtl' : 'ltr'}>
                                             <span className="text-3xl mb-2">🔍</span>
                                             <p>{t('runRecognition')}</p>
                                         </div>
@@ -4232,9 +4234,9 @@
                                         <>
                                             {/* View toggle + compact bulk "⋯ All" (opens every card's More menu) + clear */}
                                             <div className="flex gap-1 mb-2 items-stretch">
-                                                <button onClick={() => setViewMode('detection')}
+                                                <button onClick={() => setViewMode('detection')} aria-pressed={viewMode === 'detection'}
                                                     className={`flex-1 px-2 py-1 rounded text-xs ${viewMode === 'detection' ? 'bg-ancient-purple text-white' : 'bg-gray-100'}`}>{t('viewDetection')}</button>
-                                                <button onClick={() => setViewMode('reading')}
+                                                <button onClick={() => setViewMode('reading')} aria-pressed={viewMode === 'reading'}
                                                     className={`flex-1 px-2 py-1 rounded text-xs ${viewMode === 'reading' ? 'bg-ancient-purple text-white' : 'bg-gray-100'}`}>{t('viewReading')}</button>
                                                 <div className="relative group flex">
                                                 <button onClick={toggleShowAllMore}
@@ -4242,11 +4244,11 @@
                                                     aria-label={allMoreOpen ? t('hideAllOpts') : t('showAllOpts')}
                                                     aria-pressed={allMoreOpen}>{t('optsAll')}</button>
                                                 {/* Same look as the "?" hover beside it */}
-                                                <div className="absolute end-0 top-full mt-1 bg-gray-900 text-white text-xs rounded-lg p-3 w-48 z-30 opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity shadow-lg">
+                                                <div className="absolute end-0 top-full mt-1 bg-gray-900 text-white text-xs rounded-lg p-3 w-48 z-30 opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity shadow-lg" aria-hidden="true">
                                                     {allMoreOpen ? t('hideAllOpts') : t('showAllOpts')}</div>
                                                 </div>
                                                 <button onClick={clearAllDetections}
-                                                    className="px-2 py-1 bg-red-100 text-red-600 rounded text-xs hover:bg-red-200" title={tx("Clear all detections")}>🗑</button>
+                                                    className="px-2 py-1 bg-red-100 text-red-600 rounded text-xs hover:bg-red-200" title={tx("Clear all detections")} aria-label={tx("Clear all detections")}>🗑</button>
                                             </div>
 
                                             {/* Reading mode sorting controls - compact collapsible */}
@@ -4255,8 +4257,8 @@
                                                     <select name="readingDirection" 
                                                         value={readingDirection}
                                                         onChange={(e) => setReadingDirection(e.target.value)}
-                                                        className="px-1 py-1 rounded border border-gray-300 bg-white text-xs max-w-[90px]"
-                                                        title={tx("Reading direction")}
+                                                        className="px-1 py-1 rounded border border-gray-300 bg-white text-xs max-w-[9rem]"
+                                                        title={tx("Reading direction")} aria-label={tx("Reading direction")}
                                                     >
                                                         <option value="rtl">{tx("← RTL")}</option>
                                                         <option value="ltr">{tx("→ LTR")}</option>
@@ -4282,7 +4284,7 @@
                                                             setReadingOrder([...readingOrder].reverse());
                                                         }}
                                                         className="px-2 py-1 bg-gray-200 text-gray-700 rounded text-xs hover:bg-gray-300"
-                                                        title={tx("Reverse the current order")}
+                                                        title={tx("Reverse the current order")} aria-label={tx("Reverse the current order")}
                                                     >
                                                         ⇅
                                                     </button>
@@ -4698,10 +4700,10 @@
                                 <>
                                     <div className="flex gap-2">
                                         <div className="flex-1 flex rounded overflow-hidden border border-gray-300 text-sm font-medium">
-                                            <button onClick={() => setShowArabicLabels(false)}
+                                            <button onClick={() => setShowArabicLabels(false)} aria-pressed={!showArabicLabels}
                                                 className={`flex-1 px-3 py-2 ${!showArabicLabels ? 'bg-ancient-purple text-white' : 'bg-gray-100 text-gray-600'}`}
                                                 title={tx("Show Latin transliteration")}>{tx("ABC")}</button>
-                                            <button onClick={() => setShowArabicLabels(true)}
+                                            <button onClick={() => setShowArabicLabels(true)} aria-pressed={showArabicLabels}
                                                 className={`flex-1 px-3 py-2 border-l border-gray-300 ${showArabicLabels ? 'bg-ancient-purple text-white' : 'bg-gray-100 text-gray-600'}`}
                                                 title={tx("Show Arabic script")}>عربي</button>
                                         </div>
@@ -4719,9 +4721,9 @@
                             {recognitionResults.length > 0 && (
                                 <div className="flex gap-1 items-stretch">
                                     <div className="flex-1 flex gap-1 bg-gray-100 p-1 rounded">
-                                        <button onClick={() => setViewMode('detection')}
+                                        <button onClick={() => setViewMode('detection')} aria-pressed={viewMode === 'detection'}
                                             className={`flex-1 px-2 py-1 rounded text-xs ${viewMode === 'detection' ? 'bg-ancient-purple text-white' : ''}`}>{t('viewDetection')}</button>
-                                        <button onClick={() => setViewMode('reading')}
+                                        <button onClick={() => setViewMode('reading')} aria-pressed={viewMode === 'reading'}
                                             className={`flex-1 px-2 py-1 rounded text-xs ${viewMode === 'reading' ? 'bg-ancient-purple text-white' : ''}`}>{t('viewReading')}</button>
                                     </div>
                                     <button onClick={toggleShowAllMore}
@@ -4736,7 +4738,7 @@
                             {/* Reading mode sort controls - mobile */}
                             {viewMode === 'reading' && recognitionResults.length > 0 && (
                                 <div className="flex gap-1 flex-wrap">
-                                    <select name="readingDirection" 
+                                    <select name="readingDirection" aria-label={tx("Reading direction")} 
                                         value={readingDirection}
                                         onChange={(e) => setReadingDirection(e.target.value)}
                                         className="text-xs px-2 py-1 rounded border border-gray-300 bg-white flex-1"
@@ -4763,7 +4765,7 @@
                                             setReadingOrder([...readingOrder].reverse());
                                         }}
                                         className="px-2 py-1 bg-gray-200 text-gray-700 rounded text-xs"
-                                    >
+                                     title={tx("Reverse the current order")} aria-label={tx("Reverse the current order")}>
                                         ⇅
                                     </button>
                                 </div>
@@ -4771,7 +4773,7 @@
                             
                             {/* Detection cards - enhanced for mobile */}
                             {recognitionResults.length === 0 ? (
-                                <div className="text-center text-gray-400 py-8" dir={isRTL ? 'rtl' : 'ltr'}>
+                                <div className="text-center text-gray-500 py-8" dir={isRTL ? 'rtl' : 'ltr'}>
                                     <span className="text-3xl">🔍</span>
                                     <p className="text-sm mt-2">{t('runRecognition')}</p>
                                 </div>
@@ -4872,7 +4874,7 @@
                                     className="w-full px-4 py-3 bg-gradient-to-r from-blue-50 to-indigo-50 hover:from-blue-100 hover:to-indigo-100 flex items-center justify-between transition-colors cursor-pointer"
                                     onClick={() => setShowTranscription(!showTranscription)}
                                 >
-                                    <div className="flex items-center gap-2">
+                                    <div className="flex items-center gap-2" {...pressable(() => setShowTranscription(!showTranscription))} aria-expanded={showTranscription}>
                                         <span className="font-semibold text-gray-700">{tx("📜 Transcription")}</span>
                                     </div>
                                     <div className="flex items-center gap-2">
@@ -4946,7 +4948,7 @@
                                                 ? 'bg-stone text-white' 
                                                 : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
                                         }`}
-                                        title={tx("Horizontal Left-to-Right")}
+                                        title={tx("Horizontal Left-to-Right")} aria-label={tx("Horizontal Left-to-Right")}
                                     >
                                         →
                                     </button>
@@ -4957,7 +4959,7 @@
                                                 ? 'bg-stone text-white' 
                                                 : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
                                         }`}
-                                        title={tx("Horizontal Right-to-Left")}
+                                        title={tx("Horizontal Right-to-Left")} aria-label={tx("Horizontal Right-to-Left")}
                                     >
                                         ←
                                     </button>
@@ -4968,7 +4970,7 @@
                                                 ? 'bg-stone text-white' 
                                                 : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
                                         }`}
-                                        title={tx("Vertical columns, Right-to-Left")}
+                                        title={tx("Vertical columns, Right-to-Left")} aria-label={tx("Vertical columns, Right-to-Left")}
                                     >
                                         ↓ L←R
                                     </button>
@@ -4979,7 +4981,7 @@
                                                 ? 'bg-stone text-white' 
                                                 : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
                                         }`}
-                                        title={tx("Vertical columns, Left-to-Right")}
+                                        title={tx("Vertical columns, Left-to-Right")} aria-label={tx("Vertical columns, Left-to-Right")}
                                     >
                                         ↓ L→R
                                     </button>
@@ -5118,6 +5120,7 @@
                                     readingLabel={readingLabel}
                                     interpretations={interpretations}
                                     getHkiData={buildHkiData}
+                                    showToast={showToast}
                                     currentInscriptionId={currentInscriptionId}
                                     inscriptionTitle={inscriptionTitle}
                                     inscriptionSource={inscriptionSource}
@@ -5253,7 +5256,7 @@
                         </div>
 
                         {/* Muted footer — version / provenance, scroll-to-see */}
-                        <footer className="mt-8 pt-4 pb-6 border-t border-gray-200 text-center text-xs text-gray-400 leading-relaxed">
+                        <footer className="mt-8 pt-4 pb-6 border-t border-gray-200 text-center text-xs text-gray-500 leading-relaxed">
                             {/* Reference / look-up links (Viewer + Recognizer live in the header nav) */}
                             <div className="mb-2 text-sm text-gray-500">
                                 <button type="button" onClick={() => setShowQuickStart(true)}
@@ -5280,12 +5283,12 @@
                     {/* ===== SOURCE IMAGE LIGHTBOX ===== */}
                     {showSourceLightbox && originalImage && (
                         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-[80] p-4"
-                            onClick={() => setShowSourceLightbox(false)}>
+                            onClick={() => setShowSourceLightbox(false)} role="dialog" aria-modal="true" aria-label={tx("Source inscription")}>
                             <div className="relative max-w-4xl max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
                                 <img src={originalImage} alt={tx("Source inscription")} className="max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl" />
                                 <button onClick={() => setShowSourceLightbox(false)}
                                     className="absolute -top-3 -right-3 w-9 h-9 bg-white text-gray-700 rounded-full shadow-lg flex items-center justify-center hover:bg-gray-100 text-lg"
-                                    title={tx("Close")}>✕</button>
+                                    title={tx("Close")} aria-label={tx("Close")}>✕</button>
                                 <div className="absolute bottom-0 left-0 right-0 bg-black/60 text-white text-xs px-3 py-2 rounded-b-lg text-center">{tx("original source image")}{inscriptionSource ? ` · ${inscriptionSource}` : ''}
                                 </div>
                             </div>
@@ -5294,7 +5297,7 @@
                     
                     {/* ===== GLYPH SELECTOR MODAL (for manual box or changing glyph) ===== */}
                     {showGlyphSelector && chartData && (
-                        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-label={tx("📋 Select Glyph")}>
                             <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[80vh] flex flex-col">
                                 <div className="flex items-center justify-between p-4 border-b">
                                     <div>
@@ -5306,14 +5309,14 @@
                                         </p>
                                     </div>
                                     <button onClick={() => { setShowGlyphSelector(null); setManualBoxMode(false); setGlyphSelectorSearch(''); }} 
-                                        className="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+                                        className="text-gray-500 hover:text-gray-700 text-2xl" aria-label={tx("Close")}>&times;</button>
                                 </div>
                                 
                                 {/* Search */}
                                 <div className="p-4 border-b">
                                     <input
                                         type="text"
-                                        name="glyphSearch" value={glyphSelectorSearch}
+                                        name="glyphSearch" aria-label={tx("Search glyphs by name or transliteration...")} value={glyphSelectorSearch}
                                         placeholder={tx("Search glyphs by name or transliteration...")}
                                         className="w-full px-3 py-2 border rounded-lg"
                                         onChange={(e) => setGlyphSelectorSearch(e.target.value.toLowerCase())}
@@ -5350,7 +5353,7 @@
                                                         <img src={glyphThumbnails[glyph.id]} alt={glyph.name} 
                                                             className="w-10 h-10 object-contain" />
                                                     ) : (
-                                                        <div className="w-10 h-10 bg-gray-100 rounded flex items-center justify-center text-gray-400">?</div>
+                                                        <div className="w-10 h-10 bg-gray-100 rounded flex items-center justify-center text-gray-500">?</div>
                                                     )}
                                                     <span className="text-xs font-medium truncate w-full text-center">
                                                         {glyph.transliteration || glyph.name}
@@ -5376,7 +5379,7 @@
                     
                     {/* ===== CHART MANAGER MODAL ===== */}
                     {showChartManager && (
-                        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-label={tx("📊 Glyph Chart Manager")}>
                             <div className="bg-white rounded-xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col">
                                 {/* Header */}
                                 <div className="flex items-center justify-between p-4 border-b">
@@ -5390,7 +5393,7 @@
                                                 return total;
                                             })()}{' '}{tx("templates")}</p>
                                     </div>
-                                    <button onClick={() => setShowChartManager(false)} className="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+                                    <button onClick={() => setShowChartManager(false)} className="text-gray-500 hover:text-gray-700 text-2xl" aria-label={tx("Close")}>&times;</button>
                                 </div>
                                 
                                 {/* Toolbar */}
@@ -5657,38 +5660,38 @@
                                                                 {hasPrimary && (
                                                                     <div className="w-14 h-14 border-2 border-stone rounded overflow-hidden bg-gray-50 relative group" title={tx("Primary")}>
                                                                         <img src={glyph.images.primary} alt={tx("Primary")} className="w-full h-full object-contain" />
-                                                                        <span className="absolute bottom-0 left-0 right-0 text-[8px] bg-stone text-white text-center">🎯</span>
+                                                                        <span className="absolute bottom-0 left-0 right-0 text-[11px] leading-tight bg-stone text-white text-center">🎯</span>
                                                                         <button 
                                                                             onClick={(e) => { e.stopPropagation(); deleteTemplate(glyph.id, 'primary'); }}
                                                                             className="absolute top-0 right-0 w-4 h-4 bg-rust text-white text-xs rounded-bl opacity-0 group-hover:opacity-100 transition-opacity"
-                                                                            title={tx("Delete primary")}
+                                                                            title={tx("Delete primary")} aria-label={tx("Delete primary")}
                                                                         >×</button>
                                                                     </div>
                                                                 )}
                                                                 {variants.map((v, i) => (
                                                                     <div key={`v-${i}`} className="w-14 h-14 border-2 border-patina rounded overflow-hidden bg-gray-50 relative group" title={`Variant ${i+1}`}>
                                                                         <img src={v} alt={`Variant ${i+1}`} className="w-full h-full object-contain" />
-                                                                        <span className="absolute bottom-0 left-0 right-0 text-[8px] bg-patina text-white text-center">⭐{i+1}</span>
+                                                                        <span className="absolute bottom-0 left-0 right-0 text-[11px] leading-tight bg-patina text-white text-center">⭐{i+1}</span>
                                                                         <button 
                                                                             onClick={(e) => { e.stopPropagation(); deleteTemplate(glyph.id, 'variant', i); }}
                                                                             className="absolute top-0 right-0 w-4 h-4 bg-rust text-white text-xs rounded-bl opacity-0 group-hover:opacity-100 transition-opacity"
-                                                                            title={`Delete variant ${i+1}`}
+                                                                            title={`Delete variant ${i+1}`} aria-label={`Delete variant ${i+1}`}
                                                                         >×</button>
                                                                     </div>
                                                                 ))}
                                                                 {examples.map((e, i) => (
                                                                     <div key={`e-${i}`} className="w-14 h-14 border-2 border-ochre rounded overflow-hidden bg-gray-50 relative group" title={`Example ${i+1}`}>
                                                                         <img src={e} alt={`Example ${i+1}`} className="w-full h-full object-contain" />
-                                                                        <span className="absolute bottom-0 left-0 right-0 text-[8px] bg-ochre text-white text-center">📚{i+1}</span>
+                                                                        <span className="absolute bottom-0 left-0 right-0 text-[11px] leading-tight bg-ochre text-white text-center">📚{i+1}</span>
                                                                         <button 
                                                                             onClick={(e) => { e.stopPropagation(); deleteTemplate(glyph.id, 'example', i); }}
                                                                             className="absolute top-0 right-0 w-4 h-4 bg-rust text-white text-xs rounded-bl opacity-0 group-hover:opacity-100 transition-opacity"
-                                                                            title={`Delete example ${i+1}`}
+                                                                            title={`Delete example ${i+1}`} aria-label={`Delete example ${i+1}`}
                                                                         >×</button>
                                                                     </div>
                                                                 ))}
                                                                 {!hasPrimary && variants.length === 0 && examples.length === 0 && (
-                                                                    <div className="text-gray-400 text-xs">{tx("No templates yet")}</div>
+                                                                    <div className="text-gray-500 text-xs">{tx("No templates yet")}</div>
                                                                 )}
                                                             </div>
                                                         </div>
@@ -5697,7 +5700,7 @@
                                                         <div>
                                                             <h5 className="font-semibold text-sm mb-2 text-gray-700">{tx("Matching Detections (")}{matchingDetections.length})
                                                                 {recognitionResults.length > 0 && matchingDetections.length === 0 && (
-                                                                    <span className="font-normal text-gray-400 ml-1">{tx("- none match this glyph")}</span>
+                                                                    <span className="font-normal text-gray-500 ml-1">{tx("- none match this glyph")}</span>
                                                                 )}
                                                             </h5>
                                                             {matchingDetections.length > 0 ? (
@@ -5708,7 +5711,7 @@
                                                                                 {det.thumbnail ? (
                                                                                     <img src={det.thumbnail} alt="" className="w-full h-full object-contain" />
                                                                                 ) : (
-                                                                                    <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs">?</div>
+                                                                                    <div className="w-full h-full flex items-center justify-center text-gray-500 text-xs">?</div>
                                                                                 )}
                                                                             </div>
                                                                             <div className="text-xs text-gray-500 text-center mb-1">
@@ -5717,22 +5720,22 @@
                                                                             <div className="flex gap-0.5 justify-center">
                                                                                 <button
                                                                                     onClick={() => saveAsTemplate(det.detectionIdx, 'primary')}
-                                                                                    className={`px-1 py-0.5 text-white text-[9px] rounded ${hasPrimary ? 'bg-stone/70' : 'bg-stone ring-1 ring-ochre'}`}
-                                                                                    title={hasPrimary ? tx("Replace primary (old moves to variants)") : tx("Set as primary template")}
+                                                                                    className={`px-1 py-0.5 text-white text-xs rounded ${hasPrimary ? 'bg-stone/70' : 'bg-stone ring-1 ring-ochre'}`}
+                                                                                    title={hasPrimary ? tx("Replace primary (old moves to variants)") : tx("Set as primary template")} aria-label={hasPrimary ? tx("Replace primary (old moves to variants)") : tx("Set as primary template")}
                                                                                 >
                                                                                     🎯
                                                                                 </button>
                                                                                 <button
                                                                                     onClick={() => saveAsTemplate(det.detectionIdx, 'variant')}
-                                                                                    className="px-1 py-0.5 bg-patina text-white text-[9px] rounded"
-                                                                                    title={tx("Add as variant (alternate form used in matching)")}
+                                                                                    className="px-1 py-0.5 bg-patina text-white text-xs rounded"
+                                                                                    title={tx("Add as variant (alternate form used in matching)")} aria-label={tx("Add as variant (alternate form used in matching)")}
                                                                                 >
                                                                                     ⭐
                                                                                 </button>
                                                                                 <button
                                                                                     onClick={() => saveAsTemplate(det.detectionIdx, 'example')}
-                                                                                    className="px-1 py-0.5 bg-ochre text-white text-[9px] rounded"
-                                                                                    title={tx("Add as example (reference only, not used in matching)")}
+                                                                                    className="px-1 py-0.5 bg-ochre text-white text-xs rounded"
+                                                                                    title={tx("Add as example (reference only, not used in matching)")} aria-label={tx("Add as example (reference only, not used in matching)")}
                                                                                 >
                                                                                     📚
                                                                                 </button>
@@ -5741,7 +5744,7 @@
                                                                     ))}
                                                                 </div>
                                                             ) : (
-                                                                <div className="text-gray-400 text-xs">
+                                                                <div className="text-gray-500 text-xs">
                                                                     {recognitionResults.length === 0 
                                                                         ? tx("Run detection first to find templates to add") 
                                                                         : tx("No detections match this glyph")}
@@ -5813,7 +5816,7 @@
                                                             {glyphThumbnails[glyph.id] ? (
                                                                 <img src={glyphThumbnails[glyph.id]} alt={glyph.name} className="max-w-full max-h-full object-contain" />
                                                             ) : (
-                                                                <span className="text-gray-400 text-xs">?</span>
+                                                                <span className="text-gray-500 text-xs">?</span>
                                                             )}
                                                             {/* Show detection count badge in training mode */}
                                                             {templateTrainingMode && (() => {
@@ -5828,7 +5831,7 @@
                                                         <div className="text-center">
                                                             <div className="text-xs font-medium text-gray-700 truncate">{glyph.name}</div>
                                                             <div className="text-lg text-ancient-purple leading-tight">{glyph.arabic || glyph.transliteration}</div>
-                                                            <div className="text-xs text-gray-400">
+                                                            <div className="text-xs text-gray-500">
                                                                 {totalImages}{' '}{tx("template")}{totalImages !== 1 ? 's' : ''}
                                                             </div>
                                                         </div>
@@ -5949,11 +5952,11 @@
                     
                     {/* ===== GLYPH EDITOR MODAL ===== */}
                     {showGlyphEditor && (
-                        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60] p-4">
+                        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60] p-4" role="dialog" aria-modal="true" aria-label={tx("✏️ Edit Glyph")}>
                             <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col">
                                 <div className="flex items-center justify-between p-4 border-b">
                                     <h3 className="text-xl font-bold">{glyphEditorMode === 'add' ? tx("➕ Add New Glyph") : tx("✏️ Edit Glyph")}</h3>
-                                    <button onClick={() => setShowGlyphEditor(false)} className="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+                                    <button onClick={() => setShowGlyphEditor(false)} className="text-gray-500 hover:text-gray-700 text-2xl" aria-label={tx("Close")}>&times;</button>
                                 </div>
                                 
                                 <div className="flex-1 overflow-y-auto p-4 space-y-4">
@@ -5979,14 +5982,14 @@
                     
                     {/* ===== REGION EDITOR MODAL ===== */}
                     {regionEditorIdx !== null && (
-                        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60] p-4">
+                        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60] p-4" role="dialog" aria-modal="true" aria-label={tx("✏️ Edit Region #") + (regionEditorIdx + 1)}>
                             <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col">
                                 <div className="flex items-center justify-between p-4 border-b">
                                     <div>
                                         <h3 className="text-xl font-bold">{tx("✏️ Edit Region #")}{regionEditorIdx + 1}</h3>
                                         <p className="text-sm text-gray-500">{tx("Clean up thumbnail only (main image stays intact)")}</p>
                                     </div>
-                                    <button onClick={() => setRegionEditorIdx(null)} className="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+                                    <button onClick={() => setRegionEditorIdx(null)} className="text-gray-500 hover:text-gray-700 text-2xl" aria-label={tx("Close")}>&times;</button>
                                 </div>
                                 
                                 <div className="flex-1 overflow-auto p-4">
@@ -5996,7 +5999,7 @@
                                             <span>{tx("🖌️ Eraser Size")}</span>
                                             <span>{regionEditorSize}{tx("px")}</span>
                                         </div>
-                                        <input type="range" name="regionEditorSize" min="3" max="30" value={regionEditorSize}
+                                        <input type="range" name="regionEditorSize" aria-label={tx("🖌️ Eraser Size")} min="3" max="30" value={regionEditorSize}
                                             onChange={(e) => setRegionEditorSize(parseInt(e.target.value))}
                                             className="w-full" />
                                     </div>
@@ -6017,7 +6020,7 @@
                                         />
                                     </div>
                                     
-                                    <p className="text-xs text-gray-400 mt-2 text-center">{tx("Erase stray marks to clean up the thumbnail. The main image display won't change.")}</p>
+                                    <p className="text-xs text-gray-500 mt-2 text-center">{tx("Erase stray marks to clean up the thumbnail. The main image display won't change.")}</p>
                                 </div>
                                 
                                 <div className="flex justify-end gap-2 p-4 border-t">
@@ -6037,7 +6040,7 @@
                     {showIntro && (
                         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[70] p-4"
                             onClick={() => { localStorage.setItem('hakli_seen_intro', 'true'); setShowIntro(false); }}
-                            role="dialog" aria-modal="true">
+                            role="dialog" aria-modal="true" aria-label={tx("🏺 Welcome")}>
                             <div className="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden" onClick={(e) => e.stopPropagation()}>
                                 <div className="bg-gradient-to-r from-ancient-purple to-stone p-5 text-white">
                                     <h2 className="text-xl font-bold mb-1">{tx("🏺 Welcome")}</h2>
@@ -6064,7 +6067,7 @@
                     )}
 
                     {showQuickStart && (
-                        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[70] p-4">
+                        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[70] p-4" role="dialog" aria-modal="true" aria-label={tx("🏺 Welcome to Hakli Glyph Recognizer")}>
                             <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
                                 {/* Header */}
                                 <div className="bg-gradient-to-r from-ancient-purple to-stone p-6 text-white">
@@ -6307,22 +6310,22 @@
                 <>
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">{tx("Name *")}</label>
-                        <input name="glyph_name" type="text" value={formData.name} onChange={(e) => setFormData(p => ({ ...p, name: e.target.value }))}
+                        <input name="glyph_name" aria-label={tx("Name *")} type="text" value={formData.name} onChange={(e) => setFormData(p => ({ ...p, name: e.target.value }))}
                             className="w-full px-3 py-2 border border-gray-300 rounded-lg" placeholder={tx("e.g., aleph")} />
                     </div>
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">{tx("Arabic")}</label>
-                        <input name="glyph_arabic" type="text" value={formData.arabic} onChange={(e) => setFormData(p => ({ ...p, arabic: e.target.value }))}
+                        <input name="glyph_arabic" aria-label={tx("Arabic")} type="text" value={formData.arabic} onChange={(e) => setFormData(p => ({ ...p, arabic: e.target.value }))}
                             className="w-full px-3 py-2 border border-gray-300 rounded-lg text-2xl text-center" dir="rtl" placeholder="ا" />
                     </div>
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">{tx("Transliteration")}</label>
-                        <input name="glyph_transliteration" type="text" value={formData.transliteration} onChange={(e) => setFormData(p => ({ ...p, transliteration: e.target.value }))}
+                        <input name="glyph_transliteration" aria-label={tx("Transliteration")} type="text" value={formData.transliteration} onChange={(e) => setFormData(p => ({ ...p, transliteration: e.target.value }))}
                             className="w-full px-3 py-2 border border-gray-300 rounded-lg" placeholder="ʾ" />
                     </div>
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">{tx("Description")}</label>
-                        <textarea name="glyph_description" value={formData.description} onChange={(e) => setFormData(p => ({ ...p, description: e.target.value }))}
+                        <textarea name="glyph_description" aria-label={tx("Description")} value={formData.description} onChange={(e) => setFormData(p => ({ ...p, description: e.target.value }))}
                             className="w-full px-3 py-2 border border-gray-300 rounded-lg" rows={2} />
                     </div>
                     <div>

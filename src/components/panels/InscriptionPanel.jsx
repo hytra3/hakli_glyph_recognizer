@@ -58,6 +58,7 @@ const InscriptionPanel = ({
                     <input
                         type="text"
                         value={inscriptionTitle}
+                        aria-label={tx("🏷️ Inscription Title")}
                         onChange={(e) => onTitleChange(e.target.value)}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-patina focus:border-transparent"
                         placeholder={inscriptionSource
@@ -98,6 +99,7 @@ const InscriptionPanel = ({
                         <label className="block text-sm font-semibold text-gray-700 mb-2">{tx("English Translation:")}</label>
                         <textarea
                             value={translationEnglish}
+                            aria-label={tx("English Translation:")}
                             onChange={(e) => onTranslationEnglishChange(e.target.value)}
                             className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-patina focus:border-transparent resize-none"
                             rows="4"
@@ -111,6 +113,7 @@ const InscriptionPanel = ({
                         </label>
                         <textarea
                             value={translationArabic}
+                            aria-label="الترجمة العربية"
                             onChange={(e) => onTranslationArabicChange(e.target.value)}
                             className="w-full px-3 py-2 border border-gray-300 rounded-lg text-lg focus:ring-2 focus:ring-patina focus:border-transparent resize-none"
                             style={{ 
@@ -130,6 +133,7 @@ const InscriptionPanel = ({
                     <input
                         type="text"
                         value={readingLabel}
+                        aria-label={tx("🖋️ Attribute this reading to")}
                         onChange={(e) => onReadingLabelChange(e.target.value)}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-patina focus:border-transparent"
                         placeholder={tx("Name, nickname, number — or leave blank to stay anonymous")}
@@ -145,28 +149,28 @@ const InscriptionPanel = ({
                     </div>
                     <p className="text-xs text-gray-500 mb-2">{tx("Alternative readings of this same inscription. Each is shown as an equal option; a contributor may use a name, nickname, number, or stay anonymous.")}</p>
                     {(interpretations || []).length === 0 ? (
-                        <p className="text-xs text-gray-400 italic">{tx("No alternative interpretations yet.")}</p>
+                        <p className="text-xs text-gray-500 italic">{tx("No alternative interpretations yet.")}</p>
                     ) : (
                         <div className="space-y-3">
                             {(interpretations || []).map((it, idx) => (
                                 <div key={it.id || idx} className="p-3 bg-white rounded-lg border border-[#b5d4c8] space-y-2">
                                     <div className="flex items-center gap-2">
-                                        <input type="text" value={it.label || ''}
+                                        <input type="text" value={it.label || ''} aria-label={tx("Name / nickname / number (blank = anonymous)")}
                                             onChange={(e) => updateInterp(idx, 'label', e.target.value)}
                                             className="flex-1 px-2 py-1 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-patina focus:border-transparent"
                                             placeholder={tx("Name / nickname / number (blank = anonymous)")} />
                                         <button type="button" onClick={() => removeInterp(idx)}
-                                            title={tx("Remove this interpretation")}
+                                            title={tx("Remove this interpretation")} aria-label={tx("Remove this interpretation")}
                                             className="text-xs px-2 py-1 rounded bg-rust/15 text-rust hover:bg-rust/25">🗑</button>
                                     </div>
-                                    <textarea value={it.en || ''} onChange={(e) => updateInterp(idx, 'en', e.target.value)}
+                                    <textarea value={it.en || ''} aria-label={tx("English reading…")} onChange={(e) => updateInterp(idx, 'en', e.target.value)}
                                         className="w-full px-2 py-1 border border-gray-300 rounded text-sm resize-none focus:ring-2 focus:ring-patina focus:border-transparent"
                                         rows="2" placeholder={tx("English reading…")} />
-                                    <textarea value={it.ar || ''} onChange={(e) => updateInterp(idx, 'ar', e.target.value)}
+                                    <textarea value={it.ar || ''} aria-label="القراءة العربية" onChange={(e) => updateInterp(idx, 'ar', e.target.value)}
                                         className="w-full px-2 py-1 border border-gray-300 rounded text-base resize-none focus:ring-2 focus:ring-patina focus:border-transparent"
                                         style={{ direction: 'rtl', fontFamily: '"Traditional Arabic", "Scheherazade", serif' }}
                                         rows="2" placeholder="القراءة العربية…" />
-                                    <input type="text" value={it.note || ''} onChange={(e) => updateInterp(idx, 'note', e.target.value)}
+                                    <input type="text" value={it.note || ''} aria-label={tx("Note (optional)")} onChange={(e) => updateInterp(idx, 'note', e.target.value)}
                                         className="w-full px-2 py-1 border border-gray-300 rounded text-xs focus:ring-2 focus:ring-patina focus:border-transparent"
                                         placeholder={tx("Note (optional)")} />
                                 </div>
@@ -180,6 +184,7 @@ const InscriptionPanel = ({
                     <label className="block text-sm font-semibold text-gray-700 mb-2">{tx("📝 Inscription Notes")}</label>
                     <textarea
                         value={inscriptionNotes}
+                        aria-label={tx("📝 Inscription Notes")}
                         onChange={(e) => onNotesChange(e.target.value)}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-patina focus:border-transparent resize-none"
                         rows="3"
@@ -193,6 +198,7 @@ const InscriptionPanel = ({
                     <input
                         type="text"
                         value={inscriptionSource || ''}
+                        aria-label={tx("📜 Source / Provenance")}
                         onChange={(e) => onSourceChange(e.target.value)}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-patina focus:border-transparent"
                         placeholder={tx("e.g. Al-Jallad 2025, KMH 9-10")}

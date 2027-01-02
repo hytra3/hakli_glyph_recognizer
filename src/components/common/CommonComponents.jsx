@@ -4,6 +4,22 @@
 // ============================================
 
 /**
+ * For something clickable that isn't a <button>: lets the keyboard and screen readers use it.
+ * Spread it on the element, next to its own onClick. It stops the key there, so the
+ * app's shortcuts (Enter = mark correct) don't run too.
+ */
+const pressable = (action) => ({
+    role: 'button',
+    tabIndex: 0,
+    onKeyDown: (e) => {
+        if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return;
+        e.preventDefault();
+        e.stopPropagation();
+        action();
+    }
+});
+
+/**
  * CollapsibleSection - A section that can be expanded/collapsed
  */
 const CollapsibleSection = ({ 
@@ -25,6 +41,8 @@ const CollapsibleSection = ({
                 <div 
                     className="flex items-center gap-2 flex-1 cursor-pointer"
                     onClick={onToggle}
+                    {...pressable(onToggle)}
+                    aria-expanded={!isCollapsed}
                 >
                     {icon && <span className="text-lg">{icon}</span>}
                     <span className="font-semibold text-gray-700">{title}</span>
@@ -42,7 +60,7 @@ const CollapsibleSection = ({
                         </div>
                     )}
                     {/* Collapse indicator */}
-                    <div onClick={onToggle} className="cursor-pointer p-1">
+                    <div onClick={onToggle} className="cursor-pointer p-1" aria-hidden="true">
                         <svg 
                             className={`w-5 h-5 text-gray-500 transition-transform ${isCollapsed ? '' : 'rotate-180'}`}
                             fill="none" 

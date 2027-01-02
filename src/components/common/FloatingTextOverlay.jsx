@@ -108,7 +108,7 @@ const FloatingTextOverlay = ({
         <button
             key={id}
             onClick={() => onTranscriptionScriptChange?.(id)}
-            className={`px-1.5 py-0.5 rounded text-[11px] ${
+            className={`px-1.5 py-0.5 rounded text-xs ${
                 transcriptionScript === id ? 'bg-stone text-white' : 'bg-white/70 text-gray-700 hover:bg-white'
             }`}
         >{label}</button>
@@ -155,7 +155,7 @@ const FloatingTextOverlay = ({
                 {tabBtn('english', 'English', 'English translation')}
                 {tabBtn('arabic', 'عربي', 'Arabic translation')}
                 <div className="flex-1" />
-                <label className="flex items-center gap-1 text-[11px] cursor-default" title={tx("Background opacity")}>
+                <label className="flex items-center gap-1 text-xs cursor-default" title={tx("Background opacity")}>
                     ◐
                     <input
                         type="range" min="0" max="1" step="0.05" value={bgOpacity}
@@ -163,9 +163,9 @@ const FloatingTextOverlay = ({
                         className="w-16 accent-ochre cursor-pointer"
                     />
                 </label>
-                <button onClick={() => setScale(s => Math.max(0.5, +(s - 0.1).toFixed(2)))} className="px-1.5 text-xs bg-white/20 hover:bg-white/30 rounded" title={tx("Smaller text")}>A−</button>
-                <button onClick={() => setScale(s => Math.min(3, +(s + 0.1).toFixed(2)))} className="px-1.5 text-xs bg-white/20 hover:bg-white/30 rounded" title={tx("Larger text")}>A+</button>
-                <button onClick={onClose} className="px-1.5 text-sm hover:bg-white/30 rounded" title={tx("Close")}>✕</button>
+                <button onClick={() => setScale(s => Math.max(0.5, +(s - 0.1).toFixed(2)))} className="px-1.5 text-xs bg-white/20 hover:bg-white/30 rounded" title={tx("Smaller text")} aria-label={tx("Smaller text")}>A−</button>
+                <button onClick={() => setScale(s => Math.min(3, +(s + 0.1).toFixed(2)))} className="px-1.5 text-xs bg-white/20 hover:bg-white/30 rounded" title={tx("Larger text")} aria-label={tx("Larger text")}>A+</button>
+                <button onClick={onClose} className="px-1.5 text-sm hover:bg-white/30 rounded" title={tx("Close")} aria-label={tx("Close")}>✕</button>
             </div>
 
             {tab === 'transcription' && onTranscriptionScriptChange && (
